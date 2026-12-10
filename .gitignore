@@ -1,0 +1,10 @@
+.DS_Store
+Vendor/
+*.xcodeproj/
+.build/
+build/
+DerivedData/
+xcuserdata/
+node_modules/
+.wrangler/
+Config/Local.xcconfig

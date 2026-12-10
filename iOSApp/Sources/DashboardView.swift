@@ -1,0 +1,818 @@
+import RemoteKit
+import SwiftUI
+
+struct DashboardView: View {
+    @Bindable var model: AppModel
+    let connection: MacConnection
+    let mac: PairedMac
+
+    @State private var runningAction: String?
+    @State private var result: ActionResult?
+    @State private var pendingConfirmation: PendingConfirmation?
+    @State private var errorMessage: String?
+    @State private var confirmForget = false
+    @State private var notice: String?
+    @State private var showScreen = false
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    ConnectionBanner(phase: connection.phase, status: connection.status)
+
+                    if let notice {
+                        Label(notice, systemImage: "checkmark.circle.fill")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.green)
+                            .accessibilityIdentifier("notice")
+                            .transition(.opacity)
+                    }
+
+                    if let status = connection.status {
+                        // Sin conexión se ven los últimos datos, atenuados para no confundirlos con los actuales.
+                        StatusGrid(status: status)
+                            .opacity(connection.phase == .connected ? 1 : 0.45)
+                    } else if connection.phase == .connected {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
+
+                    if connection.phase == .connected {
+                        Button {
+                            showScreen = true
+                        } label: {
+                            Label("Ver pantalla", systemImage: "display")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("screen.open")
+                        AudioControls(connection: connection)
+                        actionsSection
+                        systemSection
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(connection.status?.hostName ?? mac.name)
+            .refreshable { await connection.refresh() }
+            .toolbar {
+                Menu {
+                    Button("Olvidar este Mac", systemImage: "trash", role: .destructive) { confirmForget = true }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel("Más opciones")
+                .accessibilityIdentifier("moreMenu")
+                .confirmationDialog("¿Olvidar \(mac.name)?", isPresented: $confirmForget, titleVisibility: .visible) {
+                    Button("Olvidar", role: .destructive) { model.forget(mac) }
+                } message: {
+                    Text("Tendrás que volver a escanear el código QR para conectarte. Si el Mac está encendido, también dejará de aceptar este iPhone; si no, bórralo luego desde su menú.")
+                }
+            }
+            .fullScreenCover(isPresented: $showScreen) {
+                ScreenView(connection: connection)
+            }
+            .sheet(item: $result) { result in
+                ActionResultView(result: result, title: connection.actions.first { $0.id == result.actionID }?.title)
+            }
+            .alert("No se pudo completar", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+                Button("Vale", role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
+        }
+    }
+
+    // MARK: - Acciones rápidas
+
+    private var actionsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("Acciones rápidas")
+            if connection.actions.isEmpty {
+                Text("No hay acciones. Añádelas en el Mac desde «Editar acciones rápidas…».")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            } else {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    ForEach(connection.actions) { action in
+                        Button {
+                            if action.confirm {
+                                pendingConfirmation = PendingConfirmation(
+                                    source: "action.\(action.id)",
+                                    title: action.title, message: "Se ejecutará en el Mac.", buttonTitle: "Ejecutar"
+                                ) { await run(action) }
+                            } else {
+                                Task { await run(action) }
+                            }
+                        } label: {
+                            ActionTile(action: action, isRunning: runningAction == action.id)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(runningAction != nil)
+                        .confirmation(for: "action.\(action.id)", pending: $pendingConfirmation)
+                        .accessibilityIdentifier("action.\(action.id)")
+                    }
+                }
+            }
+        }
+    }
+
+    private func run(_ action: QuickAction) async {
+        runningAction = action.id
+        defer { runningAction = nil }
+        do {
+            result = try await connection.run(action)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Sistema
+
+    private var systemSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("Mac")
+            VStack(spacing: 0) {
+                Toggle(isOn: Binding(
+                    get: { connection.status?.keepAwake ?? false },
+                    set: { enabled in Task { await perform(.setKeepAwake(enabled)) } }
+                )) {
+                    Label("Mantener despierto", systemImage: "cup.and.saucer")
+                }
+                .padding(.vertical, 12)
+                .accessibilityIdentifier("keepAwake")
+
+                Divider()
+                lidClosedRow
+                Divider()
+                SystemRow(title: "Bloquear pantalla", symbol: "lock") {
+                    Task { await perform(.lockScreen, done: "Pantalla bloqueada") }
+                }
+                .accessibilityIdentifier("system.lock")
+                Divider()
+                SystemRow(title: "Apagar la pantalla", symbol: "display") {
+                    Task { await perform(.sleepDisplay, done: "Pantalla apagada") }
+                }
+                .accessibilityIdentifier("system.sleepDisplay")
+                Divider()
+                SystemRow(title: "Reiniciar", symbol: "arrow.clockwise", role: .destructive) {
+                    pendingConfirmation = PendingConfirmation(
+                        source: "system.restart",
+                        title: "¿Reiniciar el Mac?",
+                        message: Self.restartWarning(fileVault: connection.status?.fileVault),
+                        buttonTitle: "Reiniciar"
+                    ) { await perform(.restart, done: "Reiniciando el Mac…") }
+                }
+                .confirmation(for: "system.restart", pending: $pendingConfirmation)
+                .accessibilityIdentifier("system.restart")
+            }
+            .padding(.horizontal, 16)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        }
+    }
+
+    /// Con FileVault, tras reiniciar el Mac se queda en la pantalla de desbloqueo: nadie puede
+    /// volver a entrar en remoto hasta que se escriba la contraseña delante de él.
+    static func restartWarning(fileVault: Bool?) -> String {
+        switch fileVault {
+        case true?:
+            "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán."
+        case false?:
+            "Se cerrarán las apps abiertas. Mac Remote volverá al iniciarse sesión: solo si el Mac tiene activado el inicio de sesión automático; si no, alguien tendrá que hacerlo delante."
+        case nil:
+            "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro)."
+        }
+    }
+
+    @ViewBuilder
+    private var lidClosedRow: some View {
+        switch connection.status?.lidClosed {
+        case .on?, .off?:
+            Toggle(isOn: Binding(
+                get: { connection.status?.lidClosed == .on },
+                set: { enabled in
+                    if enabled {
+                        pendingConfirmation = PendingConfirmation(
+                            source: "lidClosed",
+                            title: "¿Activar el modo tapa cerrada?",
+                            message: "Experimental. El Mac no se dormirá nunca, ni con la tapa cerrada: no lo dejes en una funda o mochila, puede calentarse. Se apaga solo si la batería baja del \(LidClosedPolicy.minimumBattery) % sin cargador. Con la tapa cerrada macOS apaga la pantalla integrada: para verla en remoto hace falta un monitor o un adaptador HDMI de pantalla virtual.",
+                            buttonTitle: "Activar"
+                        ) { await perform(.setLidClosedMode(true), done: "Modo tapa cerrada activado") }
+                    } else {
+                        Task { await perform(.setLidClosedMode(false), done: "Modo tapa cerrada desactivado") }
+                    }
+                }
+            )) {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Tapa cerrada")
+                        Text("Experimental").font(.caption).foregroundStyle(.orange)
+                    }
+                } icon: {
+                    Image(systemName: "laptopcomputer")
+                }
+            }
+            .padding(.vertical, 12)
+            .confirmation(for: "lidClosed", pending: $pendingConfirmation)
+            .accessibilityIdentifier("lidClosed")
+        default:
+            VStack(alignment: .leading, spacing: 2) {
+                Label("Tapa cerrada (experimental)", systemImage: "laptopcomputer")
+                Text("Con la tapa cerrada el Mac se duerme. Para evitarlo, activa el modo en el Mac: Ajustes de Mac Remote → Experimental.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("lidClosed.unavailable")
+        }
+    }
+
+    private func perform(_ request: ControlRequest, done: String? = nil) async {
+        do {
+            try await connection.perform(request)
+            if let done { show(done) }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func show(_ text: String) {
+        withAnimation { notice = text }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation { if notice == text { notice = nil } }
+        }
+    }
+}
+
+// MARK: - Componentes
+
+private struct PendingConfirmation {
+    /// El control que la pidió: el diálogo sale junto a él (en iOS 26 se ancla a su origen).
+    let source: String
+    let title: String
+    let message: String
+    let buttonTitle: String
+    let run: () async -> Void
+}
+
+private struct SectionTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(.title3.weight(.semibold))
+    }
+}
+
+private struct ConnectionBanner: View {
+    let phase: MacConnection.Phase
+    let status: MacStatus?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if phase == .connecting || phase == .reachingServer {
+                ProgressView().controlSize(.small)
+            } else {
+                Circle().fill(color).frame(width: 9, height: 9)
+            }
+            Text(phase.label).font(.subheadline.weight(.medium))
+                .accessibilityIdentifier("connection.phase")
+            Spacer()
+            if phase == .connected, let status {
+                Text(status.model).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+    }
+
+    private var color: Color {
+        switch phase {
+        case .connected: .green
+        case .macOffline, .failed: .red
+        default: .orange
+        }
+    }
+}
+
+private struct StatusGrid: View {
+    let status: MacStatus
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            if let battery = status.battery {
+                MetricCard(
+                    title: "Batería", symbol: batterySymbol(battery),
+                    value: "\(battery.level) %", detail: batteryDetail(battery),
+                    fraction: Double(battery.level) / 100, tint: battery.level <= 20 && !battery.onACPower ? .red : .green
+                )
+            }
+            MetricCard(
+                title: "CPU", symbol: "cpu", value: "\(Int((status.cpuUsage * 100).rounded())) %",
+                detail: "En uso", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue
+            )
+            MetricCard(
+                title: "Memoria", symbol: "memorychip", value: bytes(status.memoryUsed),
+                detail: "de \(bytes(status.memoryTotal))",
+                fraction: Double(status.memoryUsed) / Double(max(status.memoryTotal, 1)), tint: .purple
+            )
+            MetricCard(
+                title: "Disco", symbol: "internaldrive", value: bytes(status.diskFree),
+                detail: "libres de \(bytes(status.diskTotal))",
+                fraction: 1 - Double(status.diskFree) / Double(max(status.diskTotal, 1)),
+                tint: Double(status.diskFree) / Double(max(status.diskTotal, 1)) < 0.1 ? .red : .teal
+            )
+        }
+
+        HStack {
+            Label(uptime(status.uptime), systemImage: "clock")
+            Spacer()
+            if let address = status.localAddresses.first {
+                Label(address, systemImage: "network")
+            }
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+
+    private func batterySymbol(_ battery: MacStatus.Battery) -> String {
+        if battery.isCharging { return "battery.100percent.bolt" }
+        switch battery.level {
+        case ..<13: return "battery.0percent"
+        case ..<38: return "battery.25percent"
+        case ..<63: return "battery.50percent"
+        case ..<88: return "battery.75percent"
+        default: return "battery.100percent"
+        }
+    }
+
+    private func batteryDetail(_ battery: MacStatus.Battery) -> String {
+        if battery.isCharging { return "Cargando" }
+        if battery.onACPower { return "Enchufado" }
+        if let minutes = battery.minutesRemaining { return "Quedan \(minutes / 60) h \(minutes % 60) min" }
+        return "Con batería"
+    }
+
+    private func bytes(_ value: UInt64) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .memory)
+    }
+
+    private func uptime(_ seconds: TimeInterval) -> String {
+        let days = Int(seconds) / 86_400
+        let hours = Int(seconds) % 86_400 / 3_600
+        return days > 0 ? "Encendido hace \(days) d \(hours) h" : "Encendido hace \(hours) h \(Int(seconds) % 3_600 / 60) min"
+    }
+}
+
+private struct MetricCard: View {
+    let title: String
+    let symbol: String
+    let value: String
+    let detail: String
+    let fraction: Double
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+            Text(value)
+                .font(.title2.weight(.semibold).monospacedDigit())
+                .contentTransition(.numericText())
+            ProgressView(value: min(max(fraction, 0), 1))
+                .tint(tint)
+            Text(detail)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct ActionTile: View {
+    let action: QuickAction
+    let isRunning: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack {
+                if isRunning {
+                    ProgressView()
+                } else {
+                    Image(systemName: action.symbol)
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                }
+            }
+            .frame(width: 28, height: 28)
+            Text(action.title)
+                .font(.subheadline.weight(.medium))
+                .multilineTextAlignment(.leading)
+                .lineLimit(2, reservesSpace: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+        .contentShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private struct SystemRow: View {
+    let title: String
+    let symbol: String
+    var role: ButtonRole?
+    let action: () -> Void
+
+    var body: some View {
+        Button(role: role, action: action) {
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(role == .destructive ? Color.red : Color.primary)
+    }
+}
+
+extension ActionResult: @retroactive Identifiable {
+    public var id: String { "\(actionID)-\(duration)" }
+}
+
+private struct ActionResultView: View {
+    let result: ActionResult
+    let title: String?
+    @Environment(\.dismiss) private var dismiss
+    @State private var showRaw = false
+    @State private var copied = false
+
+    private var output: ActionOutput { ActionOutput(result.output) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    if showRaw {
+                        RawOutput(text: result.output)
+                    } else {
+                        FormattedOutput(output: output, succeeded: result.succeeded)
+                    }
+                    if result.truncated {
+                        Label("La salida era muy larga: se muestran los primeros 16 KB.", systemImage: "scissors")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(20)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(title ?? "Resultado")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Listo") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button(showRaw ? "Ver formateado" : "Ver texto original",
+                               systemImage: showRaw ? "list.bullet.rectangle" : "terminal") {
+                            withAnimation { showRaw.toggle() }
+                        }
+                        .disabled(result.output.isEmpty)
+                        Button("Copiar salida", systemImage: "doc.on.doc") {
+                            UIPasteboard.general.string = result.output
+                            copied = true
+                        }
+                        .disabled(result.output.isEmpty)
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel("Opciones del resultado")
+                    .accessibilityIdentifier("result.menu")
+                }
+            }
+            .sensoryFeedback(result.succeeded ? .success : .error, trigger: true)
+            .sensoryFeedback(.success, trigger: copied)
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Image(systemName: result.succeeded ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.system(size: 30))
+                .foregroundStyle(result.succeeded ? .green : .orange)
+                .symbolEffect(.bounce, value: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(result.succeeded ? "Hecho" : statusTitle)
+                    .font(.headline)
+                    .accessibilityIdentifier("result.status")
+                Text(durationText)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var statusTitle: String {
+        switch result.exitCode {
+        case -1: "No se pudo ejecutar"
+        case 124, 137, 143: "Tardó demasiado y se detuvo"
+        case 126: "Sin permiso para ejecutarlo"
+        case 127: "No se encontró el comando"
+        default: "Terminó con un error (código \(result.exitCode))"
+        }
+    }
+
+    private var durationText: String {
+        let duration = result.duration
+        if duration < 1 { return "En menos de un segundo" }
+        if duration < 60 { return String(format: "En %.1f s", duration) }
+        return "En \(Int(duration) / 60) min \(Int(duration) % 60) s"
+    }
+}
+
+/// La salida interpretada: mensaje, lista de datos, tabla, JSON o líneas.
+private struct FormattedOutput: View {
+    let output: ActionOutput
+    let succeeded: Bool
+
+    var body: some View {
+        Group {
+            switch output {
+            case .empty:
+                Text(succeeded ? "La acción no devolvió nada." : "La acción no dio más detalles.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+            case .message(let text):
+                Text(text)
+                    .font(.body)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .card()
+            case .keyValues(let pairs):
+                KeyValueList(pairs: pairs)
+            case .table(let table):
+                OutputTable(table: table)
+            case .json(let text):
+                ScrollView(.horizontal) {
+                    Text(text)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+                .card()
+            case .lines(let lines):
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        if line.isEmpty {
+                            Spacer().frame(height: 4)
+                        } else {
+                            Text(line)
+                                .font(.callout)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+                .card()
+            }
+        }
+        .accessibilityIdentifier("result.output")
+    }
+}
+
+/// «Clave: valor» como una ficha de datos; los porcentajes llevan su barra.
+private struct KeyValueList: View {
+    let pairs: [ActionOutput.KeyValue]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(pairs.enumerated()), id: \.offset) { index, pair in
+                if index > 0 { Divider() }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(pair.key).foregroundStyle(.secondary)
+                        Spacer(minLength: 12)
+                        Text(pair.value)
+                            .fontWeight(.semibold)
+                            .monospacedDigit()
+                            .multilineTextAlignment(.trailing)
+                            .textSelection(.enabled)
+                    }
+                    if let fraction = ActionOutput.percentage(pair.value) {
+                        UsageBar(fraction: fraction)
+                    }
+                }
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.horizontal, 14)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private struct UsageBar: View {
+    let fraction: Double
+
+    var body: some View {
+        ProgressView(value: fraction)
+            .tint(fraction >= 0.9 ? .red : fraction >= 0.75 ? .orange : .accentColor)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Tabla con cabecera fija, números alineados a la derecha y desplazamiento lateral si no cabe.
+private struct OutputTable: View {
+    let table: ActionOutput.Table
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 0) {
+                GridRow {
+                    ForEach(Array(table.headers.enumerated()), id: \.offset) { column, header in
+                        Text(header)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .textCase(.uppercase)
+                            .gridColumnAlignment(table.numericColumns.contains(column) ? .trailing : .leading)
+                            .padding(.vertical, 8)
+                    }
+                }
+                Divider().gridCellUnsizedAxes(.horizontal)
+                ForEach(Array(table.rows.enumerated()), id: \.offset) { index, row in
+                    GridRow {
+                        ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
+                            cellView(cell, numeric: table.numericColumns.contains(column))
+                        }
+                    }
+                    .padding(.vertical, 8)
+                    if index < table.rows.count - 1 {
+                        Divider().gridCellUnsizedAxes(.horizontal)
+                    }
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 4)
+        }
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    @ViewBuilder
+    private func cellView(_ cell: String, numeric: Bool) -> some View {
+        if numeric, let fraction = ActionOutput.percentage(cell) {
+            HStack(spacing: 6) {
+                ProgressView(value: fraction)
+                    .frame(width: 44)
+                    .tint(fraction >= 0.9 ? .red : fraction >= 0.75 ? .orange : .accentColor)
+                Text(cell).monospacedDigit()
+            }
+            .font(.callout)
+        } else {
+            Text(ActionOutput.displayCell(cell))
+                .font(.callout)
+                .monospacedDigit()
+                .fontWeight(numeric ? .medium : .regular)
+                .lineLimit(1)
+                .textSelection(.enabled)
+        }
+    }
+}
+
+private struct RawOutput: View {
+    let text: String
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            Text(text.isEmpty ? "Sin salida." : text)
+                .font(.system(.footnote, design: .monospaced))
+                .textSelection(.enabled)
+                .accessibilityIdentifier("result.raw")
+        }
+        .card()
+    }
+}
+
+private extension View {
+    func card() -> some View {
+        padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private extension View {
+    /// Diálogo de confirmación anclado a este control: aparece junto a lo que se ha tocado,
+    /// no arriba de la pantalla.
+    func confirmation(for source: String, pending: Binding<PendingConfirmation?>) -> some View {
+        confirmationDialog(
+            pending.wrappedValue?.source == source ? pending.wrappedValue?.title ?? "" : "",
+            isPresented: Binding(
+                get: { pending.wrappedValue?.source == source },
+                set: { if !$0 { pending.wrappedValue = nil } }
+            ),
+            titleVisibility: .visible,
+            presenting: pending.wrappedValue
+        ) { confirmation in
+            Button(confirmation.buttonTitle, role: .destructive) { Task { await confirmation.run() } }
+        } message: { confirmation in
+            Text(confirmation.message)
+        }
+    }
+}
+
+/// Oír el Mac y prestarle el micrófono (por ejemplo, para atender una llamada del Mac).
+private struct AudioControls: View {
+    let connection: MacConnection
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                AudioToggle(
+                    title: "Oír el Mac", symbol: "speaker.wave.2.fill", offSymbol: "speaker.slash",
+                    isOn: connection.hearingMac, busy: busy
+                ) {
+                    run { await connection.setHearing(!connection.hearingMac) }
+                }
+                .accessibilityIdentifier("audio.hear")
+                AudioToggle(
+                    title: "Micrófono", symbol: "mic.fill", offSymbol: "mic.slash",
+                    isOn: connection.talkingToMac, busy: busy
+                ) {
+                    run { await connection.setTalking(!connection.talkingToMac) }
+                }
+                .accessibilityIdentifier("audio.talk")
+            }
+            if let problem = connection.audioProblem {
+                Label(problem, systemImage: "exclamationmark.triangle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("audio.problem")
+            } else if connection.isUsingAudio {
+                Label("Por \(connection.audioRoute). Sigue con el iPhone bloqueado.", systemImage: "airpodspro")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("audio.route")
+            }
+        }
+        .disabled(connection.phase != .connected)
+        .sensoryFeedback(.selection, trigger: connection.hearingMac)
+        .sensoryFeedback(.selection, trigger: connection.talkingToMac)
+    }
+
+    private func run(_ work: @escaping () async -> Void) {
+        busy = true
+        Task {
+            await work()
+            busy = false
+        }
+    }
+}
+
+private struct AudioToggle: View {
+    let title: String
+    let symbol: String
+    let offSymbol: String
+    let isOn: Bool
+    let busy: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: isOn ? symbol : offSymbol)
+                    .symbolEffect(.variableColor.iterative, isActive: isOn && symbol.hasPrefix("speaker"))
+                    .frame(width: 22)
+                Text(title).fontWeight(.medium)
+                Spacer(minLength: 0)
+                if busy { ProgressView().controlSize(.small) }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .foregroundStyle(isOn ? Color.white : Color.primary)
+            .background(isOn ? Color.accentColor : Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .disabled(busy)
+        .accessibilityValue(isOn ? "Activado" : "Desactivado")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}

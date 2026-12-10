@@ -1,0 +1,142 @@
+name: MacRemote
+options:
+  bundleIdPrefix: com.joseojalvo.macremote
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "15.0"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+packages:
+  RemoteKit:
+    path: Packages/RemoteKit
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  MacRemoteAgent:
+    type: application
+    platform: macOS
+    sources: [MacAgent/Sources]
+    dependencies:
+      - package: RemoteKit
+        product: RemoteKit
+      - package: RemoteKit
+        product: RemoteKitRTC
+      # El micrófono virtual va dentro de la app, para instalarlo desde Ajustes.
+      - target: MacRemoteMic
+        embed: true
+        copy:
+          destination: resources
+    info:
+      path: MacAgent/Info.plist
+      properties:
+        CFBundleDisplayName: Mac Remote
+        LSUIElement: true
+        MacRemoteServerHost: $(MACREMOTE_SERVER_HOST)
+        LSApplicationCategoryType: public.app-category.utilities
+        NSAppleEventsUsageDescription: Mac Remote necesita controlar Eventos del Sistema para reiniciar el Mac cuando se lo pides desde el iPhone.
+    entitlements:
+      path: MacAgent/MacRemoteAgent.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.joseojalvo.macremote.agent
+        PRODUCT_NAME: Mac Remote
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+
+  # Controlador de audio (AudioServerPlugIn) que se instala en /Library/Audio/Plug-Ins/HAL.
+  MacRemoteMic:
+    type: bundle
+    platform: macOS
+    sources: [MicDriver]
+    info:
+      path: MicDriver/Info.plist
+      properties:
+        CFBundleName: Mac Remote Mic
+        CFPlugInFactories:
+          12B5E975-B034-4A2D-B0AC-F537C07FB411: MacRemoteMic_Create
+        CFPlugInTypes:
+          443ABAB8-E7B3-491A-B985-BEB9187030DB: [12B5E975-B034-4A2D-B0AC-F537C07FB411]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.joseojalvo.macremote.mic
+        PRODUCT_NAME: MacRemoteMic
+        WRAPPER_EXTENSION: driver
+        GCC_C_LANGUAGE_STANDARD: gnu17
+        GCC_TREAT_WARNINGS_AS_ERRORS: YES
+        CLANG_WARN_DOCUMENTATION_COMMENTS: NO
+        GCC_WARN_UNUSED_PARAMETER: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+
+  MacRemote:
+    type: application
+    platform: iOS
+    sources: [iOSApp/Sources]
+    dependencies:
+      - package: RemoteKit
+        product: RemoteKit
+      - package: RemoteKit
+        product: RemoteKitRTC
+    info:
+      path: iOSApp/Info.plist
+      properties:
+        CFBundleDisplayName: Mac Remote
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Para escanear el código QR que muestra tu Mac al emparejarlo.
+        NSMicrophoneUsageDescription: Para que el micrófono del iPhone o de tus AirPods haga de micrófono del Mac, por ejemplo en una llamada.
+        UIBackgroundModes: [audio]
+        NSFaceIDUsageDescription: Para que solo tú puedas acceder a tu Mac desde este iPhone.
+        NSLocalNetworkUsageDescription: Para conectar directamente con tu Mac cuando estáis en la misma red.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.joseojalvo.macremote.pair
+            CFBundleURLSchemes: [macremote]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.joseojalvo.macremote.ios
+        PRODUCT_NAME: Mac Remote
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+
+  MacRemoteUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [iOSApp/UITests]
+    dependencies:
+      - target: MacRemote
+      - package: RemoteKit
+        product: RemoteKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.joseojalvo.macremote.ios.uitests
+        TEST_TARGET_NAME: MacRemote
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+
+schemes:
+  MacRemote:
+    build:
+      targets:
+        MacRemote: all
+    test:
+      config: Debug
+      targets: [MacRemoteUITests]
+  MacRemoteAgent:
+    build:
+      targets:
+        MacRemoteAgent: all

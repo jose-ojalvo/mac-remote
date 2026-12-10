@@ -1,0 +1,2 @@
+// Ajustes comunes. El equipo de firma va en Local.xcconfig (fuera de git).
+#include? "Local.xcconfig"
