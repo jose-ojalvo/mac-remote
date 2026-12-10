@@ -101,6 +101,19 @@ Hace falta conceder dos permisos delante del Mac, en **Ajustes… → Permisos**
 
 Mientras alguien mira, el icono de la barra de menús cambia a un ojo y el menú dice qué iPhone está mirando, con un botón **Cortar**. macOS también enseña su propio aviso de grabación. Solo el iPhone que está viendo la pantalla puede mover el ratón o escribir, y el Mac deja de compartir en cuanto se cierra la vista o se corta la conexión.
 
+## Portapapeles compartido
+
+Mientras ves la pantalla del Mac:
+
+- Lo que copias en el Mac (⌘C) llega solo al portapapeles del iPhone; abajo sale «Copiado del Mac».
+- El botón **Pegar** de la barra de arriba manda lo copiado en el iPhone al Mac y lo pega donde esté el cursor.
+
+Solo texto, hasta 64 KB. Lo que los gestores de contraseñas marcan como oculto no sale del Mac. Al cerrar la pantalla deja de compartirse.
+
+## Disco, CPU y acciones rápidas
+
+Toca la tarjeta **Disco** para ver el espacio y vaciar la papelera, y la de **CPU** para ver los procesos que más gastan. Las acciones rápidas son solo las tuyas: añádelas en el Mac (Editar acciones rápidas…) y aparecen en el iPhone.
+
 ## Sonido y micrófono (para atender una llamada del Mac)
 
 En el panel del iPhone:
@@ -170,7 +183,6 @@ SIMCTL_CHILD_MACREMOTE_PAIR_LINK="macremote://pair?d=…" xcrun simctl launch bo
 
 ## Pendiente
 
-- Pantalla: copiar/pegar entre iPhone y Mac.
 - Cámara del iPhone como cámara del Mac en remoto (necesita cuenta de desarrollador de pago).
 - **Fase 3:** archivos, notificaciones del Mac y relé TURN propio para redes que bloquean la conexión directa (4G con CGNAT, redes de empresa).
 - Clave del Mac en el llavero cuando el agente se firme con Developer ID (hoy va en un fichero 0600).

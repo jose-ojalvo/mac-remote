@@ -464,6 +464,40 @@ struct AgentEndToEndTests {
         phone.leave()
     }
 
+    @Test func theClipboardIsSharedWhileWatchingTheScreen() async throws {
+        E2E.clearInputLog()
+        let file = E2E.home!.appendingPathComponent("clipboard.txt")
+        try? FileManager.default.removeItem(at: file)
+        let phone = try await pairedPhone()
+
+        // Sin ver la pantalla, ni se pega ni llega nada.
+        do {
+            _ = try await phone.request(.setClipboard("hola", paste: true))
+            Issue.record("Pegó sin ver la pantalla")
+        } catch {}
+
+        _ = try await startScreen(phone)
+        // Copiar en el Mac: llega al iPhone.
+        try await Task.sleep(for: .milliseconds(200))
+        try "copiado en el Mac ñ".write(to: file, atomically: true, encoding: .utf8)
+        try await waitUntil(timeout: .seconds(5)) { phone.events.contains(.clipboardChanged("copiado en el Mac ñ")) }
+
+        // Pegar desde el iPhone: va al portapapeles del Mac y se pulsa ⌘V, sin volver de rebote.
+        let before = phone.events.count
+        #expect(try await phone.request(.setClipboard("desde el iPhone", paste: true)) == .ok)
+        try await waitForInput("key v command")
+        #expect(try String(contentsOf: file, encoding: .utf8) == "desde el iPhone")
+        try await Task.sleep(for: .seconds(1))
+        #expect(!phone.events.dropFirst(before).contains(.clipboardChanged("desde el iPhone")))
+
+        // Al cerrar la pantalla deja de compartirse.
+        #expect(try await phone.request(.stopScreen) == .ok)
+        try "ya no".write(to: file, atomically: true, encoding: .utf8)
+        try await Task.sleep(for: .seconds(1))
+        #expect(!phone.events.contains(.clipboardChanged("ya no")))
+        phone.leave()
+    }
+
     @Test func thePhoneHearsTheMac() async throws {
         E2E.clearInputLog()
         let phone = try await pairedPhone()

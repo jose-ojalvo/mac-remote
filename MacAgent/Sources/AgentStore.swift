@@ -65,6 +65,7 @@ final class AgentStore {
     private let screen = ScreenStreamer()
     private let sound = SoundStreamer()
     private let microphone = MicrophoneBridge()
+    private let clipboard = ClipboardBridge()
     private let input = InputInjector()
     private var signaling: SignalingClient?
     private var verifier: EnvelopeVerifier?
@@ -439,6 +440,7 @@ final class AgentStore {
             throw RemoteError.notConnected
         }
         screenViewers.insert(phoneID)
+        startClipboard()
         return info
     }
 
@@ -473,7 +475,20 @@ final class AgentStore {
     private func stopScreen(for phoneID: String) {
         guard screenViewers.remove(phoneID) != nil else { return }
         screen.stop(for: phoneID)
-        if screenViewers.isEmpty { input.releaseAll() }
+        if screenViewers.isEmpty {
+            input.releaseAll()
+            clipboard.stop()
+        }
+    }
+
+    /// Mientras alguien ve la pantalla, lo que se copia en el Mac le llega al iPhone.
+    private func startClipboard() {
+        clipboard.onCopy = { [weak self] text in
+            guard let self, let frame = try? ControlFrame.event(.clipboardChanged(text)).encoded() else { return }
+            for phoneID in self.screenViewers { try? self.sessions[phoneID]?.send(frame) }
+            InputInjector.recordForTests("clipboard to phone")
+        }
+        clipboard.start()
     }
 
     /// Desde el menú del Mac: corta a todos los que estén viendo la pantalla.
@@ -511,7 +526,10 @@ final class AgentStore {
                 }
                 if let frame = try? ControlFrame.event(event).encoded() { try? sessions[phoneID]?.send(frame) }
             }
-            if screenViewers.isEmpty { input.releaseAll() }
+            if screenViewers.isEmpty {
+                input.releaseAll()
+                clipboard.stop()
+            }
         }
     }
 
@@ -553,6 +571,21 @@ final class AgentStore {
                     return .failure("Esa acción ya no existe en el Mac.")
                 }
                 return .actionResult(await ActionRunner.run(action))
+            case .setClipboard(let text, let paste):
+                guard screenViewers.contains(phoneID), let frame = screen.displayFrame(for: phoneID) else {
+                    return .failure("Abre la pantalla del Mac para pegar en él.")
+                }
+                guard text.utf8.count <= Clipboard.maxBytes else {
+                    return .failure("Es demasiado texto para pegarlo de una vez (máximo 64 KB).")
+                }
+                clipboard.set(text)
+                InputInjector.recordForTests("clipboard from phone")
+                if paste {
+                    // Un instante para que la app de delante vea el portapapeles nuevo.
+                    try? await Task.sleep(for: .milliseconds(80))
+                    input.handle(.key(.character("v"), modifiers: [.command]), on: frame)
+                }
+                return .ok
             case .macTool(let tool):
                 return .actionResult(await ActionRunner.run(ActionRunner.tool(tool)))
             case .lockScreen:

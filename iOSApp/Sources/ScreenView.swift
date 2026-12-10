@@ -23,6 +23,7 @@ struct ScreenView: View {
     @State private var chosenDisplay: UInt32?
     @State private var switching = false
     @State private var notice: String?
+    @State private var copied: String?
     @State private var showPermissions = false
     /// La guía de permisos se ofrece sola una vez por vista; luego, desde el aviso.
     @State private var offeredPermissions = false
@@ -74,6 +75,9 @@ struct ScreenView: View {
         .onChange(of: connection.screenStoppedReason) { _, reason in
             if let reason { errorMessage = reason }
         }
+        .onChange(of: connection.copiedFromMac?.serial) { _, _ in
+            if let text = connection.copiedFromMac?.text { showCopied(text) }
+        }
         .onChange(of: connection.screenChange?.serial) { _, _ in
             guard let change = connection.screenChange else { return }
             apply(change.info)
@@ -111,6 +115,21 @@ struct ScreenView: View {
                     .frame(width: 1, height: 1)
                     .opacity(0.01)
                 overlayMessage
+                if let copied {
+                    Label("Copiado del Mac: \(copied)", systemImage: "doc.on.clipboard")
+                        .font(.caption)
+                        .lineLimit(1)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .floatingGlass(in: Capsule(), darkness: 0.6)
+                        .padding(.horizontal, 24)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, 16)
+                        .allowsHitTesting(false)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .accessibilityIdentifier("screen.copied")
+                }
             }
             .onAppear { resize(to: geometry.size) }
             .onChange(of: geometry.size) { _, size in resize(to: size) }
@@ -153,6 +172,28 @@ struct ScreenView: View {
         guard !offeredPermissions else { return }
         offeredPermissions = true
         showPermissions = true
+    }
+
+    /// «Copiado del Mac»: aviso corto abajo, sin tapar la pantalla.
+    private func showCopied(_ text: String) {
+        let preview = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+        let short = preview.count > 40 ? String(preview.prefix(40)) + "…" : preview
+        withAnimation { copied = short }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation { if copied == short { copied = nil } }
+        }
+    }
+
+    private func paste(_ strings: [String]) {
+        guard let text = strings.first, !text.isEmpty else { return }
+        Task {
+            do {
+                try await connection.pasteOnMac(text)
+            } catch {
+                showNotice(error.localizedDescription)
+            }
+        }
     }
 
     private func showNotice(_ text: String) {
@@ -362,6 +403,16 @@ struct ScreenView: View {
                 }
                 .accessibilityIdentifier("screen.viewOnly")
             }
+
+            // El botón de pegar del sistema: lee el portapapeles del iPhone sin el aviso de iOS.
+            PasteButton(payloadType: String.self) { strings in
+                Task { @MainActor in paste(strings) }
+            }
+            .labelStyle(.iconOnly)
+            .buttonBorderShape(.circle)
+            .tint(.white.opacity(0.25))
+            .disabled(!canControl)
+            .accessibilityIdentifier("screen.paste")
 
             Button {
                 keyboardOn.toggle()

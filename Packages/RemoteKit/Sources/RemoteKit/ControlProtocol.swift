@@ -30,6 +30,14 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     /// Herramientas fijas del Mac (detalle del disco, procesos, vaciar la papelera), que el
     /// iPhone abre desde las tarjetas de estado. Responde `.actionResult`.
     case macTool(MacTool)
+    /// Pone texto en el portapapeles del Mac y, con `paste`, lo pega donde esté el cursor (⌘V).
+    /// Solo mientras se ve la pantalla. Responde `.ok`.
+    case setClipboard(String, paste: Bool)
+}
+
+public enum Clipboard {
+    /// Lo que cabe en un mensaje: más que esto no se comparte.
+    public static let maxBytes = 64 * 1024
 }
 
 /// Lo que el iPhone puede consultar o hacer desde las tarjetas de Disco y CPU.
@@ -58,6 +66,8 @@ public enum ControlEvent: Codable, Equatable, Sendable {
     case screenChanged(ScreenInfo, note: String?)
     /// El Mac dejó de mandar su sonido (permiso retirado, error…).
     case macSoundStopped(reason: String)
+    /// Se ha copiado texto en el Mac (solo llega mientras se ve la pantalla).
+    case clipboardChanged(String)
 }
 
 public enum ControlFrame: Codable, Equatable, Sendable {

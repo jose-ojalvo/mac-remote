@@ -402,6 +402,11 @@ final class MacRemoteUITests: XCTestCase {
         app.typeText("c")
         XCTAssertTrue(try waitForInput { $0.contains("key c command") }, "No llegó ⌘C: \((try? inputLog()) ?? [])")
 
+        // Lo que se copia en el Mac llega al iPhone.
+        try "copiado en el Mac".write(to: try home.appendingPathComponent("clipboard.txt"), atomically: true, encoding: .utf8)
+        XCTAssertTrue(app.descendants(matching: .any)["screen.copied"].waitForExistence(timeout: 5), "No avisó de lo copiado en el Mac")
+        XCTAssertTrue(app.descendants(matching: .any)["screen.paste"].exists, "Falta el botón de pegar")
+
         // Con dos pantallas se puede elegir cuál ver.
         let displays = app.buttons["screen.displays"]
         XCTAssertTrue(displays.waitForExistence(timeout: 5), "No aparece el selector de pantalla")

@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Observation
+import UIKit
 import RemoteKit
 import RemoteKitRTC
 
@@ -38,6 +39,8 @@ final class MacConnection {
     private(set) var screenStoppedReason: String?
     /// El Mac cambió las pantallas (tapa cerrada, monitor…): la que se ve ahora y por qué.
     private(set) var screenChange: (info: ScreenInfo, note: String?, serial: Int)?
+    /// Lo último que se copió en el Mac (ya está en el portapapeles del iPhone).
+    private(set) var copiedFromMac: (text: String, serial: Int)?
 
     /// Oír el Mac y hablarle con el micrófono del iPhone. Sigue aunque se bloquee el iPhone.
     private let audio = PhoneAudio()
@@ -104,6 +107,14 @@ final class MacConnection {
         let response = try await control.request(.runAction(id: action.id), timeout: .seconds(90))
         guard case .actionResult(let result) = response else { throw RemoteError.remote("Respuesta inesperada del Mac.") }
         return result
+    }
+
+    /// Pone el texto en el portapapeles del Mac y lo pega donde esté el cursor.
+    func pasteOnMac(_ text: String) async throws {
+        guard text.utf8.count <= Clipboard.maxBytes else {
+            throw RemoteError.remote("Es demasiado texto para pegarlo de una vez (máximo 64 KB).")
+        }
+        try await requestOK(.setClipboard(text, paste: true))
     }
 
     /// Detalle del disco, procesos o vaciar la papelera.
@@ -309,6 +320,10 @@ final class MacConnection {
                 self.hearingMac = false
                 self.audioProblem = reason
                 try? self.audio.set(hearing: false, talking: self.talkingToMac)
+            case .clipboardChanged(let text):
+                guard let self else { return }
+                UIPasteboard.general.string = text
+                self.copiedFromMac = (text, (self.copiedFromMac?.serial ?? 0) + 1)
             case .screenChanged(let info, let note):
                 guard let self else { return }
                 self.screenChange = (info, note, (self.screenChange?.serial ?? 0) + 1)
