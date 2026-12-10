@@ -106,6 +106,15 @@ final class MacConnection {
         return result
     }
 
+    /// Detalle del disco, procesos o vaciar la papelera.
+    func run(_ tool: MacTool) async throws -> ActionResult {
+        guard let control else { throw RemoteError.notConnected }
+        let response = try await control.request(.macTool(tool), timeout: .seconds(90))
+        if case .failure(let message) = response { throw RemoteError.remote(message) }
+        guard case .actionResult(let result) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        return result
+    }
+
     // MARK: - Pantalla
 
     func screenPermissions() async throws -> ScreenPermissions {

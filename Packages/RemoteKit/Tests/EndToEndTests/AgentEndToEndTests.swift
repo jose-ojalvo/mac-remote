@@ -200,14 +200,40 @@ struct AgentEndToEndTests {
 
     // MARK: Acciones rápidas
 
-    @Test func defaultActionsAreRecreatedWhenTheFileIsMissing() async throws {
+    @Test func noExampleActionsAndOldOnesAreRetired() async throws {
         let phone = try await pairedPhone()
         try? FileManager.default.removeItem(at: E2E.actionsFile)
-        guard case .actions(let actions) = try await phone.request(.listActions) else { Issue.record("Sin acciones"); return }
-        #expect(actions.map(\.id) == ["disk", "top-cpu", "open-claude", "empty-trash"])
-        #expect(actions.first { $0.id == "empty-trash" }?.confirm == true)
-        guard case .actionResult(let disk) = try await phone.request(.runAction(id: "disk")) else { return }
+        guard case .actions(let none) = try await phone.request(.listActions) else { Issue.record("Sin acciones"); return }
+        #expect(none.isEmpty)
+
+        // Los ejemplos de antes, si nadie los tocó, se quitan; los tuyos (y los editados) se quedan.
+        let old = """
+        [{"id":"disk","title":"Espacio en disco","symbol":"internaldrive","command":"df -h / | tail -1"},
+         {"id":"top-cpu","title":"Procesos","symbol":"cpu","command":"ps -Ao pcpu,comm -r | head -8"},
+         {"id":"open-claude","title":"Abrir Claude","symbol":"sparkle","command":"open -a Claude"},
+         {"id":"empty-trash","title":"Vaciar","symbol":"trash","command":"osascript -e 'tell application \\"Finder\\" to empty trash'","confirm":true},
+         {"id":"mine","title":"Mía","symbol":"star","command":"echo mía"}]
+        """
+        try Data(old.utf8).write(to: E2E.actionsFile)
+        guard case .actions(let kept) = try await phone.request(.listActions) else { return }
+        #expect(kept.map(\.id) == ["mine"])
+        phone.leave()
+    }
+
+    @Test func diskProcessesAndTrashFromTheCards() async throws {
+        let phone = try await pairedPhone()
+        guard case .actionResult(let disk) = try await phone.request(.macTool(.diskDetails)) else { Issue.record("Sin disco"); return }
         #expect(disk.succeeded && disk.output.contains("Libre: "))
+        guard case .actionResult(let processes) = try await phone.request(.macTool(.processes)) else { return }
+        #expect(processes.succeeded)
+        guard case .table(let table) = ActionOutput(processes.output) else {
+            Issue.record("Los procesos no salen como tabla: \(processes.output)"); return
+        }
+        #expect(table.headers == ["CPU", "Memoria", "Proceso"])
+        #expect(table.rows.count == 10)
+        // En las pruebas la papelera no se toca de verdad.
+        guard case .actionResult(let trash) = try await phone.request(.macTool(.emptyTrash)) else { return }
+        #expect(trash.succeeded && trash.output.contains("Papelera vaciada"))
         phone.leave()
     }
 

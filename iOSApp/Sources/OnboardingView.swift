@@ -57,7 +57,7 @@ struct OnboardingView: View {
                         Label("Escanear código QR", systemImage: "qrcode.viewfinder")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .prominentButtonStyle()
                     .controlSize(.large)
                     .disabled(!QRScanner.isAvailable || model.isPairing)
 

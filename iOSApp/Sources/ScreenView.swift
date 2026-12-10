@@ -55,7 +55,7 @@ struct ScreenView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                        .floatingGlass(in: RoundedRectangle(cornerRadius: 12), darkness: 0.7)
                         .padding(.horizontal, 16)
                         .transition(.move(edge: .top).combined(with: .opacity))
                         .accessibilityIdentifier("screen.notice")
@@ -298,7 +298,7 @@ struct ScreenView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
         }
-        .background(.bar)
+        .barGlass()
     }
 
     // MARK: - Superposiciones
@@ -376,7 +376,7 @@ struct ScreenView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(.black.opacity(0.45), in: Capsule())
+        .floatingGlass(in: Capsule(), interactive: true)
         .padding(.horizontal, 12)
         .padding(.top, 4)
     }
@@ -389,17 +389,17 @@ struct ScreenView: View {
                 Text(errorMessage).multilineTextAlignment(.center)
                 if missingPermissions {
                     Button("Configurar permisos del Mac") { showPermissions = true }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButtonStyle()
                         .accessibilityIdentifier("screen.permissions")
                 }
                 Button("Reintentar") { Task { await startSession() } }
-                    .buttonStyle(.bordered)
+                    .secondaryButtonStyle()
                     .tint(.white)
                     .disabled(connection.phase != .connected)
             }
             .foregroundStyle(.white)
             .padding(24)
-            .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+            .floatingGlass(in: RoundedRectangle(cornerRadius: 16), darkness: 0.7)
             .padding(32)
             .accessibilityIdentifier("screen.error")
         } else if connection.phase != .connected {
@@ -423,7 +423,7 @@ struct ScreenView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(.black.opacity(0.6), in: Capsule())
+                    .floatingGlass(in: Capsule(), darkness: 0.6)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, 24)
                     .allowsHitTesting(false)
@@ -525,10 +525,18 @@ struct TouchSurface: UIViewRepresentable {
         var handler: Handler
         weak var pinch: UIPinchGestureRecognizer?
         weak var scroll: UIPanGestureRecognizer?
-        private var zooming = false
+        /// Un gesto de dos dedos es zoom o desplazamiento, nunca los dos: se decide al principio
+        /// (lo que pase antes, pellizcar o mover) y se mantiene hasta levantar los dedos.
+        private enum TwoFingers { case undecided, scroll, zoom }
+        private var twoFingers = TwoFingers.undecided
         private var totalScale = 1.0
         private var lastPinchLocation: CGPoint?
         private var lastScroll = CGPoint.zero
+        /// Lo movido antes de decidir (se manda de golpe si resulta ser desplazamiento).
+        private var undecidedScroll = CGSize.zero
+        /// Pellizcar más de un ~10 % es zoom; moverse 16 pt sin pellizcar es desplazar.
+        private let zoomThreshold = 0.10
+        private let scrollThreshold: CGFloat = 16
         /// Este arrastre de un dedo mueve la vista (con zoom) en vez del ratón.
         private var panningView = false
         private var lastPan = CGPoint.zero
@@ -620,20 +628,43 @@ struct TouchSurface: UIViewRepresentable {
             momentum = nil
         }
 
-        /// Dos dedos sin pellizcar: rueda del ratón. Si se pellizca, eso manda (zoom y mover la vista).
+        /// Dos dedos moviéndose juntos: rueda del ratón.
         @objc func scrolled(_ r: UIPanGestureRecognizer) {
             let translation = r.translation(in: r.view)
             switch r.state {
             case .began:
+                stopMomentum()
                 lastScroll = translation
             case .changed:
                 let delta = CGSize(width: translation.x - lastScroll.x, height: translation.y - lastScroll.y)
                 lastScroll = translation
-                if !zooming { handler.scroll(delta, r.location(in: r.view)) }
+                switch twoFingers {
+                case .zoom:
+                    break
+                case .scroll:
+                    sendScroll(delta, at: r.location(in: r.view))
+                case .undecided:
+                    undecidedScroll.width += delta.width
+                    undecidedScroll.height += delta.height
+                    if hypot(undecidedScroll.width, undecidedScroll.height) > scrollThreshold,
+                       abs(log(totalScale)) < zoomThreshold / 2 {
+                        twoFingers = .scroll
+                        sendScroll(undecidedScroll, at: r.location(in: r.view))
+                    }
+                }
             default:
                 lastScroll = .zero
-                if pinch?.state != .changed { zooming = false }
+                twoFingersEnded()
             }
+        }
+
+        /// Casi siempre se quiere desplazar en vertical u horizontal: si un eje domina, solo ese.
+        private func sendScroll(_ delta: CGSize, at point: CGPoint) {
+            var delta = delta
+            if abs(delta.height) > abs(delta.width) * 2 { delta.width = 0 }
+            else if abs(delta.width) > abs(delta.height) * 2 { delta.height = 0 }
+            guard delta != .zero else { return }
+            handler.scroll(delta, point)
         }
 
         @objc func pinched(_ r: UIPinchGestureRecognizer) {
@@ -641,12 +672,14 @@ struct TouchSurface: UIViewRepresentable {
             switch r.state {
             case .began:
                 stopMomentum()
-                totalScale = 1
                 lastPinchLocation = location
             case .changed:
                 totalScale *= r.scale
-                if abs(log(totalScale)) > 0.08 { zooming = true }
-                if zooming {
+                if twoFingers == .undecided, abs(log(totalScale)) > zoomThreshold {
+                    twoFingers = .zoom
+                    // Lo pellizcado hasta decidir también cuenta.
+                    handler.zoom(totalScale, location, .zero)
+                } else if twoFingers == .zoom {
                     let pan = lastPinchLocation.map { CGSize(width: location.x - $0.x, height: location.y - $0.y) } ?? .zero
                     handler.zoom(r.scale, location, pan)
                 }
@@ -654,8 +687,17 @@ struct TouchSurface: UIViewRepresentable {
                 r.scale = 1
             default:
                 lastPinchLocation = nil
-                zooming = false
+                twoFingersEnded()
             }
+        }
+
+        /// Cuando ya no queda ninguno de los dos gestos en marcha, el siguiente vuelve a decidir.
+        private func twoFingersEnded() {
+            let active: Set<UIGestureRecognizer.State> = [.began, .changed]
+            guard !active.contains(pinch?.state ?? .possible), !active.contains(scroll?.state ?? .possible) else { return }
+            twoFingers = .undecided
+            totalScale = 1
+            undecidedScroll = .zero
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

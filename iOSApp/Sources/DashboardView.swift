@@ -13,6 +13,7 @@ struct DashboardView: View {
     @State private var confirmForget = false
     @State private var notice: String?
     @State private var showScreen = false
+    @State private var toolSheet: ToolSheet?
 
     var body: some View {
         NavigationStack {
@@ -30,7 +31,7 @@ struct DashboardView: View {
 
                     if let status = connection.status {
                         // Sin conexión se ven los últimos datos, atenuados para no confundirlos con los actuales.
-                        StatusGrid(status: status)
+                        StatusGrid(status: status, open: connection.phase == .connected ? { toolSheet = $0 } : nil)
                             .opacity(connection.phase == .connected ? 1 : 0.45)
                     } else if connection.phase == .connected {
                         ProgressView().frame(maxWidth: .infinity)
@@ -45,10 +46,11 @@ struct DashboardView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButtonStyle()
                         .accessibilityIdentifier("screen.open")
                         AudioControls(connection: connection)
-                        actionsSection
+                        // Solo si has añadido acciones tuyas en el Mac.
+                        if !connection.actions.isEmpty { actionsSection }
                         systemSection
                     }
                 }
@@ -75,6 +77,9 @@ struct DashboardView: View {
             .fullScreenCover(isPresented: $showScreen) {
                 ScreenView(connection: connection)
             }
+            .sheet(item: $toolSheet) { sheet in
+                MacToolSheet(connection: connection, kind: sheet)
+            }
             .sheet(item: $result) { result in
                 ActionResultView(result: result, title: connection.actions.first { $0.id == result.actionID }?.title)
             }
@@ -91,11 +96,6 @@ struct DashboardView: View {
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle("Acciones rápidas")
-            if connection.actions.isEmpty {
-                Text("No hay acciones. Añádelas en el Mac desde «Editar acciones rápidas…».")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(connection.actions) { action in
                         Button {
@@ -116,7 +116,6 @@ struct DashboardView: View {
                         .accessibilityIdentifier("action.\(action.id)")
                     }
                 }
-            }
         }
     }
 
@@ -304,6 +303,8 @@ private struct ConnectionBanner: View {
 
 private struct StatusGrid: View {
     let status: MacStatus
+    /// Abre el detalle de una tarjeta (nil sin conexión: entonces no se pueden tocar).
+    let open: ((ToolSheet) -> Void)?
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -314,21 +315,27 @@ private struct StatusGrid: View {
                     fraction: Double(battery.level) / 100, tint: battery.level <= 20 && !battery.onACPower ? .red : .green
                 )
             }
-            MetricCard(
-                title: "CPU", symbol: "cpu", value: "\(Int((status.cpuUsage * 100).rounded())) %",
-                detail: "En uso", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue
-            )
+            tappable(.processes, id: "status.cpu") {
+                MetricCard(
+                    title: "CPU", symbol: "cpu", value: "\(Int((status.cpuUsage * 100).rounded())) %",
+                    detail: "Ver procesos", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue,
+                    opensDetail: open != nil
+                )
+            }
             MetricCard(
                 title: "Memoria", symbol: "memorychip", value: bytes(status.memoryUsed),
                 detail: "de \(bytes(status.memoryTotal))",
                 fraction: Double(status.memoryUsed) / Double(max(status.memoryTotal, 1)), tint: .purple
             )
-            MetricCard(
-                title: "Disco", symbol: "internaldrive", value: bytes(status.diskFree),
-                detail: "libres de \(bytes(status.diskTotal))",
-                fraction: 1 - Double(status.diskFree) / Double(max(status.diskTotal, 1)),
-                tint: Double(status.diskFree) / Double(max(status.diskTotal, 1)) < 0.1 ? .red : .teal
-            )
+            tappable(.disk, id: "status.disk") {
+                MetricCard(
+                    title: "Disco", symbol: "internaldrive", value: bytes(status.diskFree),
+                    detail: "libres de \(bytes(status.diskTotal))",
+                    fraction: 1 - Double(status.diskFree) / Double(max(status.diskTotal, 1)),
+                    tint: Double(status.diskFree) / Double(max(status.diskTotal, 1)) < 0.1 ? .red : .teal,
+                    opensDetail: open != nil
+                )
+            }
         }
 
         HStack {
@@ -340,6 +347,17 @@ private struct StatusGrid: View {
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private func tappable(_ sheet: ToolSheet, id: String, @ViewBuilder card: () -> some View) -> some View {
+        if let open {
+            Button { open(sheet) } label: { card() }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(id)
+        } else {
+            card()
+        }
     }
 
     private func batterySymbol(_ battery: MacStatus.Battery) -> String {
@@ -378,12 +396,19 @@ private struct MetricCard: View {
     let detail: String
     let fraction: Double
     let tint: Color
+    var opensDetail = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: symbol)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
+            HStack {
+                Label(title, systemImage: symbol)
+                Spacer()
+                if opensDetail {
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                }
+            }
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.secondary)
             Text(value)
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .contentTransition(.numericText())
@@ -814,5 +839,140 @@ private struct AudioToggle: View {
         .disabled(busy)
         .accessibilityValue(isOn ? "Activado" : "Desactivado")
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+// MARK: - Detalle de Disco y CPU
+
+enum ToolSheet: String, Identifiable {
+    case disk
+    case processes
+    var id: String { rawValue }
+}
+
+/// Lo que se abre al tocar la tarjeta de Disco (espacio y papelera) o la de CPU (procesos).
+private struct MacToolSheet: View {
+    let connection: MacConnection
+    let kind: ToolSheet
+    @Environment(\.dismiss) private var dismiss
+    @State private var result: ActionResult?
+    @State private var problem: String?
+    @State private var loading = false
+    @State private var confirmTrash = false
+    @State private var emptyingTrash = false
+    @State private var trashDone = false
+    @State private var trashProblem: String?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if kind == .processes {
+                        Text("Lo que más CPU usa ahora mismo. Más de 100 % es que usa varios núcleos.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    content
+                    if kind == .disk { trash }
+                }
+                .padding(20)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle(kind == .disk ? "Disco" : "Procesos")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Listo") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Actualizar", systemImage: "arrow.clockwise") { Task { await load() } }
+                        .disabled(loading)
+                        .accessibilityIdentifier("tool.refresh")
+                }
+            }
+            .task { await load() }
+            .refreshable { await load() }
+            .sensoryFeedback(.success, trigger: trashDone)
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let result {
+            FormattedOutput(output: ActionOutput(result.output), succeeded: result.succeeded)
+                .opacity(loading ? 0.5 : 1)
+        } else if let problem {
+            Label(problem, systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+                .card()
+                .accessibilityIdentifier("tool.problem")
+        } else {
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 40)
+        }
+    }
+
+    private var trash: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button(role: .destructive) {
+                confirmTrash = true
+            } label: {
+                HStack {
+                    if emptyingTrash { ProgressView().controlSize(.small) } else { Image(systemName: "trash") }
+                    Text("Vaciar la papelera")
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+            .secondaryButtonStyle()
+            .disabled(emptyingTrash)
+            .accessibilityIdentifier("tool.emptyTrash")
+            .confirmationDialog("¿Vaciar la papelera del Mac?", isPresented: $confirmTrash, titleVisibility: .visible) {
+                Button("Vaciar", role: .destructive) { Task { await emptyTrash() } }
+            } message: {
+                Text("Lo que haya en la papelera se borra para siempre.")
+            }
+            if trashDone {
+                Label("Papelera vaciada", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.green)
+                    .accessibilityIdentifier("tool.trashDone")
+            }
+            if let trashProblem {
+                Text(trashProblem).font(.footnote).foregroundStyle(.red)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private func load() async {
+        loading = true
+        defer { loading = false }
+        do {
+            result = try await connection.run(kind == .disk ? .diskDetails : .processes)
+            problem = nil
+        } catch {
+            if result == nil { problem = error.localizedDescription }
+        }
+    }
+
+    private func emptyTrash() async {
+        emptyingTrash = true
+        trashDone = false
+        trashProblem = nil
+        defer { emptyingTrash = false }
+        do {
+            let result = try await connection.run(.emptyTrash)
+            if result.succeeded {
+                trashDone = true
+                await load()
+                await connection.refresh()
+            } else {
+                let output = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
+                trashProblem = output.contains("-1743")
+                    ? "El Mac no deja a Mac Remote usar el Finder: actívalo en Ajustes del Sistema → Privacidad y seguridad → Automatización."
+                    : "No se pudo vaciar: \(output.isEmpty ? "error \(result.exitCode)" : output)"
+            }
+        } catch {
+            trashProblem = error.localizedDescription
+        }
     }
 }

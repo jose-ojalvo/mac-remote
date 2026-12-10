@@ -27,6 +27,16 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     /// Empieza o deja de usar lo que llega del micrófono del iPhone como micrófono del Mac
     /// («Mac Remote» en las apps). Responde `.ok`, o `.failure` si falta instalarlo en el Mac.
     case setPhoneMicrophone(Bool)
+    /// Herramientas fijas del Mac (detalle del disco, procesos, vaciar la papelera), que el
+    /// iPhone abre desde las tarjetas de estado. Responde `.actionResult`.
+    case macTool(MacTool)
+}
+
+/// Lo que el iPhone puede consultar o hacer desde las tarjetas de Disco y CPU.
+public enum MacTool: String, Codable, Equatable, Sendable, CaseIterable {
+    case diskDetails
+    case processes
+    case emptyTrash
 }
 
 public enum ControlResponse: Codable, Equatable, Sendable {

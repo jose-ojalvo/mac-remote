@@ -76,7 +76,7 @@ struct LockedView: View {
             Text("Mac Remote está bloqueado")
                 .font(.title3.weight(.semibold))
             Button("Desbloquear", action: unlock)
-                .buttonStyle(.borderedProminent)
+                .prominentButtonStyle()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))

@@ -54,7 +54,7 @@ struct PermissionsGuide: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButtonStyle()
                         .accessibilityIdentifier("permissions.done")
                     } else {
                         Button {
@@ -65,7 +65,7 @@ struct PermissionsGuide: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButtonStyle()
                         .accessibilityIdentifier("permissions.openAssistant")
                         .sensoryFeedback(.success, trigger: assistantOpened)
 

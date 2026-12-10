@@ -553,6 +553,8 @@ final class AgentStore {
                     return .failure("Esa acción ya no existe en el Mac.")
                 }
                 return .actionResult(await ActionRunner.run(action))
+            case .macTool(let tool):
+                return .actionResult(await ActionRunner.run(ActionRunner.tool(tool)))
             case .lockScreen:
                 try await power.lockScreen()
                 return .ok

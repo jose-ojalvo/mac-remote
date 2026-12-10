@@ -229,6 +229,28 @@ final class MacRemoteUITests: XCTestCase {
         closeResult()
     }
 
+    func testDiskAndCPUCardsOpenTheirDetail() throws {
+        // Sin acciones propias (otras pruebas dejan las suyas).
+        try Data("[]".utf8).write(to: try home.appendingPathComponent("actions.json"))
+        try launchPaired()
+        // Sin acciones tuyas, la sección de acciones rápidas no aparece.
+        XCTAssertTrue(app.buttons["status.disk"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["Acciones rápidas"].exists)
+
+        app.buttons["status.disk"].tap()
+        XCTAssertTrue(app.staticTexts["Libre"].waitForExistence(timeout: 20), "No salió el detalle del disco")
+        app.buttons["tool.emptyTrash"].tap()
+        let empty = app.buttons["Vaciar"]
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "No pidió confirmación")
+        empty.tap()
+        XCTAssertTrue(app.staticTexts["tool.trashDone"].waitForExistence(timeout: 20))
+        closeResult()
+
+        app.buttons["status.cpu"].tap()
+        XCTAssertTrue(app.staticTexts["Proceso"].waitForExistence(timeout: 20), "No salió la tabla de procesos")
+        closeResult()
+    }
+
     func testConfirmedActionAsksFirst() throws {
         try writeActions()
         try launchPaired()
@@ -356,9 +378,12 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(try waitForInput { $0.contains("click left 0.50 0.50 x1") }, "El toque no llegó como clic: \((try? inputLog()) ?? [])")
 
         // Pellizcar amplía; el botón del zoom vuelve a la pantalla entera.
+        let beforePinch = (try? inputLog().count) ?? 0
         app.descendants(matching: .any)["screen.surface"].pinch(withScale: 3, velocity: 2)
         let zoomReset = app.buttons["screen.zoomReset"]
         XCTAssertTrue(zoomReset.waitForExistence(timeout: 5), "No hizo zoom")
+        // Un pellizco es zoom y nada más: no se cuela como rueda del ratón.
+        XCTAssertFalse(((try? inputLog()) ?? []).dropFirst(beforePinch).contains { $0.hasPrefix("scroll") }, "El pellizco también desplazó en el Mac")
         // Con zoom, un dedo mueve la vista: no arrastra en el Mac.
         let before = (try? inputLog().count) ?? 0
         app.descendants(matching: .any)["screen.surface"].swipeLeft()

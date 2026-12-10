@@ -26,16 +26,40 @@ enum ActionRunner {
 
     /// El volumen de datos (en APFS, «/» solo es el sistema y casi no ocupa).
     static let diskCommand = #"df -h /System/Volumes/Data | awk 'NR==2 {print "Tamaño: " $2; print "Usado: " $3; print "Libre: " $4; print "Ocupado: " $5}'"#
+    /// Los procesos que más CPU usan, con el nombre de la app y no la ruta entera.
+    static let processesCommand = #"ps -Aco pcpu=CPU,pmem=Memoria,comm=Proceso -r | head -11 | awk 'NR==1 {print; next} {cpu=$1; mem=$2; $1=""; $2=""; sub(/^ +/, ""); printf "%s%% %s%% %s\n", cpu, mem, $0}'"#
+    static let emptyTrashCommand = #"osascript -e 'tell application "Finder" to empty trash' && echo "Papelera vaciada""#
+
+    /// Las herramientas fijas: no se pueden editar ni borrar desde actions.json.
+    static func tool(_ tool: MacTool) -> ActionDefinition {
+        switch tool {
+        case .diskDetails:
+            ActionDefinition(id: "tool.disk", title: "Disco", symbol: "internaldrive", command: diskCommand)
+        case .processes:
+            ActionDefinition(id: "tool.processes", title: "Procesos", symbol: "cpu", command: processesCommand)
+        case .emptyTrash:
+            // En las pruebas no se toca la papelera de verdad.
+            ActionDefinition(
+                id: "tool.empty-trash", title: "Vaciar la papelera", symbol: "trash",
+                command: TestMode.isActive ? #"echo "Papelera vaciada""# : emptyTrashCommand, confirm: true
+            )
+        }
+    }
+
     /// Comandos de versiones anteriores que se actualizan solos si nadie los ha tocado.
     static let replacedDefaults = ["df -h / | tail -1": diskCommand]
 
-    static let defaults: [ActionDefinition] = [
-        ActionDefinition(id: "disk", title: "Espacio en disco", symbol: "internaldrive", command: diskCommand, confirm: false),
-        ActionDefinition(id: "top-cpu", title: "Procesos que más CPU usan", symbol: "cpu", command: "ps -Ao pcpu,comm -r | head -8", confirm: false),
-        ActionDefinition(id: "open-claude", title: "Abrir Claude", symbol: "sparkle", command: "open -a Claude", confirm: false),
-        ActionDefinition(id: "empty-trash", title: "Vaciar la papelera", symbol: "trash",
-                         command: "osascript -e 'tell application \"Finder\" to empty trash'", confirm: true),
+    /// Las acciones que venían de ejemplo en versiones anteriores. Ahora el disco, los procesos
+    /// y la papelera están en las tarjetas del iPhone: si siguen tal cual, se quitan.
+    static let retiredDefaults: [String: Set<String>] = [
+        "disk": [diskCommand, "df -h / | tail -1"],
+        "top-cpu": ["ps -Ao pcpu,comm -r | head -8"],
+        "open-claude": ["open -a Claude"],
+        "empty-trash": [#"osascript -e 'tell application "Finder" to empty trash'"#],
     ]
+
+    /// Sin acciones de ejemplo: las útiles ya están en las tarjetas del iPhone. Las tuyas, en actions.json.
+    static let defaults: [ActionDefinition] = []
 
     static func load() -> [ActionDefinition] {
         let url = AgentPaths.actions
@@ -45,8 +69,15 @@ enum ActionRunner {
             try? encoder.encode(defaults).write(to: url, options: [.atomic])
         }
         guard let data = try? Data(contentsOf: url),
-              let actions = try? JSONDecoder().decode([ActionDefinition].self, from: data)
+              var actions = try? JSONDecoder().decode([ActionDefinition].self, from: data)
         else { return [] }
+        let kept = actions.filter { action in retiredDefaults[action.id]?.contains(action.command) != true }
+        if kept.count != actions.count {
+            actions = kept
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+            try? encoder.encode(actions).write(to: url, options: [.atomic])
+        }
         // Un id repetido haría ambiguo qué se ejecuta: nos quedamos con el primero.
         var seen = Set<String>()
         return actions.filter { seen.insert($0.id).inserted }.map { action in
