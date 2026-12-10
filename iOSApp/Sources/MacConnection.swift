@@ -166,6 +166,8 @@ final class MacConnection {
             talkingToMac = on
             try audio.set(hearing: hearingMac, talking: talkingToMac)
         } catch {
+            // Si el iPhone no pudo encender su audio, el Mac no debe quedarse esperando voz.
+            if on { try? await requestOK(.setPhoneMicrophone(false)) }
             talkingToMac = false
             try? audio.set(hearing: hearingMac, talking: false)
             if on { audioProblem = error.localizedDescription }

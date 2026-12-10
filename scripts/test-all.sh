@@ -111,6 +111,9 @@ if wants ui; then
   SIM_ID=$(xcrun simctl list devices available | sed -nE "s/^ +${SIMULATOR} \(([0-9A-F-]{36})\).*/\1/p" | head -1)
   [[ -n $SIM_ID ]] || { print "No hay ningún simulador llamado «$SIMULATOR»"; exit 1 }
   say "App del iPhone en el simulador ($SIMULATOR, $SIM_ID)"
+  # El permiso de micrófono, concedido de antemano: la alerta de iOS no forma parte de la prueba.
+  xcrun simctl boot "$SIM_ID" 2>/dev/null || true
+  xcrun simctl privacy "$SIM_ID" grant microphone com.joseojalvo.macremote.ios 2>/dev/null || true
   run_step ui env TEST_RUNNER_MACREMOTE_TEST_HOME="$AGENT_HOME" \
     TEST_RUNNER_MACREMOTE_FILEVAULT="$(/usr/bin/fdesetup isactive 2>/dev/null || true)" \
     xcodebuild -project "$ROOT/MacRemote.xcodeproj" -scheme MacRemote -configuration Debug \

@@ -433,6 +433,35 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(try waitForInput { $0.contains("sound stop") }, "El Mac siguió mandando el sonido")
     }
 
+    /// Altavoz y micrófono a la vez: la app tiene que seguir respondiendo (antes se rehacía el
+    /// audio en bucle y se ralentizaba todo). El permiso de micrófono lo concede test-all.sh.
+    func testHearAndTalkStayResponsive() throws {
+        try launchPaired()
+        let hear = app.buttons["audio.hear"]
+        let talk = app.buttons["audio.talk"]
+        XCTAssertTrue(hear.waitForExistence(timeout: 10))
+        hear.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("sound start") }, "El Mac no empezó a mandar el sonido")
+        talk.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("microphone start") }, "El micrófono no llegó a encenderse")
+        XCTAssertTrue(try waitForInput { $0.contains("microphone receiving") }, "Al Mac no le llega la voz")
+
+        // Unos segundos con los dos encendidos: nada se apaga solo ni da error…
+        Thread.sleep(forTimeInterval: 6)
+        XCTAssertFalse(app.staticTexts["audio.problem"].exists, "El audio dio un problema: \(app.staticTexts["audio.problem"].label)")
+        XCTAssertFalse(try inputLog().contains("microphone stop"), "El micrófono se apagó solo")
+        XCTAssertEqual(talk.value as? String, "Activado")
+
+        // …y la interfaz responde al momento.
+        let start = Date()
+        talk.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("microphone stop") }, "No respondió al apagar el micrófono")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 4, "La app va lenta con el audio encendido")
+        hear.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("sound stop") })
+        XCTAssertEqual(try inputLog().filter { $0 == "microphone start" }.count, 1, "El micrófono se encendió más de una vez")
+    }
+
     func testForgetTheMac() throws {
         try launchPaired()
         app.buttons["moreMenu"].tap()
