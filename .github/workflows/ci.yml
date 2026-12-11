@@ -24,7 +24,7 @@ jobs:
       - run: brew install swiftlint
       # The same SwiftFormat version as in .swiftformat (rules change between releases).
       - run: |
-          curl --proto =https --tlsv1.2 -fsSL -o /tmp/swiftformat.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat.zip
+          curl --proto '=https' --tlsv1.2 -fsSL -o /tmp/swiftformat.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat.zip
           unzip -o -q /tmp/swiftformat.zip -d /tmp/swiftformat
       # Blocking: zero violations, warnings included (docs/architecture/QUALITY.md).
       - run: swiftlint lint --strict --reporter github-actions-logging
