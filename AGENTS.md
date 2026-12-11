@@ -1,7 +1,8 @@
 # Guide for AI coding agents
 
 Read this before changing code. It is short on purpose; the details are in
-[`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md).
+[`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md), and step-by-step procedures
+for each kind of change are in [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md).
 
 ## Orient yourself
 

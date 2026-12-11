@@ -91,7 +91,7 @@ def main():
     missing = {lang: [k for k, v in table.items() if not v.get(lang)] for lang in LANGUAGES if lang != "es"}
     for lang, keys in missing.items():
         if keys:
-            print(f"{lang}: {len(keys)} without translation (shown in {'Spanish' if lang != 'en' else 'Spanish — fix before shipping'})")
+            print(f"{lang}: {len(keys)} without translation (shown in {'English' if lang != 'en' else 'Spanish — fix before shipping'})")
 
     for lang in LANGUAGES:
         pairs = {key: key if lang == "es" else (v.get(lang) or v.get("en") or key) for key, v in table.items()}
