@@ -51,6 +51,9 @@ jobs:
   core:
     name: RemoteKit tests and coverage
     runs-on: xcode-27
+    permissions:
+      contents: read
+      id-token: write # Codecov upload through GitHub OIDC: no token to keep
     steps:
       - uses: actions/checkout@v4
       - run: scripts/fetch-webrtc.sh
@@ -61,6 +64,7 @@ jobs:
         with:
           files: build/coverage/lcov.info
           flags: core
+          use_oidc: true
           fail_ci_if_error: false
       - uses: actions/upload-artifact@v4
         with:
