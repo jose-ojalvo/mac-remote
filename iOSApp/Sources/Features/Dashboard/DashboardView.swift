@@ -16,7 +16,8 @@ protocol SessionFeatures: AnyObject {
     func makeScreenVideo() -> RemoteScreenView?
 }
 
-/// The paired Mac at a glance: connection, status cards, screen, audio, quick actions and system.
+/// The paired Mac at a glance: connection, status cards, screen (with the audio buttons inside),
+/// what audio is on, quick actions and system.
 struct DashboardView: View {
     @Binding var language: AppLanguage
     let session: SessionFeatures
@@ -59,7 +60,7 @@ struct DashboardView: View {
                         }
                         .prominentButtonStyle()
                         .accessibilityIdentifier("screen.open")
-                        AudioControls(store: session.audio, isConnected: state.isConnected)
+                        AudioIndicator(store: session.audio)
                         // Only if you've added your own actions on the Mac.
                         if !state.actions.isEmpty { QuickActionsSection(store: store) }
                         SystemSection(store: store)
@@ -74,7 +75,14 @@ struct DashboardView: View {
             .refreshable { await store.perform(.refresh) }
             .toolbar { moreMenu }
             .fullScreenCover(isPresented: Binding(get: { state.showingScreen }, set: { store.send(.showScreen($0)) })) {
-                ScreenView(store: session.makeScreen(), makeVideo: session.makeScreenVideo, makePermissions: session.makePermissions)
+                ScreenView(
+                    store: session.makeScreen(), audio: session.audio,
+                    makeVideo: session.makeScreenVideo, makePermissions: session.makePermissions
+                )
+            }
+            // «Back to the app» from the floating window opens the screen view again.
+            .onChange(of: session.audio.state.reopenScreen, initial: true) { _, reopen in
+                if reopen, !state.showingScreen { store.send(.showScreen(true)) }
             }
             .sheet(item: Binding(get: { state.toolSheet }, set: { store.send(.openTool($0)) })) { sheet in
                 MacToolSheet(store: session.makeTools(sheet))

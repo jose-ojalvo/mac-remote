@@ -1,7 +1,9 @@
+import CoreVideo
 import Foundation
 @testable import RemoteKit
 @testable import RemoteKitRTC
 import Testing
+import WebRTC
 
 /// Two PeerLinks wired together in the same process: whatever one emits via `onSignal` reaches the other.
 /// No STUN servers: local candidates are enough.
@@ -213,8 +215,14 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
         }
         defer { pusher.cancel() }
 
-        try await waitUntil(timeout: .seconds(15)) { counter.count >= 5 }
+        // Picture in Picture gets the same frames as pixel buffers.
+        let tapped = TappedFrames()
+        let tap = try #require(loop.phone.tapScreenFrames { tapped.add($0) })
+        try await waitUntil(timeout: .seconds(15)) { counter.count >= 5 && tapped.count >= 2 }
         #expect(counter.lastSize == CGSize(width: 640, height: 400))
+        #expect(tapped.lastSize == CGSize(width: 640, height: 400))
+        tap.stop()
+        tap.stop()
         loop.phone.close()
         loop.mac.close()
     }
@@ -230,10 +238,49 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
         #expect(loop.mac.screenSource == nil)
     }
 
+    @Test func i420FramesBecomeNV12() throws {
+        let i420 = RTCMutableI420Buffer(width: 4, height: 2)
+        for index in 0..<Int(i420.strideY) * 2 { i420.mutableDataY[index] = UInt8(index) }
+        for index in 0..<Int(i420.strideU) { i420.mutableDataU[index] = 10 + UInt8(index) }
+        for index in 0..<Int(i420.strideV) { i420.mutableDataV[index] = 20 + UInt8(index) }
+        let buffer = try #require(ScreenFrameTap.pixelBuffer(of: i420))
+        #expect(CVPixelBufferGetWidth(buffer) == 4)
+        #expect(CVPixelBufferGetHeight(buffer) == 2)
+        #expect(CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        let luma = try #require(CVPixelBufferGetBaseAddressOfPlane(buffer, 0)?.assumingMemoryBound(to: UInt8.self))
+        let chroma = try #require(CVPixelBufferGetBaseAddressOfPlane(buffer, 1)?.assumingMemoryBound(to: UInt8.self))
+        #expect(Array(UnsafeBufferPointer(start: luma, count: 4)) == [0, 1, 2, 3])
+        let secondRow = luma + CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+        #expect(secondRow[0] == UInt8(i420.strideY))
+        #expect(Array(UnsafeBufferPointer(start: chroma, count: 4)) == [10, 20, 11, 21])
+        // A hardware-decoded frame is passed through as it is.
+        let native = try #require(ScreenFrameSink.solidFrame(width: 8, height: 8, luma: 9))
+        #expect(ScreenFrameTap.pixelBuffer(of: RTCCVPixelBuffer(pixelBuffer: native)) === native)
+    }
+
     @Test func videoSizeKeepsAspectAndEvenSides() {
         #expect(ScreenSizing.videoSize(width: 3456, height: 2234) == (1920, 1240))
         #expect(ScreenSizing.videoSize(width: 1280, height: 800) == (1280, 800))
         #expect(ScreenSizing.videoSize(width: 1001, height: 501) == (1000, 500))
         #expect(ScreenSizing.videoSize(width: 0, height: 0) == (2, 2))
+    }
+}
+
+/// What a `ScreenFrameTap` handed over, from WebRTC's thread.
+private final class TappedFrames: @unchecked Sendable {
+    private let lock = NSLock()
+    private var frames = 0
+    private var size = CGSize.zero
+
+    var count: Int { lock.withLock { frames } }
+    var lastSize: CGSize { lock.withLock { size } }
+
+    func add(_ buffer: CVPixelBuffer) {
+        lock.withLock {
+            frames += 1
+            size = CGSize(width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer))
+        }
     }
 }

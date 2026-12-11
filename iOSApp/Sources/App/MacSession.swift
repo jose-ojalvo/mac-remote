@@ -2,6 +2,7 @@ import Foundation
 import PhoneCore
 import RemoteKit
 import RemoteKitRTC
+import UIKit
 
 /// Composition root of one connection: the adapter and the features that live as long as it does
 /// (dashboard, audio), plus factories for the ones that live as long as their view.
@@ -10,7 +11,8 @@ final class MacSession: SessionFeatures {
     let mac: PairedMac
     let connection: MacConnection
     let dashboard: Store<DashboardState, DashboardIntent>
-    /// Owned here, not by a view: sound and microphone keep going wherever the user goes.
+    /// Owned here, not by a view: sound and microphone keep going wherever the user goes, and
+    /// the Mac's screen floats (Picture in Picture) while they do.
     let audio: Store<AudioState, AudioIntent>
 
     init(mac: PairedMac, identity: DeviceIdentity) {
@@ -18,7 +20,12 @@ final class MacSession: SessionFeatures {
         let connection = MacConnection(mac: mac, identity: identity)
         self.connection = connection
         dashboard = Store(DashboardState(mac: mac), reduce: DashboardFeature(mac: connection).reduce)
-        audio = Store(AudioState(), reduce: AudioFeature(mac: connection, audio: connection).reduce)
+        audio = Store(
+            AudioState(),
+            reduce: AudioFeature(
+                mac: connection, audio: connection, screen: connection, pictureInPicture: connection.pictureInPicture
+            ).reduce
+        )
         dashboard.send(.start)
         audio.send(.start)
     }
@@ -41,6 +48,8 @@ final class MacSession: SessionFeatures {
     func makeScreenVideo() -> RemoteScreenView? {
         connection.makeScreenView()
     }
+
+    var pictureInPictureSource: UIView { connection.pictureInPicture.sourceView }
 
     /// The connection is over (another Mac, forgotten): stop it and its features.
     func end() {

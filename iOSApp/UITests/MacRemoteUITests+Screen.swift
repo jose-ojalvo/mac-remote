@@ -117,27 +117,54 @@ extension MacRemoteUITests {
         app.buttons["screen.close"].tap()
     }
 
+    /// Opens the screen view and waits for its audio buttons.
+    func openScreenForAudio() -> (hear: XCUIElement, talk: XCUIElement) {
+        let open = app.buttons["screen.open"]
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        let hear = app.buttons["screen.hear"]
+        XCTAssertTrue(hear.waitForExistence(timeout: 10), "No hay botón de sonido en la pantalla:\n\(app.debugDescription)")
+        XCTAssertTrue(hear.waitForEnabled(timeout: 15), "El botón de sonido sigue desactivado")
+        return (hear, app.buttons["screen.talk"])
+    }
+
+    /// The sound is turned on from the screen view and keeps going after leaving it: the screen
+    /// floats (Picture in Picture is asked for) and the dashboard shows it, with a way to turn it off.
     func testHearTheMac() throws {
+        try? FileManager.default.removeItem(at: try home.appendingPathComponent("input.log"))
         try launchPaired()
-        let hear = app.buttons["audio.hear"]
-        XCTAssertTrue(hear.waitForExistence(timeout: 10))
+        let (hear, _) = openScreenForAudio()
         hear.tap()
         XCTAssertTrue(try waitForInput { $0.contains("sound start") }, "El Mac no empezó a mandar el sonido")
+        XCTAssertTrue(waitForValue(hear, "Activado"), "El botón no se marcó como activado")
+
+        app.buttons["screen.close"].tap()
+        XCTAssertTrue(app.buttons["screen.open"].waitForExistence(timeout: 5))
+        let pip = app.descendants(matching: .any)["audio.pip"]
+        XCTAssertTrue(pip.waitForExistence(timeout: 5))
+        XCTAssertTrue((pip.value as? String)?.hasSuffix("asked") == true, "No pidió la imagen en imagen: \(pip.value ?? "")")
         XCTAssertTrue(app.staticTexts["audio.route"].waitForExistence(timeout: 5), "No dice por dónde suena")
-        XCTAssertEqual(hear.value as? String, "Activado")
-        hear.tap()
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(try inputLog().contains("sound stop"), "Al salir de la pantalla se apagó el sonido")
+
+        let off = app.buttons["audio.hearOff"]
+        XCTAssertTrue(off.waitForExistence(timeout: 5), "El panel no deja apagar el sonido")
+        off.tap()
         XCTAssertTrue(try waitForInput { $0.contains("sound stop") }, "El Mac siguió mandando el sonido")
+        XCTAssertTrue(off.waitForNonExistence(timeout: 5))
+        // With nothing to listen to, nobody is looking at the screen: the Mac stops sharing it.
+        XCTAssertTrue(try waitForInput { $0.contains { $0.hasPrefix("screen stop") } }, "El Mac siguió compartiendo la pantalla")
     }
 
     /// Speaker and microphone at once: the app must stay responsive (it used to rebuild the
     /// audio in a loop and everything slowed down). test-all.sh grants the microphone permission.
     func testHearAndTalkStayResponsive() throws {
+        try? FileManager.default.removeItem(at: try home.appendingPathComponent("input.log"))
         try launchPaired()
-        let hear = app.buttons["audio.hear"]
-        let talk = app.buttons["audio.talk"]
-        XCTAssertTrue(hear.waitForExistence(timeout: 10))
+        let (hear, talk) = openScreenForAudio()
         hear.tap()
         XCTAssertTrue(try waitForInput { $0.contains("sound start") }, "El Mac no empezó a mandar el sonido")
+        XCTAssertTrue(talk.waitForEnabled(timeout: 5))
         talk.tap()
         XCTAssertTrue(try waitForInput { $0.contains("microphone start") }, "El micrófono no llegó a encenderse")
         XCTAssertTrue(try waitForInput { $0.contains("microphone receiving") }, "Al Mac no le llega la voz")
@@ -153,9 +180,30 @@ extension MacRemoteUITests {
         talk.tap()
         XCTAssertTrue(try waitForInput { $0.contains("microphone stop") }, "No respondió al apagar el micrófono")
         XCTAssertLessThan(Date().timeIntervalSince(start), 4, "La app va lenta con el audio encendido")
-        hear.tap()
-        XCTAssertTrue(try waitForInput { $0.contains("sound stop") })
         XCTAssertEqual(try inputLog().filter { $0 == "microphone start" }.count, 1, "El micrófono se encendió más de una vez")
+
+        // Microphone on again, then leave the screen view: sound and microphone keep going.
+        XCTAssertTrue(talk.waitForEnabled(timeout: 5))
+        talk.tap()
+        XCTAssertTrue(try waitForInput { $0.filter { $0 == "microphone start" }.count == 2 }, "El micrófono no volvió a encenderse")
+        app.buttons["screen.close"].tap()
+        XCTAssertTrue(app.staticTexts["audio.route"].waitForExistence(timeout: 5), "El panel no enseña el audio encendido")
+        Thread.sleep(forTimeInterval: 2)
+        let log = try inputLog()
+        XCTAssertFalse(log.contains("sound stop"), "Al salir de la pantalla se apagó el sonido")
+        XCTAssertEqual(log.filter { $0 == "microphone stop" }.count, 1, "Al salir de la pantalla se apagó el micrófono")
+
+        app.buttons["audio.talkOff"].tap()
+        XCTAssertTrue(try waitForInput { $0.filter { $0 == "microphone stop" }.count == 2 }, "El panel no apagó el micrófono")
+        let hearOff = app.buttons["audio.hearOff"]
+        XCTAssertTrue(hearOff.waitForEnabled(timeout: 5))
+        hearOff.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("sound stop") })
+    }
+
+    func waitForValue(_ element: XCUIElement, _ value: String, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 
     func testForgetTheMac() throws {

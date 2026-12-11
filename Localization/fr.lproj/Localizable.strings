@@ -30,6 +30,7 @@
 "Ajustes…" = "Réglages…";
 "Al activarlo, macOS pide tu contraseña de administrador una vez para que el agente pueda ejecutar solo «pmset -a disablesleep 1/0». Con el modo encendido el Mac no se duerme nunca, ni con la tapa cerrada: no lo guardes en una funda o mochila. Se apaga solo si la batería baja del %lld %% sin cargador. Al salir de Mac Remote también se apaga, y vuelve al abrirlo (por ejemplo, tras reiniciar). Con la tapa cerrada macOS apaga la pantalla integrada: para ver el Mac desde el iPhone hace falta un monitor o un adaptador HDMI de pantalla virtual." = "Quand tu l'actives, macOS demande une fois ton mot de passe administrateur pour que l'agent puisse exécuter uniquement « pmset -a disablesleep 1/0 ». Mode activé, le Mac ne se met jamais en veille, même écran fermé : ne le range pas dans une housse ou un sac à dos. Il se désactive tout seul si la batterie descend sous %lld %% sans chargeur. Quand tu quittes Mac Remote, il se désactive aussi, et se réactive quand tu l'ouvres (par exemple après un redémarrage). Écran fermé, macOS éteint l'écran intégré : pour voir le Mac depuis l'iPhone, il faut un moniteur ou un adaptateur HDMI d'écran virtuel.";
 "Alta" = "Élevée";
+"Apagar el micrófono" = "Désactiver le micro";
 "Apagar la pantalla" = "Éteindre l'écran";
 "Archivos en caché: %@" = "Fichiers en cache : %@";
 "Arranque" = "Démarrage";
@@ -86,6 +87,7 @@
 "Código %@" = "Code %@";
 "Código de emparejamiento incorrecto." = "Code de jumelage incorrect.";
 "De apps: %@" = "Apps : %@";
+"Dejar de oír el Mac" = "Ne plus écouter le Mac";
 "Del sistema: %@" = "Système : %@";
 "Desactivado" = "Désactivé";
 "Desactivado. El iPhone no puede usarlo." = "Désactivé. L'iPhone ne peut pas l'utiliser.";
@@ -219,6 +221,7 @@
 "Mensaje repetido descartado." = "Message en double ignoré.";
 "Micrófono" = "Micro";
 "Micrófono del iPhone" = "Micro de l'iPhone";
+"Micrófono encendido" = "Micro activé";
 "Micrófono «Mac Remote (iPhone)»" = "Micro « Mac Remote (iPhone) »";
 "Modo tapa cerrada activado" = "Mode écran fermé activé";
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Mode écran fermé activé : il ne se mettra pas en veille, même écran fermé.";
@@ -254,6 +257,8 @@
 "Olvidar" = "Oublier";
 "Olvidar este Mac" = "Oublier ce Mac";
 "Opciones del resultado" = "Options du résultat";
+"Oyendo el Mac" = "Écoute du Mac";
+"Oyendo el Mac y con el micrófono" = "Écoute du Mac, micro activé";
 "Oyendo el sonido" = "Écoute le son";
 "Oír el Mac" = "Écouter le Mac";
 "Pantalla" = "Écran";

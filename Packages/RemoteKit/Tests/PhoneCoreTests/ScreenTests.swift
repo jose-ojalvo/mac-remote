@@ -110,8 +110,8 @@ struct ScreenTests {
         mac.push(.screenChanged(.twoDisplays, note: nil))
         mac.push(.status(.sample()))
         #expect(await eventually { store.state.chosenDisplay == 1 })
-        store.send(.disappeared)
-        #expect(screen.stops == 1)
+        // Closing the view doesn't stop the screen by itself: the session decides (AudioFeature).
+        #expect(screen.stops == 0)
         store.cancelAll()
     }
 

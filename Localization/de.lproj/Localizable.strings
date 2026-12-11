@@ -30,6 +30,7 @@
 "Ajustes…" = "Einstellungen …";
 "Al activarlo, macOS pide tu contraseña de administrador una vez para que el agente pueda ejecutar solo «pmset -a disablesleep 1/0». Con el modo encendido el Mac no se duerme nunca, ni con la tapa cerrada: no lo guardes en una funda o mochila. Se apaga solo si la batería baja del %lld %% sin cargador. Al salir de Mac Remote también se apaga, y vuelve al abrirlo (por ejemplo, tras reiniciar). Con la tapa cerrada macOS apaga la pantalla integrada: para ver el Mac desde el iPhone hace falta un monitor o un adaptador HDMI de pantalla virtual." = "Beim Aktivieren fragt macOS einmal nach deinem Administratorpasswort, damit der Agent nur „pmset -a disablesleep 1/0“ ausführen kann. Ist der Modus an, wechselt der Mac nie in den Ruhezustand, auch nicht bei geschlossenem Deckel: Bewahre ihn nicht in einer Hülle oder einem Rucksack auf. Der Modus schaltet sich automatisch aus, wenn die Batterie ohne Netzteil unter %lld %% fällt. Beim Beenden von Mac Remote wird er ebenfalls ausgeschaltet und beim Öffnen wieder eingeschaltet (z. B. nach einem Neustart). Bei geschlossenem Deckel schaltet macOS den integrierten Bildschirm aus: Um den Mac vom iPhone aus zu sehen, brauchst du einen Monitor oder einen HDMI-Adapter für einen virtuellen Bildschirm.";
 "Alta" = "Hoch";
+"Apagar el micrófono" = "Mikrofon ausschalten";
 "Apagar la pantalla" = "Bildschirm ausschalten";
 "Archivos en caché: %@" = "Zwischengespeicherte Dateien: %@";
 "Arranque" = "Startvolume";
@@ -86,6 +87,7 @@
 "Código %@" = "Code %@";
 "Código de emparejamiento incorrecto." = "Falscher Kopplungscode.";
 "De apps: %@" = "Von Apps: %@";
+"Dejar de oír el Mac" = "Mac nicht mehr hören";
 "Del sistema: %@" = "Vom System: %@";
 "Desactivado" = "Deaktiviert";
 "Desactivado. El iPhone no puede usarlo." = "Deaktiviert. Das iPhone kann das nicht nutzen.";
@@ -219,6 +221,7 @@
 "Mensaje repetido descartado." = "Doppelte Nachricht verworfen.";
 "Micrófono" = "Mikrofon";
 "Micrófono del iPhone" = "iPhone-Mikrofon";
+"Micrófono encendido" = "Mikrofon an";
 "Micrófono «Mac Remote (iPhone)»" = "Mikrofon „Mac Remote (iPhone)“";
 "Modo tapa cerrada activado" = "Deckel-zu-Modus aktiviert";
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Deckel-zu-Modus aktiviert: Der Mac schläft auch bei geschlossenem Deckel nicht ein.";
@@ -254,6 +257,8 @@
 "Olvidar" = "Vergessen";
 "Olvidar este Mac" = "Diesen Mac vergessen";
 "Opciones del resultado" = "Ergebnisoptionen";
+"Oyendo el Mac" = "Mac wird wiedergegeben";
+"Oyendo el Mac y con el micrófono" = "Mac wird wiedergegeben, Mikrofon an";
 "Oyendo el sonido" = "Hört den Ton";
 "Oír el Mac" = "Mac hören";
 "Pantalla" = "Bildschirm";

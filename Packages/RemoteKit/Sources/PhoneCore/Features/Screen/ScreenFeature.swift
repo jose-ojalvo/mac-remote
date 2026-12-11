@@ -35,8 +35,6 @@ public struct ScreenFeature {
             state.hasFrame = true
         case .hintExpired:
             state.showHint = false
-        case .disappeared:
-            return .immediate { [screen] in screen.stopScreen() }
         case .showNotice(let text):
             return show(notice: text, in: &state)
         case .noticeExpired(let text):

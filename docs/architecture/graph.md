@@ -24,7 +24,7 @@ graph LR
 | `MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift` | Adapters | 309 | ScreenStreamer, Capture, FrameFanout, StreamDelegate |
 | `Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift` | Domain | 248 | AudioStream, AudioPacket, AudioFormats, OpusEncoder, OpusDecoder, AudioPlayback |
 | `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 235 | PeerLink, Role, State |
-| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 227 | MacConnection |
+| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 231 | MacConnection |
 | `Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift` | Adapters | 224 | SignalingClient, Role, State, Inbound, RoomConfig |
 | `MacAgent/Sources/UI/SettingsView.swift` | Presentation | 212 | SettingsView, PermissionRow |
 | `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 209 | AgentStore, Parts |
@@ -33,7 +33,7 @@ graph LR
 | `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 207 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `iOSApp/Sources/Features/Screen/TouchSurface.swift` | Presentation | 207 | TouchSurface, Handler, Coordinator, TwoFingers |
 | `iOSApp/Sources/Adapters/PhoneAudio.swift` | Adapters | 207 | PhoneAudio, LaneBox |
-| `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 193 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
+| `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 195 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
 | `Packages/RemoteKit/Sources/RemoteKit/Screen.swift` | Domain | 191 | ScreenPermissions, DisplayInfo, ScreenInfo, InputEvent, MouseButton, Modifier |
 | `MacAgent/Sources/UI/PermissionsAssistant.swift` | Presentation | 190 | PermissionsAssistant, PermissionsAssistantGuide, PermissionsAssistantView, StepCard |
 
@@ -70,14 +70,16 @@ graph LR
     f1["PeerLink.swift"]
     f2["RemoteScreenView.swift"]
     f3["ScreenFrameSink.swift"]
-    f4["SignalingClient.swift"]
-    f5["SignalingWire.swift"]
+    f4["ScreenFrameTap.swift"]
+    f5["SignalingClient.swift"]
+    f6["SignalingWire.swift"]
   end
   f1 --> f0
   f1 --> f3
   f2 --> f1
-  f4 --> f5
-  f5 --> f4
+  f4 --> f1
+  f5 --> f6
+  f6 --> f5
 ```
 
 ## AgentCore
@@ -182,65 +184,71 @@ graph LR
     f5["DashboardFeature.swift"]
     f6["DashboardText.swift"]
     f7["StatusText.swift"]
-    f8["AudioFeature.swift"]
-    f9["ScreenFeature+Input.swift"]
-    f10["ScreenFeature.swift"]
-    f11["ScreenIntent.swift"]
-    f12["ScreenState.swift"]
-    f13["OnboardingFeature.swift"]
-    f14["Clock.swift"]
-    f15["MacAudio.swift"]
-    f16["MacControlling.swift"]
-    f17["Pairing.swift"]
-    f18["ScreenControlling.swift"]
-    f22["Effect.swift"]
-    f23["Store.swift"]
+    f8["AudioFeature+PictureInPicture.swift"]
+    f9["AudioFeature.swift"]
+    f10["ScreenFeature+Input.swift"]
+    f11["ScreenFeature.swift"]
+    f12["ScreenIntent.swift"]
+    f13["ScreenState.swift"]
+    f14["OnboardingFeature.swift"]
+    f15["Clock.swift"]
+    f16["MacAudio.swift"]
+    f17["MacControlling.swift"]
+    f18["Pairing.swift"]
+    f19["PictureInPicture.swift"]
+    f20["ScreenControlling.swift"]
+    f24["Effect.swift"]
+    f25["Store.swift"]
   end
   subgraph Domain
-    f19["ConnectionPhase.swift"]
-    f20["MacUpdate.swift"]
-    f21["PairedMac.swift"]
+    f21["ConnectionPhase.swift"]
+    f22["MacUpdate.swift"]
+    f23["PairedMac.swift"]
   end
-  f1 --> f22
-  f1 --> f16
+  f1 --> f24
+  f1 --> f17
   f1 --> f0
-  f3 --> f14
-  f3 --> f22
-  f3 --> f16
-  f3 --> f18
-  f5 --> f14
-  f5 --> f19
-  f5 --> f6
-  f5 --> f22
-  f5 --> f16
-  f5 --> f20
+  f3 --> f15
+  f3 --> f24
+  f3 --> f17
+  f3 --> f20
+  f5 --> f15
   f5 --> f21
+  f5 --> f6
+  f5 --> f24
+  f5 --> f17
+  f5 --> f22
+  f5 --> f23
   f5 --> f0
-  f8 --> f22
-  f8 --> f15
-  f8 --> f16
-  f8 --> f20
+  f8 --> f9
+  f8 --> f24
+  f9 --> f24
+  f9 --> f16
+  f9 --> f17
   f9 --> f22
-  f9 --> f10
-  f9 --> f11
-  f9 --> f12
-  f10 --> f14
-  f10 --> f22
-  f10 --> f16
-  f10 --> f20
-  f10 --> f18
+  f9 --> f19
+  f9 --> f20
+  f10 --> f24
   f10 --> f11
   f10 --> f12
+  f10 --> f13
+  f11 --> f15
+  f11 --> f24
+  f11 --> f17
+  f11 --> f22
   f11 --> f20
-  f12 --> f19
-  f13 --> f22
-  f13 --> f17
+  f11 --> f12
+  f11 --> f13
+  f12 --> f22
   f13 --> f21
-  f16 --> f19
-  f16 --> f20
+  f14 --> f24
+  f14 --> f18
+  f14 --> f23
   f17 --> f21
-  f20 --> f19
-  f23 --> f22
+  f17 --> f22
+  f18 --> f23
+  f22 --> f21
+  f25 --> f24
 ```
 
 ## MacAgent
@@ -360,29 +368,32 @@ graph LR
     f18["LanguagePicker.swift"]
     f19["LiquidGlass.swift"]
     f20["SplashView.swift"]
+    f21["WindowBackdrop.swift"]
   end
   subgraph Adapters
-    f21["DeviceOwnerLock.swift"]
-    f22["MacConnection+Requests.swift"]
-    f23["MacConnection.swift"]
-    f24["PairingService.swift"]
-    f25["PhoneAudio.swift"]
-    f26["QRScanner.swift"]
-    f27["Storage.swift"]
+    f22["DeviceOwnerLock.swift"]
+    f23["MacConnection+Requests.swift"]
+    f24["MacConnection.swift"]
+    f25["PairingService.swift"]
+    f26["PhoneAudio.swift"]
+    f27["QRScanner.swift"]
+    f28["Storage.swift"]
+    f29["ScreenPictureInPicture.swift"]
   end
-  f0 --> f21
+  f0 --> f22
   f0 --> f2
-  f0 --> f27
-  f0 --> f24
+  f0 --> f28
+  f0 --> f25
   f1 --> f0
   f1 --> f3
   f1 --> f20
-  f2 --> f23
+  f2 --> f24
   f2 --> f8
   f3 --> f0
   f3 --> f8
   f3 --> f15
   f3 --> f16
+  f3 --> f21
   f4 --> f17
   f6 --> f17
   f8 --> f6
@@ -392,13 +403,16 @@ graph LR
   f8 --> f4
   f8 --> f7
   f8 --> f13
+  f12 --> f10
   f13 --> f14
   f13 --> f11
   f13 --> f12
   f13 --> f5
+  f13 --> f10
   f16 --> f18
-  f16 --> f26
-  f22 --> f23
-  f23 --> f25
-  f24 --> f27
+  f16 --> f27
+  f23 --> f24
+  f24 --> f26
+  f24 --> f29
+  f25 --> f28
 ```

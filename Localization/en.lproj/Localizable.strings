@@ -30,6 +30,7 @@
 "Ajustes…" = "Settings…";
 "Al activarlo, macOS pide tu contraseña de administrador una vez para que el agente pueda ejecutar solo «pmset -a disablesleep 1/0». Con el modo encendido el Mac no se duerme nunca, ni con la tapa cerrada: no lo guardes en una funda o mochila. Se apaga solo si la batería baja del %lld %% sin cargador. Al salir de Mac Remote también se apaga, y vuelve al abrirlo (por ejemplo, tras reiniciar). Con la tapa cerrada macOS apaga la pantalla integrada: para ver el Mac desde el iPhone hace falta un monitor o un adaptador HDMI de pantalla virtual." = "When you turn it on, macOS asks for your administrator password once so the agent can run only “pmset -a disablesleep 1/0”. With this mode on, the Mac never sleeps, not even with the lid closed: don’t put it in a sleeve or backpack. It turns off automatically if the battery drops below %lld %% without a charger. It also turns off when you quit Mac Remote, and comes back when you open it (for example, after restarting). With the lid closed, macOS turns off the built-in display: to see the Mac from your iPhone you need a monitor or an HDMI dummy display adapter.";
 "Alta" = "High";
+"Apagar el micrófono" = "Turn Off Microphone";
 "Apagar la pantalla" = "Turn Off Display";
 "Archivos en caché: %@" = "Cached files: %@";
 "Arranque" = "Startup";
@@ -86,6 +87,7 @@
 "Código %@" = "Code %@";
 "Código de emparejamiento incorrecto." = "Incorrect pairing code.";
 "De apps: %@" = "Apps: %@";
+"Dejar de oír el Mac" = "Stop Hearing the Mac";
 "Del sistema: %@" = "System: %@";
 "Desactivado" = "Off";
 "Desactivado. El iPhone no puede usarlo." = "Off. The iPhone can’t use it.";
@@ -219,6 +221,7 @@
 "Mensaje repetido descartado." = "Duplicate message discarded.";
 "Micrófono" = "Microphone";
 "Micrófono del iPhone" = "iPhone Microphone";
+"Micrófono encendido" = "Microphone on";
 "Micrófono «Mac Remote (iPhone)»" = "“Mac Remote (iPhone)” Microphone";
 "Modo tapa cerrada activado" = "Closed-lid mode on";
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Closed-lid mode on: it won’t sleep even with the lid closed.";
@@ -254,6 +257,8 @@
 "Olvidar" = "Forget";
 "Olvidar este Mac" = "Forget This Mac";
 "Opciones del resultado" = "Result Options";
+"Oyendo el Mac" = "Hearing the Mac";
+"Oyendo el Mac y con el micrófono" = "Hearing the Mac, microphone on";
 "Oyendo el sonido" = "Hearing sound";
 "Oír el Mac" = "Hear the Mac";
 "Pantalla" = "Display";

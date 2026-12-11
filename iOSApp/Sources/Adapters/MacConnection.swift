@@ -5,7 +5,8 @@ import RemoteKitRTC
 import UIKit
 
 /// Live connection to a paired Mac: signaling server + WebRTC + control protocol.
-/// Implements the `MacControlling`, `ScreenControlling` and `MacAudio` ports; the requests are in
+/// Implements the `MacControlling`, `ScreenControlling` and `MacAudio` ports (and owns the
+/// `PictureInPicture` adapter); the requests are in
 /// `MacConnection+Requests.swift`.
 @MainActor
 final class MacConnection {
@@ -24,6 +25,8 @@ final class MacConnection {
     var hearingMac = false
     var talkingToMac = false
     var isUsingAudio: Bool { hearingMac || talkingToMac }
+    /// The Mac's screen in iOS's floating window, fed by the current connection's video.
+    let pictureInPicture = ScreenPictureInPicture()
 
     private let identity: DeviceIdentity
     private let verifier: EnvelopeVerifier
@@ -57,6 +60,7 @@ final class MacConnection {
     }
 
     func stop() {
+        pictureInPicture.stop()
         audio.stopAll()
         hearingMac = false
         talkingToMac = false
@@ -194,6 +198,7 @@ final class MacConnection {
 
         self.link = link
         self.control = control
+        pictureInPicture.attach(link)
         linkGeneration += 1
         // If the Mac doesn't reply (lost response, clock skew, Mac asleep with the
         // socket still open) we don't stay on «Conectando…» (Connecting…) forever.
@@ -274,6 +279,7 @@ final class MacConnection {
         watchdog?.cancel()
         control?.cancelAll()
         control = nil
+        pictureInPicture.attach(nil)
         link?.onState = nil
         link?.close()
         link = nil

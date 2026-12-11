@@ -14,7 +14,6 @@ public enum ScreenIntent: Equatable {
     case screenRecordingMissing
     case firstFrame
     case hintExpired
-    case disappeared
     case showNotice(String)
     case noticeExpired(String)
     case copiedExpired(String)

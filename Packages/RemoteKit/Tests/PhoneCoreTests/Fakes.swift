@@ -128,6 +128,27 @@ final class FakeAudio: MacAudio {
 }
 
 @MainActor
+final class FakePictureInPicture: PictureInPicture {
+    var calls: [String] = []
+    private var continuations: [AsyncStream<PictureInPictureEvent>.Continuation] = []
+
+    func setAutomatic(_ on: Bool) { calls.append("automatic \(on)") }
+    func start() { calls.append("start") }
+    func stop() { calls.append("stop") }
+
+    func events() -> AsyncStream<PictureInPictureEvent> {
+        AsyncStream { continuations.append($0) }
+    }
+
+    /// What iOS does with the floating window.
+    func push(_ event: PictureInPictureEvent) {
+        continuations.forEach { $0.yield(event) }
+    }
+
+    var isListening: Bool { !continuations.isEmpty }
+}
+
+@MainActor
 final class FakePairer: MacPairing {
     var result: Result<PairedMac, FakeError> = .success(.sample)
     var code = "123456"

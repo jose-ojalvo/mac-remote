@@ -7,9 +7,11 @@ import Testing
 struct AudioTests {
     let mac = FakeMac()
     let audio = FakeAudio()
+    let screen = FakeScreen()
+    let floating = FakePictureInPicture()
 
     func makeStore() -> Store<AudioState, AudioIntent> {
-        Store(AudioState(), reduce: AudioFeature(mac: mac, audio: audio).reduce)
+        Store(AudioState(), reduce: AudioFeature(mac: mac, audio: audio, screen: screen, pictureInPicture: floating).reduce)
     }
 
     @Test func hearingAndTalkingTurnOnAndOff() async {

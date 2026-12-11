@@ -18,6 +18,15 @@ struct RootView: View {
             }
         }
         .animation(.default, value: model.isUnlocked)
+        // What Picture in Picture floats lives in the window as long as the connection, behind every
+        // screen: it can float from the screen view, the dashboard or the lock.
+        .background {
+            if let session = model.session {
+                WindowBackdrop(view: session.pictureInPictureSource)
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+            }
+        }
         .alert(
             "¿Emparejar con «\(pairing.state.pendingInvite?.macName ?? "")»?",
             isPresented: Binding(

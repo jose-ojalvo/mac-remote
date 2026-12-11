@@ -289,6 +289,14 @@
       "it": "Alta",
       "pt": "Alta"
     },
+    "Apagar el micrófono": {
+      "ca": "Desactivar el micròfon",
+      "de": "Mikrofon ausschalten",
+      "en": "Turn Off Microphone",
+      "fr": "Désactiver le micro",
+      "it": "Disattiva il microfono",
+      "pt": "Desativar o microfone"
+    },
     "Apagar la pantalla": {
       "ca": "Apagar la pantalla",
       "de": "Bildschirm ausschalten",
@@ -736,6 +744,14 @@
       "fr": "Apps : %@",
       "it": "Delle app: %@",
       "pt": "De apps: %@"
+    },
+    "Dejar de oír el Mac": {
+      "ca": "Deixar d'escoltar el Mac",
+      "de": "Mac nicht mehr hören",
+      "en": "Stop Hearing the Mac",
+      "fr": "Ne plus écouter le Mac",
+      "it": "Smetti di ascoltare il Mac",
+      "pt": "Deixar de ouvir o Mac"
     },
     "Del sistema: %@": {
       "ca": "Del sistema: %@",
@@ -1801,6 +1817,14 @@
       "it": "Microfono dell'iPhone",
       "pt": "Microfone do iPhone"
     },
+    "Micrófono encendido": {
+      "ca": "Micròfon activat",
+      "de": "Mikrofon an",
+      "en": "Microphone on",
+      "fr": "Micro activé",
+      "it": "Microfono attivo",
+      "pt": "Microfone ativado"
+    },
     "Micrófono «Mac Remote (iPhone)»": {
       "ca": "Micròfon «Mac Remote (iPhone)»",
       "de": "Mikrofon „Mac Remote (iPhone)“",
@@ -2080,6 +2104,22 @@
       "fr": "Options du résultat",
       "it": "Opzioni del risultato",
       "pt": "Opções do resultado"
+    },
+    "Oyendo el Mac": {
+      "ca": "Escoltant el Mac",
+      "de": "Mac wird wiedergegeben",
+      "en": "Hearing the Mac",
+      "fr": "Écoute du Mac",
+      "it": "Ascolto del Mac",
+      "pt": "A ouvir o Mac"
+    },
+    "Oyendo el Mac y con el micrófono": {
+      "ca": "Escoltant el Mac, micròfon activat",
+      "de": "Mac wird wiedergegeben, Mikrofon an",
+      "en": "Hearing the Mac, microphone on",
+      "fr": "Écoute du Mac, micro activé",
+      "it": "Ascolto del Mac, microfono attivo",
+      "pt": "A ouvir o Mac, microfone ativado"
     },
     "Oyendo el sonido": {
       "ca": "Escoltant el so",

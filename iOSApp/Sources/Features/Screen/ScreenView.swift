@@ -11,6 +11,8 @@ private let screenLog = Logger(subsystem: "com.joseojalvo.macremote.ios", catego
 /// only the video view, which is UIKit.
 struct ScreenView: View {
     @State var store: Store<ScreenState, ScreenIntent>
+    /// Sound and microphone: the session's, so they keep going when this view closes.
+    let audio: Store<AudioState, AudioIntent>
     /// A new video view over the current connection (nil if it's closed).
     let makeVideo: () -> RemoteScreenView?
     let makePermissions: () -> Store<PermissionsState, PermissionsIntent>
@@ -30,7 +32,8 @@ struct ScreenView: View {
         .background(Color.black.ignoresSafeArea())
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
-                ScreenTopBar(store: store) { dismiss() }
+                ScreenTopBar(store: store, audio: audio) { dismiss() }
+                ScreenAudioProblem(store: audio)
                 if let notice = state.notice {
                     Label(notice, systemImage: "display.trianglebadge.exclamationmark")
                         .font(.footnote)
@@ -44,6 +47,7 @@ struct ScreenView: View {
                 }
             }
             .animation(.default, value: state.notice)
+            .animation(.default, value: audio.state.problem)
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -57,10 +61,14 @@ struct ScreenView: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .onAppear { screenLog.notice("Vista de pantalla abierta") }
+        .onAppear {
+            screenLog.notice("Vista de pantalla abierta")
+            audio.send(.screenOpened)
+        }
         .onDisappear {
             screenLog.notice("Vista de pantalla cerrada")
-            store.send(.disappeared)
+            // With sound or microphone on, the screen floats (Picture in Picture); otherwise the Mac stops sharing it.
+            audio.send(.screenClosed)
             store.cancelAll()
             screenView?.detach()
         }
