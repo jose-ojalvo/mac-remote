@@ -1,6 +1,13 @@
 # Mac Remote
 
-Acceso remoto a tu Mac desde el iPhone. La primera fase es un **panel rápido**: estado del Mac, acciones predefinidas, bloquear, apagar la pantalla, mantenerlo despierto y reiniciar. El escritorio completo en vídeo llega en la fase 2.
+Acceso remoto a tu Mac desde el iPhone, gratis y de código abierto. Sin cuentas ni suscripciones: tu Mac y tu iPhone se emparejan entre ellos y hablan cifrados de punta a punta.
+
+- **Pantalla del Mac** en el iPhone, con ratón, teclado, gestos y varias pantallas.
+- **Panel de estado**: batería, CPU, memoria y disco, cada uno con su detalle (salud de la batería, temperatura, presión de memoria, volúmenes y papeleras…).
+- **Sonido y micrófono**: oye el Mac en el iPhone o los AirPods y usa el micrófono del iPhone como micrófono del Mac, para atender llamadas.
+- **Portapapeles compartido**, acciones rápidas propias, bloquear, apagar la pantalla, mantenerlo despierto, modo tapa cerrada y reiniciar.
+
+Licencia [MIT](LICENSE): úsalo, cámbialo y compártelo libremente.
 
 ## Piezas
 
@@ -187,6 +194,22 @@ En Debug, el agente escribe el enlace de emparejamiento en stderr (`PAIRING_LINK
 ```bash
 SIMCTL_CHILD_MACREMOTE_PAIR_LINK="macremote://pair?d=…" xcrun simctl launch booted com.joseojalvo.macremote.ios
 ```
+
+## Hacer tu propia versión (fork)
+
+1. Haz un fork y sigue «Puesta en marcha».
+2. Cambia el prefijo de los identificadores (`com.joseojalvo.macremote`) por uno tuyo, por ejemplo con buscar y reemplazar en todo el proyecto. Con una cuenta gratuita de Apple cada identificador tiene que ser único.
+3. Despliega tu propio servidor de enlace (`scripts/deploy.sh server`, necesita una cuenta gratuita de Cloudflare) y pon su dirección en `Config/Local.xcconfig`:
+
+```
+MACREMOTE_SERVER_HOST = tu-servidor.tu-cuenta.workers.dev
+```
+
+El servidor de enlace solo pone en contacto a los dispositivos: no ve la pantalla, el sonido ni las órdenes, y no puede hacerse pasar por ninguno de ellos (ver «Cómo funciona la seguridad»).
+
+## Contribuir
+
+Las propuestas y arreglos son bienvenidos: abre un issue o un pull request. Antes de mandarlo, pasa las pruebas (`scripts/test-all.sh`) y explica qué cambia y por qué. Los cambios que toquen el emparejamiento o el protocolo necesitan pruebas que lo cubran.
 
 ## Pendiente
 
