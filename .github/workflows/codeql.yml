@@ -22,15 +22,18 @@ jobs:
         language: [swift, javascript-typescript]
     steps:
       - uses: actions/checkout@v4
+      # Tools first: once CodeQL traces the build, brew can't install anything.
+      - if: matrix.language == 'swift'
+        run: |
+          brew install xcodegen
+          scripts/fetch-webrtc.sh
+          xcodegen generate
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.language == 'swift' && 'manual' || 'none' }}
       - if: matrix.language == 'swift'
         run: |
-          brew install xcodegen
-          scripts/fetch-webrtc.sh
-          xcodegen generate
           xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -destination platform=macOS CODE_SIGNING_ALLOWED=NO build -quiet
           xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
       - uses: github/codeql-action/analyze@v3

@@ -25,11 +25,11 @@ jobs:
       # The same SwiftFormat version as in .swiftformat (rules change between releases).
       - run: |
           curl -fsSL -o /tmp/swiftformat.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat.zip
-          unzip -o -q /tmp/swiftformat.zip -d /tmp/swiftformat && sudo mv /tmp/swiftformat/swiftformat /usr/local/bin/
+          unzip -o -q /tmp/swiftformat.zip -d /tmp/swiftformat
       # Reported but not blocking until the architecture migration ends (docs/architecture/QUALITY.md).
       - run: swiftlint lint --reporter github-actions-logging
         continue-on-error: true
-      - run: swiftformat --lint .
+      - run: /tmp/swiftformat/swiftformat --lint .
       - run: python3 scripts/graph/generate.py --check
 
   server:

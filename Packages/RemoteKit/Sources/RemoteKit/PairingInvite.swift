@@ -55,10 +55,10 @@ public struct PairingInvite: Codable, Equatable, Sendable {
     }
 
     public init(link: URL) throws {
+        let items = URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems
         guard
             link.scheme == Self.scheme, link.host == "pair",
-            let payload = URLComponents(url: link, resolvingAgainstBaseURL: false)?
-            .queryItems?.first(where: { $0.name == "d" })?.value,
+            let payload = items?.first(where: { $0.name == "d" })?.value,
             let data = Data(base64URLEncoded: payload)
         else { throw RemoteError.invalidInvite }
 
