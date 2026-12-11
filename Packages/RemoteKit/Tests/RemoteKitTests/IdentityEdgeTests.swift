@@ -30,7 +30,9 @@ import Testing
     @Test func randomBytesHaveTheRequestedLengthAndVary() {
         #expect(RandomBytes.make(0).isEmpty)
         #expect(RandomBytes.make(16).count == 16)
-        #expect(RandomBytes.make(16) != RandomBytes.make(16))
+        let first = RandomBytes.make(16)
+        let second = RandomBytes.make(16)
+        #expect(first != second)
     }
 }
 

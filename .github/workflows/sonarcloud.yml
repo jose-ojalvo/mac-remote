@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
       - if: env.SONAR_TOKEN != ''
         run: scripts/fetch-webrtc.sh && scripts/coverage.sh
-      - uses: SonarSource/sonarqube-scan-action@v5
+      - uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5
         if: env.SONAR_TOKEN != ''
         env:
           SONAR_HOST_URL: https://sonarcloud.io

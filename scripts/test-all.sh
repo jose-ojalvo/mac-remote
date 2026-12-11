@@ -71,7 +71,7 @@ start_backend() {
     -derivedDataPath "$DERIVED" "${SIGNING[@]}" "${AGENT_COVERAGE[@]}" build -quiet
 
   say "Starting the signaling server at $SERVER"
-  (cd "$ROOT/signaling" && exec npx wrangler dev --port $PORT --ip 127.0.0.1 >"$WORK/wrangler.log" 2>&1) &!
+  (cd "$ROOT/signaling" && exec npx --no-install wrangler dev --port $PORT --ip 127.0.0.1 >"$WORK/wrangler.log" 2>&1) &!
   WRANGLER_PID=$!
   for _ in {1..100}; do curl -sf "$SERVER/health" >/dev/null && break; sleep 0.3; done
   curl -sf "$SERVER/health" >/dev/null || { cat "$WORK/wrangler.log"; return 1 }

@@ -29,16 +29,16 @@ server_host() { sed -n 's/^MACREMOTE_SERVER_HOST *= *//p' "$LOCAL" 2>/dev/null |
 deploy_server() {
     say "Signaling server (Cloudflare)"
     cd signaling
-    [ -d node_modules ] || npm install --silent
-    if ! npx wrangler whoami 2>&1 | grep -q "associated with the email\|You are logged in"; then
-        fail "You are not logged in to Cloudflare. Run this once:  cd signaling && npx wrangler login   and then run this script again."
+    [ -d node_modules ] || npm ci --ignore-scripts --silent
+    if ! npx --no-install wrangler whoami 2>&1 | grep -q "associated with the email\|You are logged in"; then
+        fail "You are not logged in to Cloudflare. Run this once:  cd signaling && npx --no-install wrangler login   and then run this script again."
     fi
     npm run --silent typecheck
     # Run under a real terminal (script) in case wrangler asks something, e.g. the workers.dev
     # subdomain the first time; the output also goes to the log so we can extract the URL.
     local log="$ROOT/build/deploy.log"
     mkdir -p "$ROOT/build"
-    script -q "$log" npx wrangler deploy || fail "Deployment failed (details in build/deploy.log)."
+    script -q "$log" npx --no-install wrangler deploy || fail "Deployment failed (details in build/deploy.log)."
     local url
     url=$(tr -d '\r' < "$log" | grep -oE 'https://[a-z0-9.-]+\.workers\.dev' | head -1)
     [ -n "$url" ] || fail "Couldn't find the *.workers.dev URL in the wrangler output."

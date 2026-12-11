@@ -45,7 +45,7 @@ xcodegen generate
 ```
 
 ```bash
-cd signaling && npm install && npm run dev
+cd signaling && npm ci --ignore-scripts && npm run dev
 ```
 
 Open `MacRemote.xcodeproj` and run `MacRemoteAgent` (Mac) and `MacRemote` (iPhone). Your signing team goes in `Config/Local.xcconfig` (not tracked by git):
