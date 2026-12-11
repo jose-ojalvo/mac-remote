@@ -1,4 +1,7 @@
-# Semantic security analysis (CodeQL) of the Swift and TypeScript code.
+# Semantic security analysis (CodeQL) of the signaling server and the CI workflows.
+# Swift is analysed by SonarCloud and SwiftLint: CodeQL's Swift tracer can't trace an
+# Xcode 27 build on GitHub's runners yet (the traced build runs under Rosetta). Add `swift`
+# back to the matrix (runs-on: xcode-27, manual build) once that is fixed.
 name: CodeQL
 
 on:
@@ -15,27 +18,15 @@ permissions:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ matrix.language == 'swift' && 'xcode-27' || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        language: [swift, javascript-typescript]
+        language: [javascript-typescript, actions]
     steps:
       - uses: actions/checkout@v4
-      # Tools first: once CodeQL traces the build, brew can't install anything.
-      - if: matrix.language == 'swift'
-        run: |
-          brew install xcodegen
-          scripts/fetch-webrtc.sh
-          xcodegen generate
-          xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -resolvePackageDependencies -quiet
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.language == 'swift' && 'manual' || 'none' }}
-      - if: matrix.language == 'swift'
-        # Packages were resolved before tracing (resolving under the tracer fails on this runner).
-        run: |
-          xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -destination platform=macOS -disableAutomaticPackageResolution -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build -quiet
-          xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -destination 'generic/platform=iOS Simulator' -disableAutomaticPackageResolution -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build -quiet
+          build-mode: none
       - uses: github/codeql-action/analyze@v3

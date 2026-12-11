@@ -136,7 +136,7 @@ let store = Store(DashboardState(mac: mac), reduce: DashboardFeature(mac: connec
 | Dead code | Periphery (`.periphery.yml`) | locally / CI |
 | Coverage | `scripts/coverage.sh` (core), `COVERAGE=1 scripts/test-all.sh` (apps) | CI uploads to Codecov |
 | Semantic quality, duplication | SonarCloud | CI |
-| Security analysis | CodeQL | CI |
+| Security analysis | CodeQL (signaling server and workflows; Swift via SonarCloud until CodeQL can trace Xcode 27 builds) | CI |
 | Behaviour | end-to-end and UI suites (`scripts/test-all.sh`) | locally before every PR |
 
 ## Migration status
