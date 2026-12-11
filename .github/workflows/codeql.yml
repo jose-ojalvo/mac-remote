@@ -28,12 +28,14 @@ jobs:
           brew install xcodegen
           scripts/fetch-webrtc.sh
           xcodegen generate
+          xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -resolvePackageDependencies -quiet
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.language == 'swift' && 'manual' || 'none' }}
       - if: matrix.language == 'swift'
+        # arm64 explicitly: under the CodeQL tracer xcodebuild may otherwise start in Rosetta.
         run: |
-          xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -destination platform=macOS CODE_SIGNING_ALLOWED=NO build -quiet
-          xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
+          arch -arm64 xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -destination platform=macOS -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build -quiet
+          arch -arm64 xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -destination 'generic/platform=iOS Simulator' -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO build -quiet
       - uses: github/codeql-action/analyze@v3
