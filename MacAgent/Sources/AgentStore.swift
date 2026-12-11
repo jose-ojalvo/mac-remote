@@ -586,6 +586,10 @@ final class AgentStore {
                     input.handle(.key(.character("v"), modifiers: [.command]), on: frame)
                 }
                 return .ok
+            case .trashes:
+                return .trashes(await Task.detached { TrashBin.list() }.value)
+            case .emptyTrash(let volume):
+                return .trashEmptied(try await Task.detached { try TrashBin.empty(volume: volume) }.value)
             case .macTool(let tool):
                 if let definition = ActionRunner.tool(tool) {
                     return .actionResult(await ActionRunner.run(definition))

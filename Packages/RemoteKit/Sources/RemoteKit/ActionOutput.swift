@@ -9,6 +9,8 @@ public enum ActionOutput: Equatable, Sendable {
     /// Una sola línea corta: se enseña como mensaje.
     case message(String)
     case keyValues([KeyValue])
+    /// Varias listas de datos con su título (líneas «## Título»), por ejemplo un bloque por disco.
+    case sections([Section])
     case table(Table)
     /// JSON ya formateado con sangría.
     case json(String)
@@ -22,6 +24,16 @@ public enum ActionOutput: Equatable, Sendable {
         public init(key: String, value: String) {
             self.key = key
             self.value = value
+        }
+    }
+
+    public struct Section: Equatable, Sendable {
+        public var title: String
+        public var pairs: [KeyValue]
+
+        public init(title: String, pairs: [KeyValue]) {
+            self.title = title
+            self.pairs = pairs
         }
     }
 
@@ -53,6 +65,7 @@ public enum ActionOutput: Equatable, Sendable {
             self = .message(content[0].trimmingCharacters(in: .whitespaces))
             return
         }
+        if let sections = Self.sections(content) { self = .sections(sections); return }
         if let pairs = Self.keyValues(content) { self = .keyValues(pairs); return }
         if let table = Self.table(content) { self = .table(table); return }
         self = .lines(Self.trimBlankEdges(lines))
@@ -114,19 +127,40 @@ public enum ActionOutput: Equatable, Sendable {
         var pairs: [KeyValue] = []
         var misses = 0
         for line in lines {
-            let range = NSRange(line.startIndex..., in: line)
-            guard let match = keyValuePattern.firstMatch(in: line, range: range),
-                  let keyRange = Range(match.range(at: 1), in: line),
-                  let valueRange = Range(match.range(at: 2), in: line) else {
-                misses += 1
-                continue
-            }
-            let key = line[keyRange].trimmingCharacters(in: .whitespaces)
-            // Las rutas y URLs tienen «:», pero no son claves.
-            guard !key.contains("/"), !key.isEmpty else { misses += 1; continue }
-            pairs.append(KeyValue(key: key, value: line[valueRange].trimmingCharacters(in: .whitespaces)))
+            guard let pair = pair(line) else { misses += 1; continue }
+            pairs.append(pair)
         }
         return pairs.count >= 2 && Double(misses) <= Double(lines.count) * 0.2 ? pairs : nil
+    }
+
+    private static func pair(_ line: String) -> KeyValue? {
+        let range = NSRange(line.startIndex..., in: line)
+        guard let match = keyValuePattern.firstMatch(in: line, range: range),
+              let keyRange = Range(match.range(at: 1), in: line),
+              let valueRange = Range(match.range(at: 2), in: line) else { return nil }
+        let key = line[keyRange].trimmingCharacters(in: .whitespaces)
+        // Las rutas y URLs tienen «:», pero no son claves.
+        guard !key.contains("/"), !key.isEmpty else { return nil }
+        return KeyValue(key: key, value: line[valueRange].trimmingCharacters(in: .whitespaces))
+    }
+
+    /// «## Título» seguido de pares «clave: valor», una o más veces. Todo tiene que encajar:
+    /// si sobra una línea suelta no son secciones.
+    private static func sections(_ lines: [String]) -> [Section]? {
+        guard lines.first?.hasPrefix("## ") == true else { return nil }
+        var sections: [Section] = []
+        for line in lines {
+            if line.hasPrefix("## ") {
+                let title = line.dropFirst(3).trimmingCharacters(in: .whitespaces)
+                guard !title.isEmpty else { return nil }
+                sections.append(Section(title: title, pairs: []))
+            } else if let pair = pair(line) {
+                sections[sections.count - 1].pairs.append(pair)
+            } else {
+                return nil
+            }
+        }
+        return sections.allSatisfy { !$0.pairs.isEmpty } ? sections : nil
     }
 
     // MARK: - Tablas

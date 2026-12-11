@@ -30,7 +30,6 @@ enum ActionRunner {
     static let processesCommand = #"ps -Aco pcpu=CPU,pmem=Memoria,comm=Proceso -r | head -11 | awk 'NR==1 {print; next} {cpu=$1; mem=$2; $1=""; $2=""; sub(/^ +/, ""); printf "%s%% %s%% %s\n", cpu, mem, $0}'"#
     /// Las apps que más memoria usan (RSS), con el tamaño ya legible.
     static let memoryProcessesCommand = #"ps -Aco rss=,comm= -m | head -10 | awk 'BEGIN {print "Memoria Proceso"} {kb=$1; $1=""; sub(/^ +/, ""); if (kb >= 1048576) {size=sprintf("%.1fGB", kb/1048576); sub(/\./, ",", size)} else size=sprintf("%dMB", kb/1024); print size, $0}'"#
-    static let emptyTrashCommand = #"osascript -e 'tell application "Finder" to empty trash' && echo "Papelera vaciada""#
 
     /// Las herramientas fijas que son órdenes de terminal (no se pueden editar ni borrar desde
     /// actions.json). nil para las que el agente calcula él mismo (memoria, batería).
@@ -42,12 +41,6 @@ enum ActionRunner {
             ActionDefinition(id: "tool.memory-processes", title: "Memoria por app", symbol: "memorychip", command: memoryProcessesCommand)
         case .processes:
             ActionDefinition(id: "tool.processes", title: "Procesos", symbol: "cpu", command: processesCommand)
-        case .emptyTrash:
-            // En las pruebas no se toca la papelera de verdad.
-            ActionDefinition(
-                id: "tool.empty-trash", title: "Vaciar la papelera", symbol: "trash",
-                command: TestMode.isActive ? #"echo "Papelera vaciada""# : emptyTrashCommand, confirm: true
-            )
         }
     }
 

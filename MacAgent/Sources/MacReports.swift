@@ -54,6 +54,9 @@ enum MacReports {
         } else {
             lines.append("Núcleos: \(cores)")
         }
+        if let temperature = Thermals.cpu() {
+            lines.append("Temperatura: \(Thermals.text(temperature.average)) (máx. \(Thermals.text(temperature.maximum)))")
+        }
         lines.append("Estado térmico: \(thermalName(ProcessInfo.processInfo.thermalState))")
         lines.append("Procesos: \(processCount().formatted())")
         return lines.joined(separator: "\n")
@@ -103,36 +106,51 @@ enum MacReports {
 
     // MARK: - Disco
 
+    /// Un bloque por volumen («## Nombre»), todos con los mismos datos, empezando por el de arranque.
     static func disk() -> String {
-        let root = URL(fileURLWithPath: "/")
+        let sections = TrashBin.volumes().compactMap(volume)
+        return sections.isEmpty ? "No se pudo leer el disco del Mac." : sections.joined(separator: "\n\n")
+    }
+
+    private static func volume(_ volume: TrashBin.Volume) -> String? {
         let keys: Set<URLResourceKey> = [
-            .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
-            .volumeAvailableCapacityForImportantUsageKey, .volumeLocalizedFormatDescriptionKey,
+            .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey,
+            .volumeLocalizedFormatDescriptionKey, .volumeIsLocalKey, .volumeIsInternalKey,
         ]
-        guard let values = try? root.resourceValues(forKeys: keys),
-              let total = values.volumeTotalCapacity.map(UInt64.init), total > 0 else {
-            return "No se pudo leer el disco del Mac."
-        }
-        // «Disponible» cuenta lo que macOS puede liberar solo (cachés, copias de iCloud…).
-        let available = UInt64(max(values.volumeAvailableCapacityForImportantUsage ?? 0, 0))
+        guard let values = try? volume.url.resourceValues(forKeys: keys),
+              let total = values.volumeTotalCapacity.map(UInt64.init), total > 0 else { return nil }
         let free = UInt64(max(values.volumeAvailableCapacity ?? 0, 0))
+        // «Libre» cuenta lo que macOS puede liberar solo (cachés, copias de iCloud…), como Finder.
+        let important = values.volumeAvailableCapacityForImportantUsage.map { UInt64(max($0, 0)) } ?? 0
+        let available = max(important, free)
         let used = total > available ? total - available : 0
-        var lines: [String] = []
-        if let name = values.volumeLocalizedName { lines.append("Volumen: \(name)") }
+
+        var lines = ["## \(volume.title)"]
         lines.append("Capacidad: \(fileSize(total))")
         lines.append("Usado: \(fileSize(used))")
         lines.append("Ocupación: \(percent(Double(used) / Double(total)))")
         lines.append("Libre: \(fileSize(available))")
-        if available > free + 1_000_000_000 {
-            lines.append("Liberable por macOS: \(fileSize(available - free))")
-        }
-        if let trash = trashSize() { lines.append("Papelera: \(trash == 0 ? "Vacía" : fileSize(trash))") }
-        let info = diskutilInfo()
-        if let format = values.volumeLocalizedFormatDescription ?? info["File System Personality"] { lines.append("Formato: \(format)") }
-        if info["Solid State"] == "Yes" { lines.append("Tipo: SSD\(info["Device Location"] == "Internal" ? " interno" : "")") }
-        if let smart = info["SMART Status"] { lines.append("Estado SMART: \(smartName(smart))") }
-        for volume in otherVolumes() { lines.append(volume) }
+        lines.append("Liberable por macOS: \(available > free + 100_000_000 ? fileSize(available - free) : "Nada")")
+        if let trash = TrashBin.size(of: volume) { lines.append("Papelera: \(trash == 0 ? "Vacía" : fileSize(trash))") }
+        if let format = values.volumeLocalizedFormatDescription { lines.append("Formato: \(format)") }
+
+        let isLocal = values.volumeIsLocal ?? true
+        let info = isLocal ? diskutilInfo(volume.url.path) : [:]
+        lines.append("Tipo: \(kind(info: info, isLocal: isLocal, isInternal: values.volumeIsInternal))")
+        if isLocal { lines.append("Estado SMART: \(smartName(info["SMART Status"] ?? "Not Supported"))") }
+        if volume.isBoot, let temperature = Thermals.internalSSD() { lines.append("Temperatura: \(Thermals.text(temperature))") }
         return lines.joined(separator: "\n")
+    }
+
+    /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»…
+    static func kind(info: [String: String], isLocal: Bool, isInternal: Bool?) -> String {
+        guard isLocal else { return "En red" }
+        let solid = info["Solid State"]
+        var text = solid == "Yes" ? "SSD" : solid == "No" ? "Disco duro" : (info["Virtual"] == "Yes" ? "Imagen de disco" : "Disco")
+        let isInside = info["Device Location"].map { $0 == "Internal" } ?? isInternal ?? false
+        text += isInside ? " interno" : " externo"
+        if !isInside, let bus = info["Protocol"], !bus.isEmpty, bus != "Disk Image" { text += " (\(bus))" }
+        return text
     }
 
     static func smartName(_ status: String) -> String {
@@ -144,25 +162,8 @@ enum MacReports {
         }
     }
 
-    /// Lo que ocupa la papelera. nil si macOS no deja leerla (falta Acceso total al disco).
-    private static func trashSize() -> UInt64? {
-        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
-        guard let enumerator = FileManager.default.enumerator(
-            at: trash, includingPropertiesForKeys: [.totalFileAllocatedSizeKey], options: [], errorHandler: { _, _ in false }
-        ) else { return nil }
-        guard (try? FileManager.default.contentsOfDirectory(atPath: trash.path)) != nil else { return nil }
-        var total: UInt64 = 0
-        var files = 0
-        for case let url as URL in enumerator {
-            total += UInt64((try? url.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
-            files += 1
-            if files > 50_000 { break }
-        }
-        return total
-    }
-
-    private static func diskutilInfo() -> [String: String] {
-        let output = runTool("/usr/sbin/diskutil", ["info", "/"])
+    private static func diskutilInfo(_ path: String) -> [String: String] {
+        let output = runTool("/usr/sbin/diskutil", ["info", path])
         var info: [String: String] = [:]
         for line in output.split(separator: "\n") {
             let parts = line.split(separator: ":", maxSplits: 1)
@@ -170,19 +171,6 @@ enum MacReports {
             info[parts[0].trimmingCharacters(in: .whitespaces)] = parts[1].trimmingCharacters(in: .whitespaces)
         }
         return info
-    }
-
-    /// Discos externos y otros volúmenes visibles: «Nombre: 12 GB libres de 64 GB».
-    private static func otherVolumes() -> [String] {
-        let keys: [URLResourceKey] = [.volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeIsRootFileSystemKey]
-        let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []
-        return urls.compactMap { url in
-            guard let values = try? url.resourceValues(forKeys: Set(keys)), values.volumeIsRootFileSystem != true,
-                  let name = values.volumeLocalizedName, !name.contains(":"), !name.contains("="),
-                  let total = values.volumeTotalCapacity, total > 0 else { return nil }
-            let free = values.volumeAvailableCapacity ?? 0
-            return "\(name): \(fileSize(UInt64(free))) libres de \(fileSize(UInt64(total)))"
-        }
     }
 
     static func fileSize(_ bytes: UInt64) -> String {

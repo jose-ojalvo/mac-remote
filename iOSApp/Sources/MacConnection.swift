@@ -117,12 +117,30 @@ final class MacConnection {
         try await requestOK(.setClipboard(text, paste: true))
     }
 
-    /// Detalle del disco, procesos o vaciar la papelera.
+    /// Detalle del disco, CPU, memoria o batería.
     func run(_ tool: MacTool) async throws -> ActionResult {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.macTool(tool), timeout: .seconds(90))
         if case .failure(let message) = response { throw RemoteError.remote(message) }
         guard case .actionResult(let result) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        return result
+    }
+
+    /// Las papeleras del Mac, una por volumen.
+    func trashes() async throws -> [Trash] {
+        guard let control else { throw RemoteError.notConnected }
+        let response = try await control.request(.trashes, timeout: .seconds(60))
+        if case .failure(let message) = response { throw RemoteError.remote(message) }
+        guard case .trashes(let trashes) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        return trashes
+    }
+
+    /// Vacía la papelera de un volumen y dice cuánto se ha liberado.
+    func emptyTrash(_ trash: Trash) async throws -> TrashEmptied {
+        guard let control else { throw RemoteError.notConnected }
+        let response = try await control.request(.emptyTrash(volume: trash.volume), timeout: .seconds(120))
+        if case .failure(let message) = response { throw RemoteError.remote(message) }
+        guard case .trashEmptied(let result) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
         return result
     }
 

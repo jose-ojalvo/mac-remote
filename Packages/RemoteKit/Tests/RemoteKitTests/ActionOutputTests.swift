@@ -23,6 +23,20 @@ struct ActionOutputTests {
         #expect(ActionOutput.percentage("86%") == 0.86)
     }
 
+    @Test func headingsSplitDataIntoSections() {
+        let output = ActionOutput("## Macintosh HD\nLibre: 72 GB\nOcupación: 85%\n\n## Samsung-SSD\nLibre: 144 GB\n")
+        #expect(output == .sections([
+            .init(title: "Macintosh HD", pairs: [.init(key: "Libre", value: "72 GB"), .init(key: "Ocupación", value: "85%")]),
+            .init(title: "Samsung-SSD", pairs: [.init(key: "Libre", value: "144 GB")]),
+        ]))
+        // Una línea que no es dato ni título: no son secciones.
+        guard case .lines = ActionOutput("## Uno\nLibre: 1\nesto no encaja\n## Dos\nLibre: 2") else {
+            Issue.record("Debería caer a líneas"); return
+        }
+        // Un título sin datos tampoco.
+        #expect(ActionOutput("## Uno\n## Dos\nLibre: 2") != .sections([.init(title: "Dos", pairs: [.init(key: "Libre", value: "2")])]))
+    }
+
     @Test func pathsAndUrlsAreNotKeys() {
         let output = ActionOutput("Abre https://example.com\nmira /usr/bin: ahí\nlisto")
         guard case .lines = output else { Issue.record("\(output)"); return }

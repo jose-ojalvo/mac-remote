@@ -232,6 +232,10 @@ final class MacRemoteUITests: XCTestCase {
     func testStatusCardsOpenTheirDetail() throws {
         // Sin acciones propias (otras pruebas dejan las suyas).
         try Data("[]".utf8).write(to: try home.appendingPathComponent("actions.json"))
+        // Papelera de prueba del disco de arranque, con 2 MB.
+        let trash = try home.appendingPathComponent("Trash", isDirectory: true)
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+        try Data(count: 2 * 1_048_576).write(to: trash.appendingPathComponent("basura.bin"))
         try launchPaired()
         // Sin acciones tuyas, la sección de acciones rápidas no aparece.
         XCTAssertTrue(app.buttons["status.disk"].waitForExistence(timeout: 15))
@@ -239,15 +243,24 @@ final class MacRemoteUITests: XCTestCase {
 
         app.buttons["status.disk"].tap()
         XCTAssertTrue(app.staticTexts["Libre"].waitForExistence(timeout: 20), "No salió el detalle del disco")
-        app.buttons["tool.emptyTrash"].tap()
-        let empty = app.buttons["Vaciar"]
-        XCTAssertTrue(empty.waitForExistence(timeout: 5), "No pidió confirmación")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label ENDSWITH %@", "(arranque)")).firstMatch.exists, "Falta el bloque del disco de arranque")
+        // iOS 26 lo presenta como botón de menú emergente (abre un diálogo): se busca por identificador.
+        let trashButton = app.descendants(matching: .any).matching(identifier: "tool.emptyTrash").firstMatch
+        XCTAssertTrue(trashButton.waitForExistence(timeout: 10), "No salió el botón de la papelera")
+        XCTAssertTrue(trashButton.label.contains("libera 2"), "El botón no dice cuánto libera: \(trashButton.label)")
+        trashButton.tap()
+        let empty = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Vaciar y liberar 2")).firstMatch
+        XCTAssertTrue(empty.waitForExistence(timeout: 5), "No pidió confirmación con lo que se libera")
         empty.tap()
-        XCTAssertTrue(app.staticTexts["tool.trashDone"].waitForExistence(timeout: 20))
+        let done = app.staticTexts["tool.trashDone"]
+        XCTAssertTrue(done.waitForExistence(timeout: 20))
+        XCTAssertTrue(done.label.hasPrefix("Liberados 2"), done.label)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: trash.path), [])
         closeResult()
 
         app.buttons["status.cpu"].tap()
         XCTAssertTrue(app.staticTexts["Estado térmico"].waitForExistence(timeout: 20), "No salió el detalle de la CPU")
+        XCTAssertTrue(app.staticTexts["Temperatura"].exists, "Falta la temperatura de la CPU")
         XCTAssertTrue(app.staticTexts["Proceso"].waitForExistence(timeout: 20), "No salió la tabla de procesos")
         closeResult()
 

@@ -33,6 +33,36 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     /// Pone texto en el portapapeles del Mac y, con `paste`, lo pega donde esté el cursor (⌘V).
     /// Solo mientras se ve la pantalla. Responde `.ok`.
     case setClipboard(String, paste: Bool)
+    /// Las papeleras del Mac, una por volumen, con lo que ocupan. Responde `.trashes`.
+    case trashes
+    /// Vacía la papelera de un volumen (su ruta, de `.trashes`). Responde `.trashEmptied`.
+    case emptyTrash(volume: String)
+}
+
+public struct Trash: Codable, Equatable, Sendable, Identifiable {
+    /// Ruta del volumen en el Mac («/», «/Volumes/Disco»).
+    public var volume: String
+    /// El mismo título que el bloque del volumen en el detalle del disco.
+    public var title: String
+    public var bytes: UInt64
+    public var id: String { volume }
+
+    public init(volume: String, title: String, bytes: UInt64) {
+        self.volume = volume
+        self.title = title
+        self.bytes = bytes
+    }
+}
+
+public struct TrashEmptied: Codable, Equatable, Sendable {
+    public var freed: UInt64
+    /// Lo que no se pudo borrar (en uso o sin permiso).
+    public var remainingItems: Int
+
+    public init(freed: UInt64, remainingItems: Int) {
+        self.freed = freed
+        self.remainingItems = remainingItems
+    }
 }
 
 public enum Clipboard {
@@ -48,7 +78,6 @@ public enum MacTool: String, Codable, Equatable, Sendable, CaseIterable {
     case cpu
     /// Los procesos que más CPU usan.
     case processes
-    case emptyTrash
     /// Memoria al detalle (presión, desglose como el Monitor de Actividad, swap).
     case memory
     /// Las apps que más memoria usan.
@@ -65,6 +94,8 @@ public enum ControlResponse: Codable, Equatable, Sendable {
     case failure(String)
     case screen(ScreenInfo)
     case permissions(ScreenPermissions)
+    case trashes([Trash])
+    case trashEmptied(TrashEmptied)
 }
 
 public enum ControlEvent: Codable, Equatable, Sendable {

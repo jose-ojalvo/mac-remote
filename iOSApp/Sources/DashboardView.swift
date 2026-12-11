@@ -598,6 +598,17 @@ private struct FormattedOutput: View {
                     .card()
             case .keyValues(let pairs):
                 KeyValueList(pairs: pairs)
+            case .sections(let sections):
+                VStack(alignment: .leading, spacing: 18) {
+                    ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(section.title)
+                                .font(.headline)
+                                .accessibilityAddTraits(.isHeader)
+                            KeyValueList(pairs: section.pairs)
+                        }
+                    }
+                }
             case .table(let table):
                 OutputTable(table: table)
             case .json(let text):
@@ -885,8 +896,8 @@ enum ToolSheet: String, Identifiable {
     }
 }
 
-/// Lo que se abre al tocar una tarjeta: Disco (espacio y papelera), CPU (procesos),
-/// Memoria (desglose y apps) o Batería (salud, consumo, cargador).
+/// Lo que se abre al tocar una tarjeta: Disco (un bloque por volumen, cada uno con su
+/// papelera), CPU (procesos), Memoria (desglose y apps) o Batería (salud, consumo, cargador).
 private struct MacToolSheet: View {
     let connection: MacConnection
     let kind: ToolSheet
@@ -894,10 +905,12 @@ private struct MacToolSheet: View {
     @State private var results: [MacTool: ActionResult] = [:]
     @State private var problem: String?
     @State private var loading = false
-    @State private var confirmTrash = false
-    @State private var emptyingTrash = false
-    @State private var trashDone = false
-    @State private var trashProblem: String?
+    /// Papeleras por título de volumen (el mismo que el bloque del disco).
+    @State private var trashes: [String: Trash] = [:]
+    @State private var confirming: Trash?
+    @State private var emptying: String?
+    @State private var emptied: [String: TrashEmptied] = [:]
+    @State private var trashProblems: [String: String] = [:]
 
     var body: some View {
         NavigationStack {
@@ -909,7 +922,6 @@ private struct MacToolSheet: View {
                             .foregroundStyle(.secondary)
                     }
                     content
-                    if kind == .disk { trash }
                 }
                 .padding(20)
             }
@@ -926,7 +938,17 @@ private struct MacToolSheet: View {
             }
             .task { await load() }
             .refreshable { await load() }
-            .sensoryFeedback(.success, trigger: trashDone)
+            .sensoryFeedback(.success, trigger: emptied.count)
+            .confirmationDialog(
+                confirming.map { "¿Vaciar la papelera de \(Self.volumeName($0.title))?" } ?? "",
+                isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
+                titleVisibility: .visible,
+                presenting: confirming
+            ) { trash in
+                Button("Vaciar y liberar \(Self.size(trash.bytes))", role: .destructive) { Task { await empty(trash) } }
+            } message: { trash in
+                Text("Liberarás \(Self.size(trash.bytes)) en \(Self.volumeName(trash.title)). Lo que hay en esa papelera se borra para siempre.")
+            }
         }
         .presentationDetents([.medium, .large])
     }
@@ -941,8 +963,13 @@ private struct MacToolSheet: View {
                             .font(.headline)
                             .padding(.top, 8)
                     }
-                    FormattedOutput(output: ActionOutput(result.output), succeeded: result.succeeded)
-                        .opacity(loading ? 0.5 : 1)
+                    let output = ActionOutput(result.output)
+                    if kind == .disk, case .sections(let volumes) = output {
+                        volumesView(volumes)
+                    } else {
+                        FormattedOutput(output: output, succeeded: result.succeeded)
+                            .opacity(loading ? 0.5 : 1)
+                    }
                 }
             }
         } else if let problem {
@@ -955,37 +982,64 @@ private struct MacToolSheet: View {
         }
     }
 
-    private var trash: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    /// Cada volumen con sus datos y, debajo, su papelera.
+    private func volumesView(_ volumes: [ActionOutput.Section]) -> some View {
+        VStack(alignment: .leading, spacing: 22) {
+            ForEach(Array(volumes.enumerated()), id: \.offset) { _, volume in
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(volume.title, systemImage: "internaldrive")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    KeyValueList(pairs: volume.pairs)
+                        .opacity(loading ? 0.5 : 1)
+                        .accessibilityIdentifier("result.output")
+                    if let trash = trashes[volume.title] {
+                        trashRow(trash)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func trashRow(_ trash: Trash) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             Button(role: .destructive) {
-                confirmTrash = true
+                confirming = trash
             } label: {
                 HStack {
-                    if emptyingTrash { ProgressView().controlSize(.small) } else { Image(systemName: "trash") }
-                    Text("Vaciar la papelera")
+                    if emptying == trash.title {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: trash.bytes == 0 ? "trash.slash" : "trash")
+                    }
+                    Text(trash.bytes == 0 ? "La papelera está vacía" : "Vaciar la papelera · \(Self.size(trash.bytes))")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
             }
             .secondaryButtonStyle()
-            .disabled(emptyingTrash)
+            .disabled(trash.bytes == 0 || emptying != nil)
             .accessibilityIdentifier("tool.emptyTrash")
-            .confirmationDialog("¿Vaciar la papelera del Mac?", isPresented: $confirmTrash, titleVisibility: .visible) {
-                Button("Vaciar", role: .destructive) { Task { await emptyTrash() } }
-            } message: {
-                Text("Lo que haya en la papelera se borra para siempre.")
+            .accessibilityLabel(trash.bytes == 0
+                ? "La papelera de \(Self.volumeName(trash.title)) está vacía"
+                : "Vaciar la papelera de \(Self.volumeName(trash.title)), libera \(Self.size(trash.bytes))")
+
+            if let done = emptied[trash.title] {
+                Label(
+                    "Liberados \(Self.size(done.freed))" + (done.remainingItems > 0
+                        ? ". \(done.remainingItems) \(done.remainingItems == 1 ? "elemento no se pudo borrar" : "elementos no se pudieron borrar") (en uso o sin permiso)."
+                        : ""),
+                    systemImage: done.remainingItems > 0 ? "exclamationmark.circle.fill" : "checkmark.circle.fill"
+                )
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(done.remainingItems > 0 ? .orange : .green)
+                .accessibilityIdentifier("tool.trashDone")
             }
-            if trashDone {
-                Label("Papelera vaciada", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.green)
-                    .accessibilityIdentifier("tool.trashDone")
-            }
-            if let trashProblem {
-                Text(trashProblem).font(.footnote).foregroundStyle(.red)
+            if let message = trashProblems[trash.title] {
+                Text(message).font(.footnote).foregroundStyle(.red)
             }
         }
-        .padding(.top, 8)
     }
 
     private func load() async {
@@ -996,6 +1050,9 @@ private struct MacToolSheet: View {
             for part in kind.parts {
                 fresh[part.tool] = try await connection.run(part.tool)
             }
+            if kind == .disk {
+                trashes = Dictionary((try? await connection.trashes())?.map { ($0.title, $0) } ?? [], uniquingKeysWith: { first, _ in first })
+            }
             results = fresh
             problem = nil
         } catch {
@@ -1003,25 +1060,26 @@ private struct MacToolSheet: View {
         }
     }
 
-    private func emptyTrash() async {
-        emptyingTrash = true
-        trashDone = false
-        trashProblem = nil
-        defer { emptyingTrash = false }
+    private func empty(_ trash: Trash) async {
+        emptying = trash.title
+        trashProblems[trash.title] = nil
+        emptied[trash.title] = nil
+        defer { emptying = nil }
         do {
-            let result = try await connection.run(.emptyTrash)
-            if result.succeeded {
-                trashDone = true
-                await load()
-                await connection.refresh()
-            } else {
-                let output = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
-                trashProblem = output.contains("-1743")
-                    ? "El Mac no deja a Mac Remote usar el Finder: actívalo en Ajustes del Sistema → Privacidad y seguridad → Automatización."
-                    : "No se pudo vaciar: \(output.isEmpty ? "error \(result.exitCode)" : output)"
-            }
+            emptied[trash.title] = try await connection.emptyTrash(trash)
+            await load()
+            await connection.refresh()
         } catch {
-            trashProblem = error.localizedDescription
+            trashProblems[trash.title] = error.localizedDescription
         }
+    }
+
+    private static func size(_ bytes: UInt64) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
+
+    /// «Macintosh HD (arranque)» → «Macintosh HD».
+    private static func volumeName(_ title: String) -> String {
+        title.hasSuffix(" (arranque)") ? String(title.dropLast(" (arranque)".count)) : title
     }
 }

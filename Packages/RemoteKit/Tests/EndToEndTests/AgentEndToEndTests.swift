@@ -223,19 +223,25 @@ struct AgentEndToEndTests {
     @Test func diskProcessesAndTrashFromTheCards() async throws {
         let phone = try await pairedPhone()
         guard case .actionResult(let disk) = try await phone.request(.macTool(.diskDetails)) else { Issue.record("Sin disco"); return }
-        guard case .keyValues(let diskFacts) = ActionOutput(disk.output) else {
-            Issue.record("El disco no sale como lista de datos: \(disk.output)"); return
+        guard case .sections(let volumes) = ActionOutput(disk.output) else {
+            Issue.record("El disco no sale por volúmenes: \(disk.output)"); return
         }
-        for key in ["Capacidad", "Usado", "Ocupación", "Libre", "Formato"] {
-            #expect(diskFacts.contains { $0.key == key }, "Falta «\(key)» en el disco")
+        // Primero el de arranque; cada volumen con su bloque y los mismos datos.
+        #expect(volumes.first?.title.hasSuffix("(arranque)") == true)
+        #expect(volumes.filter { $0.title.hasSuffix("(arranque)") }.count == 1)
+        for volume in volumes {
+            let keys = volume.pairs.map(\.key)
+            for key in ["Capacidad", "Usado", "Ocupación", "Libre", "Liberable por macOS", "Tipo"] {
+                #expect(keys.contains(key), "Falta «\(key)» en \(volume.title)")
+            }
+            #expect(volume.pairs.first { $0.key == "Ocupación" }.flatMap { ActionOutput.percentage($0.value) } != nil)
         }
-        #expect(diskFacts.first { $0.key == "Ocupación" }.flatMap { ActionOutput.percentage($0.value) } != nil)
 
         guard case .actionResult(let cpu) = try await phone.request(.macTool(.cpu)) else { return }
         guard case .keyValues(let cpuFacts) = ActionOutput(cpu.output) else {
             Issue.record("La CPU no sale como lista de datos: \(cpu.output)"); return
         }
-        for key in ["Procesador", "Uso", "De apps", "Carga media (1, 5, 15 min)", "Núcleos", "Estado térmico", "Procesos"] {
+        for key in ["Procesador", "Uso", "De apps", "Carga media (1, 5, 15 min)", "Núcleos", "Temperatura", "Estado térmico", "Procesos"] {
             #expect(cpuFacts.contains { $0.key == key }, "Falta «\(key)» en la CPU")
         }
         // Solo el uso total lleva barra.
@@ -247,9 +253,40 @@ struct AgentEndToEndTests {
         }
         #expect(table.headers == ["CPU", "Memoria", "Proceso"])
         #expect(table.rows.count == 10)
-        // En las pruebas la papelera no se toca de verdad.
-        guard case .actionResult(let trash) = try await phone.request(.macTool(.emptyTrash)) else { return }
-        #expect(trash.succeeded && trash.output.contains("Papelera vaciada"))
+        phone.leave()
+    }
+
+    @Test func eachVolumeEmptiesItsOwnTrash() async throws {
+        // En pruebas, la papelera del disco de arranque es una carpeta del directorio de pruebas.
+        let trash = E2E.home!.appendingPathComponent("Trash", isDirectory: true)
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+        try Data(count: 3 * 1_048_576).write(to: trash.appendingPathComponent("grande.bin"))
+        try FileManager.default.createDirectory(at: trash.appendingPathComponent("carpeta"), withIntermediateDirectories: true)
+        try Data(count: 1_048_576).write(to: trash.appendingPathComponent("carpeta/dentro.bin"))
+
+        let phone = try await pairedPhone()
+        guard case .trashes(let trashes) = try await phone.request(.trashes) else { Issue.record("Sin papeleras"); return }
+        // Solo la de prueba: las de tus discos de verdad no se tocan en las pruebas.
+        #expect(trashes.count == 1)
+        let boot = try #require(trashes.first)
+        #expect(boot.volume == "/" && boot.title.hasSuffix("(arranque)"))
+        #expect(boot.bytes >= 4 * 1_048_576)
+
+        // El detalle del disco dice lo mismo en el bloque de ese volumen.
+        guard case .actionResult(let disk) = try await phone.request(.macTool(.diskDetails)),
+              case .sections(let volumes) = ActionOutput(disk.output) else { Issue.record("Sin disco"); return }
+        #expect(volumes.first { $0.title == boot.title }?.pairs.first { $0.key == "Papelera" }?.value != "Vacía")
+
+        // Un volumen que el Mac no tiene montado no se acepta.
+        await #expect(throws: (any Error).self) { try await phone.request(.emptyTrash(volume: "/Volumes/NoExiste")) }
+        guard case .trashEmptied(let result) = try await phone.request(.emptyTrash(volume: boot.volume)) else {
+            Issue.record("No se vació"); return
+        }
+        #expect(result.freed == boot.bytes)
+        #expect(result.remainingItems == 0)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).isEmpty)
+        guard case .trashes(let after) = try await phone.request(.trashes) else { return }
+        #expect(after.first?.bytes == 0)
         phone.leave()
     }
 
