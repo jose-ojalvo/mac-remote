@@ -35,7 +35,7 @@ struct SplashView: View {
     static let gradientColors: [Color] = [
         Color(red: 0x4F / 255, green: 0xA3 / 255, blue: 1),
         Color(red: 0x1E / 255, green: 0x63 / 255, blue: 0xE9 / 255),
-        Color(red: 0x0A / 255, green: 0x2C / 255, blue: 0x7A / 255),
+        Color(red: 0x0A / 255, green: 0x2C / 255, blue: 0x7A / 255)
     ]
 
     private var logo: some View {

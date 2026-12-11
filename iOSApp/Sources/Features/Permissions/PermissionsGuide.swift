@@ -1,18 +1,20 @@
+import PhoneCore
 import RemoteKit
 import SwiftUI
 
 /// Guide for granting the Mac the permissions to see the screen and use mouse and keyboard.
 /// Items tick themselves off as they're granted in front of the Mac.
 struct PermissionsGuide: View {
-    let connection: MacConnection
+    @State var store: Store<PermissionsState, PermissionsIntent>
     /// Everything granted: go back to the screen.
     let onReady: () -> Void
     @Environment(\.dismiss) private var dismiss
 
-    @State private var permissions: ScreenPermissions?
-    @State private var assistantOpened = false
-    @State private var error: String?
-    @State private var showManual = false
+    private var state: PermissionsState { store.state }
+    private var allGranted: Bool { state.allGranted }
+    private var showManual: Binding<Bool> {
+        Binding(get: { state.showManual }, set: { store.send(.setShowManual($0)) })
+    }
 
     var body: some View {
         NavigationStack {
@@ -23,24 +25,22 @@ struct PermissionsGuide: View {
                             .font(.system(size: 40))
                             .foregroundStyle(allGranted ? .green : .accentColor)
                             .symbolEffect(.bounce, value: allGranted)
-                        Text(allGranted ? L("El Mac está listo") : L("Prepara el Mac"))
+                        Text(state.title)
                             .font(.title2.bold())
                             .accessibilityIdentifier("permissions.title")
-                        Text(allGranted
-                            ? L("Ya puedes ver la pantalla y usar ratón y teclado.")
-                            : L("macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando."))
+                        Text(state.subtitle)
                             .foregroundStyle(.secondary)
                     }
 
                     VStack(spacing: 0) {
                         PermissionStep(
                             number: 1, title: "Ver la pantalla", subtitle: "Grabación de pantalla",
-                            granted: permissions?.screenRecording
+                            granted: state.permissions?.screenRecording
                         )
                         Divider().padding(.leading, 52)
                         PermissionStep(
                             number: 2, title: "Usar ratón y teclado", subtitle: "Accesibilidad",
-                            granted: permissions?.accessibility
+                            granted: state.permissions?.accessibility
                         )
                     }
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
@@ -58,26 +58,24 @@ struct PermissionsGuide: View {
                         .accessibilityIdentifier("permissions.done")
                     } else {
                         Button {
-                            Task { await openAssistant() }
+                            store.send(.openAssistant)
                         } label: {
-                            Label(assistantOpened ? L("Abierto en el Mac") : L("Abrir el asistente en el Mac"),
-                                  systemImage: assistantOpened ? "checkmark" : "macbook")
+                            Label(state.assistantButton, systemImage: state.assistantOpened ? "checkmark" : "macbook")
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
                         .prominentButtonStyle()
                         .accessibilityIdentifier("permissions.openAssistant")
-                        .sensoryFeedback(.success, trigger: assistantOpened)
+                        .sensoryFeedback(.success, trigger: state.assistantOpened)
 
-                        Text(assistantOpened
-                            ? L("Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana.")
-                            : L("Se abrirá en el Mac una ventana que te guía paso a paso."))
+                        Text(state.assistantHint)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
 
-                        DisclosureGroup("Hacerlo a mano", isExpanded: $showManual) {
+                        DisclosureGroup("Hacerlo a mano", isExpanded: showManual) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("1. En el Mac: Ajustes del Sistema → Privacidad y seguridad.")
+                                // swiftlint:disable:next line_length
                                 Text("2. En «Grabación de pantalla» y en «Accesibilidad», activa Mac Remote. Si no aparece, pulsa + y elígelo en Aplicaciones.")
                                 Text("3. Si ya estaba activado y no funciona (pasa al reinstalar), quítalo con − y vuelve a añadirlo.")
                                 Text("4. Tras Grabación de pantalla, macOS pide salir y volver a abrir Mac Remote: acepta.")
@@ -88,7 +86,7 @@ struct PermissionsGuide: View {
                         .accessibilityIdentifier("permissions.manual")
                     }
 
-                    if let error {
+                    if let error = state.error {
                         Label(error, systemImage: "exclamationmark.triangle")
                             .font(.footnote)
                             .foregroundStyle(.orange)
@@ -103,33 +101,9 @@ struct PermissionsGuide: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cerrar") { dismiss() } }
             }
             .sensoryFeedback(.success, trigger: allGranted)
-            .animation(.default, value: permissions)
+            .animation(.default, value: state.permissions)
         }
-        .task { await watch() }
-    }
-
-    private var allGranted: Bool { permissions?.allGranted ?? false }
-
-    /// Polls the Mac every two seconds while the guide is open.
-    private func watch() async {
-        while !Task.isCancelled {
-            do {
-                permissions = try await connection.screenPermissions()
-                error = nil
-            } catch {
-                self.error = connection.phase == .connected ? error.localizedDescription : L("Esperando a que vuelva la conexión con el Mac…")
-            }
-            try? await Task.sleep(for: .seconds(2))
-        }
-    }
-
-    private func openAssistant() async {
-        do {
-            try await connection.showPermissionsAssistant()
-            assistantOpened = true
-        } catch {
-            self.error = error.localizedDescription
-        }
+        .task { await store.perform(.watch) }
     }
 }
 
@@ -137,7 +111,8 @@ private struct PermissionStep: View {
     let number: Int
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
-    let granted: Bool?
+    /// nil while it isn't known yet.
+    let granted: Bool? // swiftlint:disable:this discouraged_optional_boolean
 
     var body: some View {
         HStack(spacing: 14) {

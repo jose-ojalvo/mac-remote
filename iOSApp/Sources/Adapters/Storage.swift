@@ -1,4 +1,5 @@
 import Foundation
+import PhoneCore
 import RemoteKit
 import Security
 import UIKit
@@ -12,7 +13,7 @@ enum PhoneIdentityStore {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecReturnData as String: true,
+            kSecReturnData as String: true
         ]
         var item: CFTypeRef?
         if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data {
@@ -24,36 +25,29 @@ enum PhoneIdentityStore {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-            kSecValueData as String: identity.privateKey.rawRepresentation,
+            kSecValueData as String: identity.privateKey.rawRepresentation
         ]
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status), userInfo: [
-                NSLocalizedDescriptionKey: L("No se pudo guardar la clave en el llavero (\(Int(status)))."),
+                NSLocalizedDescriptionKey: L("No se pudo guardar la clave en el llavero (\(Int(status))).")
             ])
         }
         return identity
     }
 }
 
-/// A Mac this iPhone is paired with.
-struct PairedMac: Codable, Identifiable, Equatable {
-    var id: String { DeviceIdentity.deviceID(for: publicKey) }
-    var publicKey: Data
-    var name: String
-    var server: URL
-    var pairedAt: Date
-}
+/// The paired Macs, in the app's defaults (only public keys and names: nothing secret).
+@MainActor
+final class PairedMacStore: PairingStoring {
+    private let key = "pairedMacs"
 
-enum PairedMacStore {
-    private static let key = "pairedMacs"
-
-    static func load() -> [PairedMac] {
+    func load() -> [PairedMac] {
         guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
         return (try? JSONDecoder().decode([PairedMac].self, from: data)) ?? []
     }
 
-    static func save(_ macs: [PairedMac]) {
+    func save(_ macs: [PairedMac]) {
         UserDefaults.standard.set(try? JSONEncoder().encode(macs), forKey: key)
     }
 }

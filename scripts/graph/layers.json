@@ -13,9 +13,22 @@
     "Control/": "Application",
     "*": "Domain"
   },
+  "PhoneCore": {
+    "Domain/": "Domain",
+    "Store/": "Application",
+    "Ports/": "Application",
+    "Features/": "Application",
+    "*": "Domain"
+  },
   "MacAgent": {
     "Adapters/": "Adapters",
     "UI/": "Presentation",
+    "App/": "App"
+  },
+  "iOSApp": {
+    "Adapters/": "Adapters",
+    "Features/": "Presentation",
+    "Shared/": "Presentation",
     "App/": "App"
   }
 }

@@ -40,8 +40,11 @@ final class PhoneAudio {
     init() {
         let center = NotificationCenter.default
         // A phone call or Siri cuts the audio: when it ends, it recovers on its own.
-        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            let ended = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) == .ended
+        observers.append(center.addObserver(
+            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let type = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init)
+            let ended = type == .ended
             Task { @MainActor in if ended { self?.rebuild() } }
         })
     }
@@ -126,6 +129,28 @@ final class PhoneAudio {
         lane.value?.onPacket(nil)
     }
 
+    /// The microphone with echo cancellation (or, in UI tests, a tone standing in for voice).
+    private func configureMicrophone() throws {
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        if format.sampleRate == 0, ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
+            // Simulator without a microphone: a new engine that doesn't touch it, and a tone stands in for voice.
+            engine = AVAudioEngine()
+            startTestTone()
+            return
+        }
+        do {
+            try input.setVoiceProcessingEnabled(true)
+            usesVoiceProcessing = true
+        } catch {
+            // Without echo cancellation there's some echo on the call, but you can talk.
+            audioLog.error("Sin cancelación de eco: \(error.localizedDescription, privacy: .public)")
+        }
+        try installMicrophoneTap()
+        // In tests the simulator hears nothing through the microphone: a tone stands in for voice.
+        if ProcessInfo.processInfo.arguments.contains("-uiTestReset") { startTestTone() }
+    }
+
     private func configure() throws {
         teardown()
         rebuildCount += 1
@@ -147,26 +172,7 @@ final class PhoneAudio {
         try session.setPreferredIOBufferDuration(0.01)
         try session.setActive(true)
 
-        if talking {
-            let input = engine.inputNode
-            let format = input.outputFormat(forBus: 0)
-            if format.sampleRate == 0, ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
-                // Simulator without a microphone: a new engine that doesn't touch it, and a tone stands in for voice.
-                engine = AVAudioEngine()
-                startTestTone()
-            } else {
-                do {
-                    try input.setVoiceProcessingEnabled(true)
-                    usesVoiceProcessing = true
-                } catch {
-                    // Without echo cancellation there's some echo on the call, but you can talk.
-                    audioLog.error("Sin cancelación de eco: \(error.localizedDescription, privacy: .public)")
-                }
-                try installMicrophoneTap()
-                // In tests the simulator hears nothing through the microphone: a tone stands in for voice.
-                if ProcessInfo.processInfo.arguments.contains("-uiTestReset") { startTestTone() }
-            }
-        }
+        if talking { try configureMicrophone() }
         if hearing {
             guard let playback = AudioPlayback(stream: .macSound, engine: engine) else {
                 throw RemoteError.remote(L("Este iPhone no puede reproducir el sonido del Mac."))
@@ -181,7 +187,8 @@ final class PhoneAudio {
         do {
             try engine.start()
         } catch {
-            audioLog.error("No arranca el audio (oír \(self.hearing), hablar \(self.talking)): \(error.localizedDescription, privacy: .public)")
+            let reason = error.localizedDescription
+            audioLog.error("No arranca el audio (oír \(self.hearing), hablar \(self.talking)): \(reason, privacy: .public)")
             throw error
         }
         // Only this engine's notifications; those from others (or from discarded engines) don't count.
@@ -190,7 +197,8 @@ final class PhoneAudio {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.engineConfigurationChanged() }
         }
-        audioLog.notice("Audio: oír \(self.hearing), hablar \(self.talking), salida \(session.currentRoute.outputs.first?.portName ?? "?", privacy: .public)")
+        let output = session.currentRoute.outputs.first?.portName ?? "?"
+        audioLog.notice("Audio: oír \(self.hearing), hablar \(self.talking), salida \(output, privacy: .public)")
     }
 
     private func installMicrophoneTap() throws {
@@ -226,8 +234,9 @@ final class PhoneAudio {
         timer.setEventHandler {
             guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960) else { return }
             buffer.frameLength = 960
+            guard let channel = buffer.floatChannelData?[0] else { return }
             for frame in 0..<960 {
-                buffer.floatChannelData![0][frame] = Float(sin(phase) * 0.3)
+                channel[frame] = Float(sin(phase) * 0.3)
                 phase += 2 * .pi * 300 / 48_000
             }
             guard let target = lane.value else { return }

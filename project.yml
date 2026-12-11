@@ -95,6 +95,8 @@ targets:
         product: RemoteKit
       - package: RemoteKit
         product: RemoteKitRTC
+      - package: RemoteKit
+        product: PhoneCore
     info:
       path: iOSApp/Info.plist
       properties:

@@ -26,6 +26,7 @@ MODULES = {
     "Packages/RemoteKit/Sources/RemoteKit": "RemoteKit",
     "Packages/RemoteKit/Sources/RemoteKitRTC": "RemoteKitRTC",
     "Packages/RemoteKit/Sources/AgentCore": "AgentCore",
+    "Packages/RemoteKit/Sources/PhoneCore": "PhoneCore",
     "MacAgent/Sources": "MacAgent",
     "iOSApp/Sources": "iOSApp",
 }
@@ -34,8 +35,9 @@ MODULE_DEPS = {
     "RemoteKit": [],
     "RemoteKitRTC": ["RemoteKit"],
     "AgentCore": ["RemoteKit"],
+    "PhoneCore": ["RemoteKit"],
     "MacAgent": ["RemoteKit", "RemoteKitRTC", "AgentCore"],
-    "iOSApp": ["RemoteKit", "RemoteKitRTC"],
+    "iOSApp": ["RemoteKit", "RemoteKitRTC", "PhoneCore"],
 }
 
 # Layers inside each module, innermost first. A file may only depend on its own layer or

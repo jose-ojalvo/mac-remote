@@ -43,8 +43,9 @@ inside a module are enforced by `scripts/graph/generate.py --check` in CI.
 RemoteKit        Domain + protocol (Foundation only)          ← everyone
 RemoteKitRTC     Transport adapters: WebRTC, signaling client  ← both apps
 AgentCore        Mac agent core: domain + use cases + ports (Foundation + RemoteKit only)
+PhoneCore        iPhone core: MVI store, features + ports (Foundation, Observation + RemoteKit only)
 MacAgent         Mac agent: macOS adapters + menu-bar UI + composition root
-iOSApp           iPhone app: MVI features + adapters + SwiftUI
+iOSApp           iPhone app: SwiftUI views + adapters + composition root
 signaling/       Cloudflare Worker (TypeScript)
 MicDriver/       Virtual microphone (C, AudioServerPlugIn)
 ```
@@ -75,28 +76,46 @@ Rules:
 ## iPhone app (MVI)
 
 ```
-iOSApp/Sources/
-  Core/            Domain + ports (MacControlling, PairingStore…) + the generic Store
+Packages/RemoteKit/Sources/PhoneCore/   Domain + Application. Pure, unit-tested with fakes (PhoneCoreTests).
+  Store/         Store<State, Intent> + Effect: the MVI loop (reduce now, effects in the background)
+  Ports/         MacControlling, ScreenControlling, MacAudio, MacPairing, PairingStoring, Sleep
+  Domain/        ConnectionPhase, MacUpdate (what the connection pushes), PairedMac
   Features/
-    Dashboard/     DashboardState, DashboardIntent, reduce(), effects, DashboardView
-    Screen/        …
-    Onboarding/    …
-    Tools/         Status-card details (battery, CPU, memory, disk + trash)
-  Adapters/        MacConnection (WebRTC), Keychain, audio session
-  App/             MacRemoteApp + composition root
+    Dashboard/   DashboardState, DashboardIntent, DashboardFeature.reduce, status/result texts
+    Audio/       Hearing the Mac and the microphone (owned by the session, not a view)
+    Tools/       Status-card details (battery, CPU, memory, disk + per-volume trash)
+    Screen/      Session, displays, zoom/pan, touch → Mac points, sticky keyboard modifiers
+    Onboarding/  Paired Macs, pairing by QR / pasted link / external link
+    Permissions/ The guide that polls the Mac's screen permissions
+iOSApp/Sources/
+  Features/      SwiftUI views per feature: render store.state, call store.send(...)
+  Shared/        Reusable view components (Liquid Glass, action output, language picker, splash)
+  Adapters/      MacConnection (WebRTC; implements the Mac ports), PhoneAudio, Keychain/defaults,
+                 PairingService, QR scanner, Face ID
+  App/           MacRemoteApp, RootView, AppModel (lock, language, session) and MacSession,
+                 the composition root of one connection
 ```
+
+Folder → layer mapping is in `scripts/graph/layers.json`.
 
 Each feature:
 
 ```swift
 struct DashboardState: Equatable { … }          // everything the screen shows
-enum DashboardIntent { case appeared, refresh, emptyTrash(Trash) … }
-func reduce(_ state: inout DashboardState, _ intent: DashboardIntent) -> Effect<DashboardIntent>
+enum DashboardIntent { case refresh, run(QuickAction), confirmed(Confirmation) … }
+struct DashboardFeature {                       // the ports its effects use
+    func reduce(_ state: inout DashboardState, _ intent: DashboardIntent) -> Effect<DashboardIntent>
+}
+let store = Store(DashboardState(mac: mac), reduce: DashboardFeature(mac: connection).reduce)
 ```
 
 - State is a value; the view never mutates it, it sends intents.
 - `reduce` is pure and synchronous; anything async is an `Effect` that eventually sends another intent.
-- Effects reach the Mac only through the `MacControlling` port, so tests use a fake Mac.
+  Input that must keep its order (mouse, keys) is an `.immediate` effect.
+- Effects reach the Mac only through the ports, so tests use a fake Mac (`PhoneCoreTests/Fakes.swift`).
+- `PhoneCore` imports only Foundation, Observation and RemoteKit (SwiftLint rule `phone_core_is_pure`).
+- Stores that outlive a view (dashboard, audio) live in `MacSession`; the others are created by
+  it when their view opens.
 
 ## Design principles
 

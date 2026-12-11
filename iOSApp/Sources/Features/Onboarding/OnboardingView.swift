@@ -1,11 +1,13 @@
+import PhoneCore
+import RemoteKit
 import SwiftUI
-import VisionKit
 
+/// Before pairing: scan the Mac's QR code or paste its link, then confirm the code on the Mac.
 struct OnboardingView: View {
-    @Bindable var model: AppModel
-    @State private var showScanner = false
-    @State private var showPaste = false
-    @State private var pastedLink = ""
+    @Binding var language: AppLanguage
+    let store: Store<OnboardingState, OnboardingIntent>
+
+    private var state: OnboardingState { store.state }
 
     var body: some View {
         NavigationStack {
@@ -25,7 +27,7 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal)
 
-                if model.isPairing, let code = model.pairingCode {
+                if state.isPairing, let code = state.code {
                     VStack(spacing: 8) {
                         Text("Confírmalo en el Mac")
                             .font(.headline)
@@ -38,9 +40,9 @@ struct OnboardingView: View {
                             .multilineTextAlignment(.center)
                     }
                     .padding(.horizontal)
-                } else if model.isPairing {
+                } else if state.isPairing {
                     ProgressView("Emparejando…")
-                } else if let error = model.pairingError ?? model.identityError {
+                } else if let error = state.visibleError {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("pairing.error")
@@ -52,17 +54,17 @@ struct OnboardingView: View {
 
                 VStack(spacing: 12) {
                     Button {
-                        showScanner = true
+                        store.send(.showScanner(true))
                     } label: {
                         Label("Escanear código QR", systemImage: "qrcode.viewfinder")
                             .frame(maxWidth: .infinity)
                     }
                     .prominentButtonStyle()
                     .controlSize(.large)
-                    .disabled(!QRScanner.isAvailable || model.isPairing)
+                    .disabled(!QRScanner.isAvailable || state.isPairing)
 
-                    Button("Pegar enlace de emparejamiento") { showPaste = true }
-                        .disabled(model.isPairing)
+                    Button("Pegar enlace de emparejamiento") { store.send(.showPaste(true)) }
+                        .disabled(state.isPairing)
                         .accessibilityIdentifier("pairing.paste")
 
                     if !QRScanner.isAvailable {
@@ -75,71 +77,21 @@ struct OnboardingView: View {
                 .padding(.bottom, 24)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { LanguageMenu(language: $model.language) }
+                ToolbarItem(placement: .topBarTrailing) { LanguageMenu(language: $language) }
             }
-            .sheet(isPresented: $showScanner) {
-                QRScanner { code in
-                    showScanner = false
-                    Task { await model.pair(withLink: code) }
-                }
-                .ignoresSafeArea()
+            .sheet(isPresented: Binding(get: { state.showingScanner }, set: { store.send(.showScanner($0)) })) {
+                QRScanner { code in store.send(.scanned(code)) }
+                    .ignoresSafeArea()
             }
-            .alert("Enlace de emparejamiento", isPresented: $showPaste) {
-                TextField("macremote://pair?d=…", text: $pastedLink)
+            .alert("Enlace de emparejamiento", isPresented: Binding(get: { state.showingPaste }, set: { store.send(.showPaste($0)) })) {
+                TextField("macremote://pair?d=…", text: Binding(get: { state.pastedLink }, set: { store.send(.editPastedLink($0)) }))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
 
-                Button("Emparejar") {
-                    let link = pastedLink
-                    pastedLink = ""
-                    Task { await model.pair(withLink: link) }
-                }
-                Button("Cancelar", role: .cancel) { pastedLink = "" }
+                Button("Emparejar") { store.send(.submitPastedLink) }
+                Button("Cancelar", role: .cancel) { store.send(.cancelPaste) }
             } message: {
                 Text("En el Mac pulsa «Copiar enlace» en la ventana del código QR.")
-            }
-        }
-    }
-}
-
-/// QR scanner using VisionKit.
-struct QRScanner: UIViewControllerRepresentable {
-    let onCode: (String) -> Void
-
-    @MainActor static var isAvailable: Bool {
-        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
-    }
-
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let scanner = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.qr])],
-            qualityLevel: .balanced,
-            isHighlightingEnabled: true
-        )
-        scanner.delegate = context.coordinator
-        try? scanner.startScanning()
-        return scanner
-    }
-
-    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
-
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let onCode: (String) -> Void
-        private var delivered = false
-
-        init(onCode: @escaping (String) -> Void) {
-            self.onCode = onCode
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            for item in addedItems {
-                guard !delivered, case .barcode(let barcode) = item,
-                      let value = barcode.payloadStringValue, value.hasPrefix("macremote://") else { continue }
-                delivered = true
-                dataScanner.stopScanning()
-                onCode(value)
             }
         }
     }

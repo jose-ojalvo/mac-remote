@@ -78,6 +78,14 @@ custom_rules:
     regex: '^\s*(@\w+(\([^)]*\))?\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?(?!(Foundation|RemoteKit)\b)\w+'
     message: "AgentCore may only import Foundation and RemoteKit: put framework code in a MacAgent adapter behind a port."
     severity: error
+  # Architecture: the iPhone's core (MVI store, features, ports) only sees Foundation, Observation
+  # and the shared protocol; SwiftUI, UIKit, WebRTC and AVFoundation live in the app's views and adapters.
+  phone_core_is_pure:
+    name: "Phone core stays pure"
+    included: "Packages/RemoteKit/Sources/PhoneCore/"
+    regex: '^\s*(@\w+(\([^)]*\))?\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?(?!(Foundation|Observation|RemoteKit)\b)\w+'
+    message: "PhoneCore may only import Foundation, Observation and RemoteKit: put framework code in an iOSApp adapter or view."
+    severity: error
   # User-facing text outside SwiftUI goes through L() so it can be translated.
   no_raw_user_error:
     name: "Translatable failures"

@@ -11,6 +11,8 @@ let package = Package(
         .library(name: "RemoteKitRTC", targets: ["RemoteKitRTC"]),
         // The Mac agent's core: pairing, control dispatch and reports, behind ports. Foundation only.
         .library(name: "AgentCore", targets: ["AgentCore"]),
+        // The iPhone app's core: MVI store, features (state, intents, reducers) and ports. Foundation only.
+        .library(name: "PhoneCore", targets: ["PhoneCore"]),
     ],
     targets: [
         .target(name: "RemoteKit"),
@@ -19,8 +21,10 @@ let package = Package(
         .binaryTarget(name: "WebRTC", path: "../../Vendor/WebRTC.xcframework"),
         .target(name: "RemoteKitRTC", dependencies: ["RemoteKit", "WebRTC"]),
         .target(name: "AgentCore", dependencies: ["RemoteKit"]),
+        .target(name: "PhoneCore", dependencies: ["RemoteKit"]),
         .testTarget(name: "RemoteKitTests", dependencies: ["RemoteKit"]),
         .testTarget(name: "AgentCoreTests", dependencies: ["AgentCore", "RemoteKit"]),
+        .testTarget(name: "PhoneCoreTests", dependencies: ["PhoneCore", "RemoteKit"]),
         // WebRTC locally (always) and against the real signaling server (if MACREMOTE_TEST_SIGNALING is set).
         .testTarget(name: "RemoteKitRTCTests", dependencies: ["RemoteKit", "RemoteKitRTC"]),
         // End to end against the Mac agent in test mode (scripts/test-all.sh).

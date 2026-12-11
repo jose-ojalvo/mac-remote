@@ -43,6 +43,9 @@ say() { print -P "\n%F{blue}== $1%f" }
 cleanup() {
   [[ -n $AGENT_PID ]] && kill $AGENT_PID 2>/dev/null || true
   [[ -n $WRANGLER_PID ]] && kill -- -$WRANGLER_PID 2>/dev/null || true
+  # wrangler isn't in its own process group: stop it (and its workerd) by what it runs.
+  pkill -f "wrangler dev --port $PORT" 2>/dev/null || true
+  pkill -f "$ROOT/signaling/node_modules/@cloudflare/workerd" 2>/dev/null || true
   pkill -f "sleep 3[12]\.25" 2>/dev/null || true
 }
 trap cleanup EXIT
