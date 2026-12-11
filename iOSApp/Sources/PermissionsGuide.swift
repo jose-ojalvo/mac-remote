@@ -27,8 +27,8 @@ struct PermissionsGuide: View {
                             .font(.title2.bold())
                             .accessibilityIdentifier("permissions.title")
                         Text(allGranted
-                             ? L("Ya puedes ver la pantalla y usar ratón y teclado.")
-                             : L("macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando."))
+                            ? L("Ya puedes ver la pantalla y usar ratón y teclado.")
+                            : L("macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando."))
                             .foregroundStyle(.secondary)
                     }
 
@@ -70,8 +70,8 @@ struct PermissionsGuide: View {
                         .sensoryFeedback(.success, trigger: assistantOpened)
 
                         Text(assistantOpened
-                             ? L("Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana.")
-                             : L("Se abrirá en el Mac una ventana que te guía paso a paso."))
+                            ? L("Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana.")
+                            : L("Se abrirá en el Mac una ventana que te guía paso a paso."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
 

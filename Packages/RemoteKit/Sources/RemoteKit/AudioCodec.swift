@@ -221,10 +221,10 @@ public final class AudioPlayback: @unchecked Sendable {
         self.engine = engine
         engine.attach(player)
         #if os(macOS)
-        if let outputDevice, let unit = engine.outputNode.audioUnit {
-            var device = outputDevice
-            AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &device, UInt32(MemoryLayout<UInt32>.size))
-        }
+            if let outputDevice, let unit = engine.outputNode.audioUnit {
+                var device = outputDevice
+                AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &device, UInt32(MemoryLayout<UInt32>.size))
+            }
         #endif
         engine.connect(player, to: engine.mainMixerNode, format: decoder.format)
     }

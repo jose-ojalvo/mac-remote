@@ -58,7 +58,7 @@ public struct PairingInvite: Codable, Equatable, Sendable {
         guard
             link.scheme == Self.scheme, link.host == "pair",
             let payload = URLComponents(url: link, resolvingAgainstBaseURL: false)?
-                .queryItems?.first(where: { $0.name == "d" })?.value,
+            .queryItems?.first(where: { $0.name == "d" })?.value,
             let data = Data(base64URLEncoded: payload)
         else { throw RemoteError.invalidInvite }
 
@@ -81,15 +81,15 @@ public struct PairingInvite: Codable, Equatable, Sendable {
     }
 }
 
-extension Data {
-    public func base64URLEncodedString() -> String {
+public extension Data {
+    func base64URLEncodedString() -> String {
         base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
     }
 
-    public init?(base64URLEncoded string: String) {
+    init?(base64URLEncoded string: String) {
         var base64 = string
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")

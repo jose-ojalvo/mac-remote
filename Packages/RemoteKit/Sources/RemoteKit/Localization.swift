@@ -51,9 +51,9 @@ public enum AppLanguage: String, CaseIterable, Codable, Sendable, Identifiable {
 /// Switches the app's language at runtime, without restarting: every lookup through
 /// `Bundle.main` (SwiftUI `Text`, `String(localized:)`) goes to the chosen `.lproj`.
 public enum Localization {
-    nonisolated(unsafe) private static var chosen: Bundle?
-    nonisolated(unsafe) private static var installed = false
-    nonisolated(unsafe) private static var bundles: [String: Bundle] = [:]
+    private nonisolated(unsafe) static var chosen: Bundle?
+    private nonisolated(unsafe) static var installed = false
+    private nonisolated(unsafe) static var bundles: [String: Bundle] = [:]
     private static let lock = NSLock()
 
     /// The language a request is being answered in (per iPhone on the Mac). nil: the app's own.
@@ -87,7 +87,7 @@ public enum Localization {
         return current.locale
     }
 
-    nonisolated(unsafe) private static var current: AppLanguage = .system
+    private nonisolated(unsafe) static var current: AppLanguage = .system
 
     /// The language chosen in the app (`.system` follows the device).
     public static var language: AppLanguage {

@@ -57,17 +57,17 @@ final class AppModel {
         isAuthenticating = true
         defer { isAuthenticating = false }
         #if targetEnvironment(simulator)
-        isUnlocked = true
+            isUnlocked = true
         #else
-        let context = LAContext()
-        context.localizedCancelTitle = L("Cancelar")
-        do {
-            isUnlocked = try await context.evaluatePolicy(
-                .deviceOwnerAuthentication, localizedReason: L("Desbloquea el acceso a tu Mac")
-            )
-        } catch {
-            isUnlocked = false
-        }
+            let context = LAContext()
+            context.localizedCancelTitle = L("Cancelar")
+            do {
+                isUnlocked = try await context.evaluatePolicy(
+                    .deviceOwnerAuthentication, localizedReason: L("Desbloquea el acceso a tu Mac")
+                )
+            } catch {
+                isUnlocked = false
+            }
         #endif
         autoUnlockAllowed = isUnlocked
         if isUnlocked { connect() }
@@ -155,14 +155,14 @@ final class AppModel {
 }
 
 #if DEBUG
-extension AppModel {
-    /// UI tests only: starts with no paired Macs.
-    func resetForUITests() {
-        connection?.stop()
-        connection = nil
-        macs = []
-        PairedMacStore.save([])
-        language = .system
+    extension AppModel {
+        /// UI tests only: starts with no paired Macs.
+        func resetForUITests() {
+            connection?.stop()
+            connection = nil
+            macs = []
+            PairedMacStore.save([])
+            language = .system
+        }
     }
-}
 #endif

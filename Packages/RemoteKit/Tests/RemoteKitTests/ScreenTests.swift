@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import RemoteKit
+import Testing
 
 @Suite struct ScreenViewportTests {
     /// Portrait iPhone (390×844) with a 16:10 Mac: bars above and below.

@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
 import Observation
+import os
 import RemoteKit
 import RemoteKitRTC
-import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "agent")
 
@@ -220,9 +220,9 @@ final class AgentStore {
             pairing = .waiting(invite, link)
             syncRoom()
             #if DEBUG
-            // Development only: lets the simulator pair without a camera or clipboard.
-            FileHandle.standardError.write(Data("PAIRING_LINK \(link.absoluteString)\n".utf8))
-            if TestMode.isActive { try? Data(link.absoluteString.utf8).write(to: AgentPaths.pairingLink, options: .atomic) }
+                // Development only: lets the simulator pair without a camera or clipboard.
+                FileHandle.standardError.write(Data("PAIRING_LINK \(link.absoluteString)\n".utf8))
+                if TestMode.isActive { try? Data(link.absoluteString.utf8).write(to: AgentPaths.pairingLink, options: .atomic) }
             #endif
         } catch {
             pairing = .failed(error.localizedDescription)

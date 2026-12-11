@@ -1,7 +1,7 @@
 import Foundation
-import Testing
 @testable import RemoteKit
 @testable import RemoteKitRTC
+import Testing
 
 /// Two PeerLinks wired together in the same process: whatever one emits via `onSignal` reaches the other.
 /// No STUN servers: local candidates are enough.

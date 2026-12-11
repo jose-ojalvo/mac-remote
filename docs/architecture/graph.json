@@ -1,0 +1,4747 @@
+{
+ "modules": {
+  "RemoteKit": [],
+  "RemoteKitRTC": [
+   "RemoteKit"
+  ],
+  "MacAgent": [
+   "RemoteKit",
+   "RemoteKitRTC"
+  ],
+  "iOSApp": [
+   "RemoteKit",
+   "RemoteKitRTC"
+  ]
+ },
+ "layers": [
+  "Domain",
+  "Application",
+  "Adapters",
+  "Presentation",
+  "App"
+ ],
+ "files": [
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 214,
+   "codeLines": 160,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "ActionOutput"
+    },
+    {
+     "kind": "struct",
+     "name": "KeyValue"
+    },
+    {
+     "kind": "struct",
+     "name": "Section"
+    },
+    {
+     "kind": "struct",
+     "name": "Table"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 288,
+   "codeLines": 238,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "AudioStream"
+    },
+    {
+     "kind": "struct",
+     "name": "AudioPacket"
+    },
+    {
+     "kind": "enum",
+     "name": "AudioFormats"
+    },
+    {
+     "kind": "class",
+     "name": "OpusEncoder"
+    },
+    {
+     "kind": "class",
+     "name": "OpusDecoder"
+    },
+    {
+     "kind": "class",
+     "name": "AudioPlayback"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 63,
+   "codeLines": 49,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ControlClient"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ControlEvent",
+    "ControlFrame",
+    "ControlRequest",
+    "ControlResponse",
+    "InputEvent",
+    "RemoteError"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 258,
+   "codeLines": 184,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "ControlRequest"
+    },
+    {
+     "kind": "struct",
+     "name": "Trash"
+    },
+    {
+     "kind": "struct",
+     "name": "TrashEmptied"
+    },
+    {
+     "kind": "enum",
+     "name": "Clipboard"
+    },
+    {
+     "kind": "enum",
+     "name": "MacTool"
+    },
+    {
+     "kind": "enum",
+     "name": "ControlResponse"
+    },
+    {
+     "kind": "enum",
+     "name": "ControlEvent"
+    },
+    {
+     "kind": "enum",
+     "name": "ControlFrame"
+    },
+    {
+     "kind": "enum",
+     "name": "ControlCoding"
+    },
+    {
+     "kind": "struct",
+     "name": "MacStatus"
+    },
+    {
+     "kind": "struct",
+     "name": "Battery"
+    },
+    {
+     "kind": "enum",
+     "name": "LidClosedMode"
+    },
+    {
+     "kind": "enum",
+     "name": "LidClosedPolicy"
+    },
+    {
+     "kind": "struct",
+     "name": "QuickAction"
+    },
+    {
+     "kind": "struct",
+     "name": "ActionResult"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "InputEvent",
+    "ScreenInfo",
+    "ScreenPermissions"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 44,
+   "codeLines": 29,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "DeviceIdentity"
+    },
+    {
+     "kind": "enum",
+     "name": "RandomBytes"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 138,
+   "codeLines": 100,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "AppLanguage"
+    },
+    {
+     "kind": "enum",
+     "name": "Localization"
+    },
+    {
+     "kind": "class",
+     "name": "LanguageBundle"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 113,
+   "codeLines": 85,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "PairingInvite"
+    },
+    {
+     "kind": "enum",
+     "name": "CodingKeys"
+    },
+    {
+     "kind": "enum",
+     "name": "PairingCode"
+    }
+   ],
+   "extends": [
+    "Data"
+   ],
+   "uses": [
+    "DeviceIdentity",
+    "RemoteError"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 248,
+   "codeLines": 179,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ScreenPermissions"
+    },
+    {
+     "kind": "struct",
+     "name": "DisplayInfo"
+    },
+    {
+     "kind": "struct",
+     "name": "ScreenInfo"
+    },
+    {
+     "kind": "enum",
+     "name": "InputEvent"
+    },
+    {
+     "kind": "enum",
+     "name": "MouseButton"
+    },
+    {
+     "kind": "enum",
+     "name": "Modifier"
+    },
+    {
+     "kind": "enum",
+     "name": "Key"
+    },
+    {
+     "kind": "struct",
+     "name": "ScreenViewport"
+    },
+    {
+     "kind": "enum",
+     "name": "ScreenSizing"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned",
+   "lines": 151,
+   "codeLines": 115,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "SignalMessage"
+    },
+    {
+     "kind": "struct",
+     "name": "SignalBody"
+    },
+    {
+     "kind": "struct",
+     "name": "SignedEnvelope"
+    },
+    {
+     "kind": "class",
+     "name": "EnvelopeVerifier"
+    },
+    {
+     "kind": "enum",
+     "name": "RemoteError"
+    },
+    {
+     "kind": "enum",
+     "name": "SignalingAuth"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity",
+    "RandomBytes"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned",
+   "lines": 62,
+   "codeLines": 47,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "AudioLane"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AudioPacket"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned",
+   "lines": 289,
+   "codeLines": 229,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "PeerLink"
+    },
+    {
+     "kind": "enum",
+     "name": "Role"
+    },
+    {
+     "kind": "enum",
+     "name": "State"
+    }
+   ],
+   "extends": [
+    "PeerLink"
+   ],
+   "uses": [
+    "AudioLane",
+    "RemoteError",
+    "ScreenFrameSink",
+    "SignalMessage"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned",
+   "lines": 92,
+   "codeLines": 74,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "RemoteScreenView"
+    },
+    {
+     "kind": "class",
+     "name": "FirstFrameWatcher"
+    }
+   ],
+   "extends": [
+    "PeerLink",
+    "RemoteScreenView"
+   ],
+   "uses": [
+    "PeerLink"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned",
+   "lines": 62,
+   "codeLines": 47,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ScreenFrameSink"
+    },
+    {
+     "kind": "class",
+     "name": "FrameCounter"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned",
+   "lines": 319,
+   "codeLines": 264,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "SignalingClient"
+    },
+    {
+     "kind": "enum",
+     "name": "Role"
+    },
+    {
+     "kind": "enum",
+     "name": "State"
+    },
+    {
+     "kind": "enum",
+     "name": "Inbound"
+    },
+    {
+     "kind": "struct",
+     "name": "RoomConfig"
+    },
+    {
+     "kind": "struct",
+     "name": "Outbound"
+    },
+    {
+     "kind": "struct",
+     "name": "ServerMessage"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity",
+    "RemoteError",
+    "SignalMessage",
+    "SignalingAuth",
+    "SignedEnvelope"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/ActionRunner.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 263,
+   "codeLines": 207,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ActionDefinition"
+    },
+    {
+     "kind": "enum",
+     "name": "ActionRunner"
+    },
+    {
+     "kind": "class",
+     "name": "OutputReader"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ActionResult",
+    "AgentPaths",
+    "Localization",
+    "MacTool",
+    "QuickAction"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/AgentStore.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 770,
+   "codeLines": 638,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "AgentStore"
+    },
+    {
+     "kind": "struct",
+     "name": "PairingRequest"
+    },
+    {
+     "kind": "enum",
+     "name": "PairingState"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ActionRunner",
+    "AgentPaths",
+    "AgentSettings",
+    "AppLanguage",
+    "Clipboard",
+    "ClipboardBridge",
+    "ControlEvent",
+    "ControlFrame",
+    "ControlRequest",
+    "ControlResponse",
+    "DeviceIdentity",
+    "EnvelopeVerifier",
+    "IdentityStore",
+    "Inbound",
+    "InputInjector",
+    "LidClosedMode",
+    "LidClosedPolicy",
+    "Localization",
+    "MacReports",
+    "MacStatus",
+    "MicrophoneBridge",
+    "PairingCode",
+    "PairingInvite",
+    "PeerLink",
+    "PermissionsAssistant",
+    "PowerControl",
+    "RandomBytes",
+    "RemoteError",
+    "RoomConfig",
+    "ScreenInfo",
+    "ScreenStreamer",
+    "SignalBody",
+    "SignalMessage",
+    "SignalingClient",
+    "SoundStreamer",
+    "State",
+    "SystemMonitor",
+    "TestMode",
+    "TrashBin",
+    "TrustedDevice",
+    "TrustedDeviceStore"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/ClipboardBridge.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 77,
+   "codeLines": 60,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ClipboardBridge"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "Clipboard",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/InputInjector.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 164,
+   "codeLines": 133,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "InputInjector"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentPaths",
+    "InputEvent",
+    "Modifier",
+    "MouseButton",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 50,
+   "codeLines": 40,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "MacRemoteAgentApp"
+    }
+   ],
+   "extends": [
+    "View"
+   ],
+   "uses": [
+    "AgentStore",
+    "AppLanguage",
+    "Localization",
+    "MenuContentView",
+    "PairingView",
+    "SettingsView",
+    "State",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 492,
+   "codeLines": 412,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "MacReports"
+    },
+    {
+     "kind": "struct",
+     "name": "CPUTicks"
+    },
+    {
+     "kind": "struct",
+     "name": "Memory"
+    },
+    {
+     "kind": "struct",
+     "name": "PowerSummary"
+    },
+    {
+     "kind": "struct",
+     "name": "BatteryFacts"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ActionResult",
+    "Localization",
+    "MacTool",
+    "Thermals",
+    "TrashBin",
+    "Volume"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 235,
+   "codeLines": 206,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "MenuContentView"
+    },
+    {
+     "kind": "struct",
+     "name": "MenuButton"
+    },
+    {
+     "kind": "struct",
+     "name": "MenuRowStyle"
+    },
+    {
+     "kind": "struct",
+     "name": "Row"
+    },
+    {
+     "kind": "struct",
+     "name": "RemoveButton"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ActionRunner",
+    "AgentPaths",
+    "AgentStore",
+    "Localization",
+    "PermissionsAssistant",
+    "State",
+    "TrustedDevice"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/MicrophoneBridge.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 157,
+   "codeLines": 122,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "MicrophoneBridge"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AudioLane",
+    "AudioPlayback",
+    "InputInjector",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/PairingView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 117,
+   "codeLines": 103,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "PairingView"
+    },
+    {
+     "kind": "enum",
+     "name": "QRCode"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentStore",
+    "State"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/PermissionsAssistant.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 206,
+   "codeLines": 183,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "PermissionsAssistant"
+    },
+    {
+     "kind": "struct",
+     "name": "PermissionsAssistantView"
+    },
+    {
+     "kind": "struct",
+     "name": "StepCard"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "InputInjector",
+    "ScreenPermissions",
+    "ScreenStreamer",
+    "State",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/PowerControl.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 256,
+   "codeLines": 206,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "PowerControl"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentPaths",
+    "LidClosedMode",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 386,
+   "codeLines": 311,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ScreenStreamer"
+    },
+    {
+     "kind": "enum",
+     "name": "DisplayChange"
+    },
+    {
+     "kind": "class",
+     "name": "Capture"
+    },
+    {
+     "kind": "class",
+     "name": "FrameFanout"
+    },
+    {
+     "kind": "class",
+     "name": "StreamDelegate"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentPaths",
+    "DisplayInfo",
+    "InputInjector",
+    "PeerLink",
+    "ScreenFrameSink",
+    "ScreenInfo",
+    "ScreenSizing",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/SettingsView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 229,
+   "codeLines": 212,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "SettingsView"
+    },
+    {
+     "kind": "struct",
+     "name": "PermissionRow"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentPaths",
+    "AgentStore",
+    "AppLanguage",
+    "InputInjector",
+    "MicrophoneBridge",
+    "PermissionsAssistant",
+    "PowerControl",
+    "ScreenStreamer",
+    "Section",
+    "State"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/SoundStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 184,
+   "codeLines": 153,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "SoundStreamer"
+    },
+    {
+     "kind": "class",
+     "name": "SoundFanout"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AudioFormats",
+    "AudioLane",
+    "InputInjector",
+    "OpusEncoder",
+    "ScreenStreamer",
+    "StreamDelegate",
+    "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 160,
+   "codeLines": 117,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "TestMode"
+    },
+    {
+     "kind": "enum",
+     "name": "AgentPaths"
+    },
+    {
+     "kind": "enum",
+     "name": "IdentityStore"
+    },
+    {
+     "kind": "struct",
+     "name": "TrustedDevice"
+    },
+    {
+     "kind": "enum",
+     "name": "TrustedDeviceStore"
+    },
+    {
+     "kind": "enum",
+     "name": "AgentSettings"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/SystemMonitor.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 158,
+   "codeLines": 124,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "SystemMonitor"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "Battery",
+    "LidClosedMode",
+    "MacReports",
+    "MacStatus",
+    "Memory"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/Thermals.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 68,
+   "codeLines": 50,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "Thermals"
+    },
+    {
+     "kind": "struct",
+     "name": "Reading"
+    }
+   ],
+   "extends": [],
+   "uses": []
+  },
+  {
+   "path": "MacAgent/Sources/TrashBin.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned",
+   "lines": 84,
+   "codeLines": 67,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "TrashBin"
+    },
+    {
+     "kind": "struct",
+     "name": "Volume"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AgentPaths",
+    "TestMode",
+    "Trash",
+    "TrashEmptied"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/AppModel.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 169,
+   "codeLines": 135,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "AppModel"
+    }
+   ],
+   "extends": [
+    "AppModel"
+   ],
+   "uses": [
+    "AppLanguage",
+    "DeviceIdentity",
+    "Localization",
+    "MacConnection",
+    "PairedMac",
+    "PairedMacStore",
+    "PairingInvite",
+    "PairingService",
+    "PhoneIdentityStore"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 1090,
+   "codeLines": 989,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "DashboardView"
+    },
+    {
+     "kind": "struct",
+     "name": "PendingConfirmation"
+    },
+    {
+     "kind": "struct",
+     "name": "SectionTitle"
+    },
+    {
+     "kind": "struct",
+     "name": "ConnectionBanner"
+    },
+    {
+     "kind": "struct",
+     "name": "StatusGrid"
+    },
+    {
+     "kind": "struct",
+     "name": "MetricCard"
+    },
+    {
+     "kind": "struct",
+     "name": "ActionTile"
+    },
+    {
+     "kind": "struct",
+     "name": "SystemRow"
+    },
+    {
+     "kind": "struct",
+     "name": "ActionResultView"
+    },
+    {
+     "kind": "struct",
+     "name": "FormattedOutput"
+    },
+    {
+     "kind": "struct",
+     "name": "KeyValueList"
+    },
+    {
+     "kind": "struct",
+     "name": "UsageBar"
+    },
+    {
+     "kind": "struct",
+     "name": "OutputTable"
+    },
+    {
+     "kind": "struct",
+     "name": "RawOutput"
+    },
+    {
+     "kind": "struct",
+     "name": "AudioControls"
+    },
+    {
+     "kind": "struct",
+     "name": "AudioToggle"
+    },
+    {
+     "kind": "enum",
+     "name": "ToolSheet"
+    },
+    {
+     "kind": "struct",
+     "name": "MacToolSheet"
+    }
+   ],
+   "extends": [
+    "ActionResult",
+    "View"
+   ],
+   "uses": [
+    "ActionOutput",
+    "ActionResult",
+    "AppModel",
+    "Battery",
+    "ControlRequest",
+    "KeyValue",
+    "LanguagePicker",
+    "MacConnection",
+    "MacStatus",
+    "MacTool",
+    "PairedMac",
+    "Phase",
+    "QuickAction",
+    "ScreenView",
+    "Section",
+    "State",
+    "Table",
+    "Trash",
+    "TrashEmptied"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/LanguagePicker.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 46,
+   "codeLines": 36,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "LanguagePicker"
+    },
+    {
+     "kind": "struct",
+     "name": "LanguageMenu"
+    },
+    {
+     "kind": "struct",
+     "name": "PickerStyleChoice"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AppLanguage"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/LiquidGlass.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 49,
+   "codeLines": 36,
+   "declares": [],
+   "extends": [
+    "View"
+   ],
+   "uses": []
+  },
+  {
+   "path": "iOSApp/Sources/MacConnection.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 427,
+   "codeLines": 346,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "MacConnection"
+    },
+    {
+     "kind": "enum",
+     "name": "Phase"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ActionResult",
+    "Clipboard",
+    "ControlClient",
+    "ControlRequest",
+    "DeviceIdentity",
+    "EnvelopeVerifier",
+    "Inbound",
+    "InputEvent",
+    "Localization",
+    "MacStatus",
+    "MacTool",
+    "PairedMac",
+    "PeerLink",
+    "PhoneAudio",
+    "QuickAction",
+    "RemoteError",
+    "RemoteScreenView",
+    "ScreenInfo",
+    "ScreenPermissions",
+    "SignalingClient",
+    "Trash",
+    "TrashEmptied"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/MacRemoteApp.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 89,
+   "codeLines": 79,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "MacRemoteApp"
+    },
+    {
+     "kind": "struct",
+     "name": "RootView"
+    },
+    {
+     "kind": "struct",
+     "name": "LockedView"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AppModel",
+    "DashboardView",
+    "OnboardingView",
+    "SplashView",
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/OnboardingView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 147,
+   "codeLines": 127,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "OnboardingView"
+    },
+    {
+     "kind": "struct",
+     "name": "QRScanner"
+    },
+    {
+     "kind": "class",
+     "name": "Coordinator"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "AppModel",
+    "LanguageMenu",
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/PairingService.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 109,
+   "codeLines": 85,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "PairingService"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity",
+    "EnvelopeVerifier",
+    "PairedMac",
+    "PairingCode",
+    "PairingInvite",
+    "PhoneInfo",
+    "RemoteError",
+    "SignalingClient"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/PermissionsGuide.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 170,
+   "codeLines": 152,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "PermissionsGuide"
+    },
+    {
+     "kind": "struct",
+     "name": "PermissionStep"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "MacConnection",
+    "ScreenPermissions",
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/PhoneAudio.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 257,
+   "codeLines": 205,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "PhoneAudio"
+    },
+    {
+     "kind": "class",
+     "name": "LaneBox"
+    }
+   ],
+   "extends": [
+    "AVAudioPCMBuffer"
+   ],
+   "uses": [
+    "AudioFormats",
+    "AudioLane",
+    "AudioPlayback",
+    "OpusEncoder",
+    "RemoteError"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 808,
+   "codeLines": 707,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ScreenView"
+    },
+    {
+     "kind": "struct",
+     "name": "SessionKey"
+    },
+    {
+     "kind": "struct",
+     "name": "KeyButton"
+    },
+    {
+     "kind": "struct",
+     "name": "VideoContainer"
+    },
+    {
+     "kind": "struct",
+     "name": "TouchSurface"
+    },
+    {
+     "kind": "enum",
+     "name": "DragPhase"
+    },
+    {
+     "kind": "struct",
+     "name": "Handler"
+    },
+    {
+     "kind": "class",
+     "name": "Coordinator"
+    },
+    {
+     "kind": "enum",
+     "name": "TwoFingers"
+    },
+    {
+     "kind": "struct",
+     "name": "KeyCatcher"
+    },
+    {
+     "kind": "class",
+     "name": "KeyInputView"
+    }
+   ],
+   "extends": [
+    "Modifier"
+   ],
+   "uses": [
+    "DisplayInfo",
+    "InputEvent",
+    "Key",
+    "MacConnection",
+    "Modifier",
+    "PermissionsGuide",
+    "RemoteScreenView",
+    "ScreenInfo",
+    "ScreenViewport",
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 143,
+   "codeLines": 125,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "SplashView"
+    },
+    {
+     "kind": "enum",
+     "name": "SplashGlyph"
+    },
+    {
+     "kind": "struct",
+     "name": "Screen"
+    },
+    {
+     "kind": "struct",
+     "name": "Base"
+    },
+    {
+     "kind": "struct",
+     "name": "Cursor"
+    },
+    {
+     "kind": "struct",
+     "name": "Wave"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/Storage.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned",
+   "lines": 64,
+   "codeLines": 52,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "PhoneIdentityStore"
+    },
+    {
+     "kind": "struct",
+     "name": "PairedMac"
+    },
+    {
+     "kind": "enum",
+     "name": "PairedMacStore"
+    },
+    {
+     "kind": "enum",
+     "name": "PhoneInfo"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "ActionOutput",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "KeyValue",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Section",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Table",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioStream",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioPacket",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioFormats",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "OpusEncoder",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "OpusDecoder",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioPlayback",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlClient",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlRequest",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Trash",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TrashEmptied",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Clipboard",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacTool",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlResponse",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlEvent",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlFrame",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ControlCoding",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacStatus",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Battery",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LidClosedMode",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LidClosedPolicy",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "QuickAction",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ActionResult",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "DeviceIdentity",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RandomBytes",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AppLanguage",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Localization",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LanguageBundle",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingInvite",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "CodingKeys",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingCode",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenPermissions",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "DisplayInfo",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenInfo",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "InputEvent",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MouseButton",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Modifier",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Key",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenViewport",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenSizing",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SignalMessage",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SignalBody",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SignedEnvelope",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "EnvelopeVerifier",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RemoteError",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SignalingAuth",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "module": "RemoteKit",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioLane",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PeerLink",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Role",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "State",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RemoteScreenView",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "FirstFrameWatcher",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenFrameSink",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "FrameCounter",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SignalingClient",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Role",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "State",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Inbound",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RoomConfig",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Outbound",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ServerMessage",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ActionDefinition",
+   "kind": "struct",
+   "file": "MacAgent/Sources/ActionRunner.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ActionRunner",
+   "kind": "enum",
+   "file": "MacAgent/Sources/ActionRunner.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "OutputReader",
+   "kind": "class",
+   "file": "MacAgent/Sources/ActionRunner.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AgentStore",
+   "kind": "class",
+   "file": "MacAgent/Sources/AgentStore.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingRequest",
+   "kind": "struct",
+   "file": "MacAgent/Sources/AgentStore.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingState",
+   "kind": "enum",
+   "file": "MacAgent/Sources/AgentStore.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ClipboardBridge",
+   "kind": "class",
+   "file": "MacAgent/Sources/ClipboardBridge.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "InputInjector",
+   "kind": "class",
+   "file": "MacAgent/Sources/InputInjector.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacRemoteAgentApp",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacReports",
+   "kind": "enum",
+   "file": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "CPUTicks",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Memory",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PowerSummary",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "BatteryFacts",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MacReports.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MenuContentView",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MenuButton",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MenuRowStyle",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Row",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RemoveButton",
+   "kind": "struct",
+   "file": "MacAgent/Sources/MenuContentView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MicrophoneBridge",
+   "kind": "class",
+   "file": "MacAgent/Sources/MicrophoneBridge.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingView",
+   "kind": "struct",
+   "file": "MacAgent/Sources/PairingView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "QRCode",
+   "kind": "enum",
+   "file": "MacAgent/Sources/PairingView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PermissionsAssistant",
+   "kind": "enum",
+   "file": "MacAgent/Sources/PermissionsAssistant.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PermissionsAssistantView",
+   "kind": "struct",
+   "file": "MacAgent/Sources/PermissionsAssistant.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "StepCard",
+   "kind": "struct",
+   "file": "MacAgent/Sources/PermissionsAssistant.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PowerControl",
+   "kind": "class",
+   "file": "MacAgent/Sources/PowerControl.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenStreamer",
+   "kind": "class",
+   "file": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "DisplayChange",
+   "kind": "enum",
+   "file": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Capture",
+   "kind": "class",
+   "file": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "FrameFanout",
+   "kind": "class",
+   "file": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "StreamDelegate",
+   "kind": "class",
+   "file": "MacAgent/Sources/ScreenStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SettingsView",
+   "kind": "struct",
+   "file": "MacAgent/Sources/SettingsView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PermissionRow",
+   "kind": "struct",
+   "file": "MacAgent/Sources/SettingsView.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SoundStreamer",
+   "kind": "class",
+   "file": "MacAgent/Sources/SoundStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SoundFanout",
+   "kind": "class",
+   "file": "MacAgent/Sources/SoundStreamer.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TestMode",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AgentPaths",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "IdentityStore",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TrustedDevice",
+   "kind": "struct",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TrustedDeviceStore",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AgentSettings",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Storage.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SystemMonitor",
+   "kind": "class",
+   "file": "MacAgent/Sources/SystemMonitor.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Thermals",
+   "kind": "enum",
+   "file": "MacAgent/Sources/Thermals.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Reading",
+   "kind": "struct",
+   "file": "MacAgent/Sources/Thermals.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TrashBin",
+   "kind": "enum",
+   "file": "MacAgent/Sources/TrashBin.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Volume",
+   "kind": "struct",
+   "file": "MacAgent/Sources/TrashBin.swift",
+   "module": "MacAgent",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AppModel",
+   "kind": "class",
+   "file": "iOSApp/Sources/AppModel.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "DashboardView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PendingConfirmation",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SectionTitle",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ConnectionBanner",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "StatusGrid",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MetricCard",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ActionTile",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SystemRow",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ActionResultView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "FormattedOutput",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "KeyValueList",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "UsageBar",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "OutputTable",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RawOutput",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioControls",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "AudioToggle",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ToolSheet",
+   "kind": "enum",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacToolSheet",
+   "kind": "struct",
+   "file": "iOSApp/Sources/DashboardView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LanguagePicker",
+   "kind": "struct",
+   "file": "iOSApp/Sources/LanguagePicker.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LanguageMenu",
+   "kind": "struct",
+   "file": "iOSApp/Sources/LanguagePicker.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PickerStyleChoice",
+   "kind": "struct",
+   "file": "iOSApp/Sources/LanguagePicker.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacConnection",
+   "kind": "class",
+   "file": "iOSApp/Sources/MacConnection.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Phase",
+   "kind": "enum",
+   "file": "iOSApp/Sources/MacConnection.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "MacRemoteApp",
+   "kind": "struct",
+   "file": "iOSApp/Sources/MacRemoteApp.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "RootView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/MacRemoteApp.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LockedView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/MacRemoteApp.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "OnboardingView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/OnboardingView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "QRScanner",
+   "kind": "struct",
+   "file": "iOSApp/Sources/OnboardingView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Coordinator",
+   "kind": "class",
+   "file": "iOSApp/Sources/OnboardingView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairingService",
+   "kind": "enum",
+   "file": "iOSApp/Sources/PairingService.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PermissionsGuide",
+   "kind": "struct",
+   "file": "iOSApp/Sources/PermissionsGuide.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PermissionStep",
+   "kind": "struct",
+   "file": "iOSApp/Sources/PermissionsGuide.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PhoneAudio",
+   "kind": "class",
+   "file": "iOSApp/Sources/PhoneAudio.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "LaneBox",
+   "kind": "class",
+   "file": "iOSApp/Sources/PhoneAudio.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "ScreenView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SessionKey",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "KeyButton",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "VideoContainer",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TouchSurface",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "DragPhase",
+   "kind": "enum",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Handler",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Coordinator",
+   "kind": "class",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "TwoFingers",
+   "kind": "enum",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "KeyCatcher",
+   "kind": "struct",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "KeyInputView",
+   "kind": "class",
+   "file": "iOSApp/Sources/ScreenView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SplashView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "SplashGlyph",
+   "kind": "enum",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Screen",
+   "kind": "struct",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Base",
+   "kind": "struct",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Cursor",
+   "kind": "struct",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "Wave",
+   "kind": "struct",
+   "file": "iOSApp/Sources/SplashView.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PhoneIdentityStore",
+   "kind": "enum",
+   "file": "iOSApp/Sources/Storage.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairedMac",
+   "kind": "struct",
+   "file": "iOSApp/Sources/Storage.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PairedMacStore",
+   "kind": "enum",
+   "file": "iOSApp/Sources/Storage.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  },
+  {
+   "name": "PhoneInfo",
+   "kind": "enum",
+   "file": "iOSApp/Sources/Storage.swift",
+   "module": "iOSApp",
+   "layer": "Unassigned"
+  }
+ ],
+ "edges": [
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlEvent",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlFrame",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlRequest",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlResponse",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "InputEvent",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "InputEvent",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenInfo",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenPermissions",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "RandomBytes",
+   "fromModule": "RemoteKit",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "AudioPacket",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "type": "AudioLane",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "type": "ScreenFrameSink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignalMessage",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignalMessage",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignalingAuth",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignedEnvelope",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ActionRunner.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ActionResult",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ActionRunner.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ActionRunner.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ActionRunner.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacTool",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ActionRunner.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "QuickAction",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/ActionRunner.swift",
+   "type": "ActionRunner",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentSettings",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "AppLanguage",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Clipboard",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/ClipboardBridge.swift",
+   "type": "ClipboardBridge",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlEvent",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlFrame",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlRequest",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlResponse",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "EnvelopeVerifier",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "IdentityStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "Inbound",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "LidClosedMode",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "LidClosedPolicy",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/MacReports.swift",
+   "type": "MacReports",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacStatus",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/MicrophoneBridge.swift",
+   "type": "MicrophoneBridge",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "type": "PairingCode",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "type": "PairingInvite",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/PermissionsAssistant.swift",
+   "type": "PermissionsAssistant",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/PowerControl.swift",
+   "type": "PowerControl",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "RandomBytes",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "RoomConfig",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenInfo",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/ScreenStreamer.swift",
+   "type": "ScreenStreamer",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignalBody",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignalMessage",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "SignalingClient",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/SoundStreamer.swift",
+   "type": "SoundStreamer",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/SystemMonitor.swift",
+   "type": "SystemMonitor",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/TrashBin.swift",
+   "type": "TrashBin",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TrustedDevice",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/AgentStore.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TrustedDeviceStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ClipboardBridge.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Clipboard",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ClipboardBridge.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/InputInjector.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/InputInjector.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "InputEvent",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/InputInjector.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "Modifier",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/InputInjector.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "MouseButton",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/InputInjector.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "MacAgent/Sources/AgentStore.swift",
+   "type": "AgentStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "AppLanguage",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "MacAgent/Sources/MenuContentView.swift",
+   "type": "MenuContentView",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "MacAgent/Sources/PairingView.swift",
+   "type": "PairingView",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "MacAgent/Sources/SettingsView.swift",
+   "type": "SettingsView",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacRemoteAgentApp.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ActionResult",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacTool",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "MacAgent/Sources/Thermals.swift",
+   "type": "Thermals",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "MacAgent/Sources/TrashBin.swift",
+   "type": "TrashBin",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MacReports.swift",
+   "to": "MacAgent/Sources/TrashBin.swift",
+   "type": "Volume",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "MacAgent/Sources/ActionRunner.swift",
+   "type": "ActionRunner",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "MacAgent/Sources/AgentStore.swift",
+   "type": "AgentStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "MacAgent/Sources/PermissionsAssistant.swift",
+   "type": "PermissionsAssistant",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MenuContentView.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TrustedDevice",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MicrophoneBridge.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "type": "AudioLane",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MicrophoneBridge.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "AudioPlayback",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MicrophoneBridge.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/MicrophoneBridge.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PairingView.swift",
+   "to": "MacAgent/Sources/AgentStore.swift",
+   "type": "AgentStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PairingView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PermissionsAssistant.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PermissionsAssistant.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenPermissions",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PermissionsAssistant.swift",
+   "to": "MacAgent/Sources/ScreenStreamer.swift",
+   "type": "ScreenStreamer",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PermissionsAssistant.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PermissionsAssistant.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PowerControl.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PowerControl.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "LidClosedMode",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/PowerControl.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "DisplayInfo",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "type": "ScreenFrameSink",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenInfo",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenSizing",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/ScreenStreamer.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/AgentStore.swift",
+   "type": "AgentStore",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "AppLanguage",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/MicrophoneBridge.swift",
+   "type": "MicrophoneBridge",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/PermissionsAssistant.swift",
+   "type": "PermissionsAssistant",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/PowerControl.swift",
+   "type": "PowerControl",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "MacAgent/Sources/ScreenStreamer.swift",
+   "type": "ScreenStreamer",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "Section",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SettingsView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "AudioFormats",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "type": "AudioLane",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "MacAgent/Sources/InputInjector.swift",
+   "type": "InputInjector",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "OpusEncoder",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "MacAgent/Sources/ScreenStreamer.swift",
+   "type": "ScreenStreamer",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "MacAgent/Sources/ScreenStreamer.swift",
+   "type": "StreamDelegate",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SoundStreamer.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/Storage.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SystemMonitor.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Battery",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SystemMonitor.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "LidClosedMode",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SystemMonitor.swift",
+   "to": "MacAgent/Sources/MacReports.swift",
+   "type": "MacReports",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SystemMonitor.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacStatus",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/SystemMonitor.swift",
+   "to": "MacAgent/Sources/MacReports.swift",
+   "type": "Memory",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/TrashBin.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "AgentPaths",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/TrashBin.swift",
+   "to": "MacAgent/Sources/Storage.swift",
+   "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/TrashBin.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Trash",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "MacAgent/Sources/TrashBin.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "TrashEmptied",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "AppLanguage",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "iOSApp/Sources/MacConnection.swift",
+   "type": "MacConnection",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PairedMac",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PairedMacStore",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "type": "PairingInvite",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "iOSApp/Sources/PairingService.swift",
+   "type": "PairingService",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/AppModel.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PhoneIdentityStore",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "ActionOutput",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ActionResult",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/AppModel.swift",
+   "type": "AppModel",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Battery",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlRequest",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "KeyValue",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/LanguagePicker.swift",
+   "type": "LanguagePicker",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/MacConnection.swift",
+   "type": "MacConnection",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacStatus",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacTool",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PairedMac",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/MacConnection.swift",
+   "type": "Phase",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "QuickAction",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "iOSApp/Sources/ScreenView.swift",
+   "type": "ScreenView",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "Section",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "Table",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Trash",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "TrashEmptied",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/LanguagePicker.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "AppLanguage",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ActionResult",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Clipboard",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlClient.swift",
+   "type": "ControlClient",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "ControlRequest",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "EnvelopeVerifier",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "Inbound",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "InputEvent",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
+   "type": "Localization",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacStatus",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "MacTool",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PairedMac",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "iOSApp/Sources/PhoneAudio.swift",
+   "type": "PhoneAudio",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "QuickAction",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "type": "RemoteScreenView",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenInfo",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenPermissions",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "SignalingClient",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Trash",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacConnection.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "TrashEmptied",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacRemoteApp.swift",
+   "to": "iOSApp/Sources/AppModel.swift",
+   "type": "AppModel",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacRemoteApp.swift",
+   "to": "iOSApp/Sources/DashboardView.swift",
+   "type": "DashboardView",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacRemoteApp.swift",
+   "to": "iOSApp/Sources/OnboardingView.swift",
+   "type": "OnboardingView",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacRemoteApp.swift",
+   "to": "iOSApp/Sources/SplashView.swift",
+   "type": "SplashView",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/MacRemoteApp.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/OnboardingView.swift",
+   "to": "iOSApp/Sources/AppModel.swift",
+   "type": "AppModel",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/OnboardingView.swift",
+   "to": "iOSApp/Sources/LanguagePicker.swift",
+   "type": "LanguageMenu",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/OnboardingView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "EnvelopeVerifier",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PairedMac",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "type": "PairingCode",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/PairingInvite.swift",
+   "type": "PairingInvite",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "iOSApp/Sources/Storage.swift",
+   "type": "PhoneInfo",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PairingService.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "SignalingClient",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PermissionsGuide.swift",
+   "to": "iOSApp/Sources/MacConnection.swift",
+   "type": "MacConnection",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PermissionsGuide.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenPermissions",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PermissionsGuide.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PhoneAudio.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "AudioFormats",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PhoneAudio.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
+   "type": "AudioLane",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PhoneAudio.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "AudioPlayback",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PhoneAudio.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
+   "type": "OpusEncoder",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/PhoneAudio.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "DisplayInfo",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "InputEvent",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "Key",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "iOSApp/Sources/MacConnection.swift",
+   "type": "MacConnection",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "Modifier",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "iOSApp/Sources/PermissionsGuide.swift",
+   "type": "PermissionsGuide",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "type": "RemoteScreenView",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenInfo",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "type": "ScreenViewport",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/SplashView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  },
+  {
+   "from": "iOSApp/Sources/Storage.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Unassigned",
+   "toLayer": "Unassigned"
+  }
+ ],
+ "violations": []
+}

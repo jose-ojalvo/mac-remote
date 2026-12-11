@@ -82,8 +82,8 @@ private struct PermissionsAssistantView: View {
                     Text(permissions.allGranted ? "Todo listo" : "Prepara el Mac para verlo desde el iPhone")
                         .font(.title3.weight(.semibold))
                     Text(permissions.allGranted
-                         ? "Ya puedes ver y controlar este Mac desde el iPhone."
-                         : "macOS solo deja dar estos permisos aquí, delante del Mac. Es una vez.")
+                        ? "Ya puedes ver y controlar este Mac desde el iPhone."
+                        : "macOS solo deja dar estos permisos aquí, delante del Mac. Es una vez.")
                         .foregroundStyle(.secondary)
                 }
             }

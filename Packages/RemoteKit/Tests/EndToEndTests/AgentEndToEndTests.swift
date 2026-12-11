@@ -1,13 +1,14 @@
 import Foundation
-import Testing
 @testable import RemoteKit
 @testable import RemoteKitRTC
+import Testing
 
 /// The real Mac agent (test mode) + the local signaling server + a test iPhone that uses
 /// the same code as the app. scripts/test-all.sh starts all of it.
 @MainActor
 @Suite(.serialized, .enabled(if: E2E.isConfigured, "Requires scripts/test-all.sh"))
 struct AgentEndToEndTests {
+
     // MARK: Helpers
 
     private func pairedPhone(name: String = "iPhone de pruebas", connect: Bool = true) async throws -> TestPhone {

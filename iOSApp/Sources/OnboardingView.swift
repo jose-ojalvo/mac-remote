@@ -88,7 +88,7 @@ struct OnboardingView: View {
                 TextField("macremote://pair?d=…", text: $pastedLink)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    
+
                 Button("Emparejar") {
                     let link = pastedLink
                     pastedLink = ""

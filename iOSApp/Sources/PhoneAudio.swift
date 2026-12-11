@@ -1,8 +1,8 @@
 @preconcurrency import AVFoundation
 import Foundation
+import os
 import RemoteKit
 import RemoteKitRTC
-import os
 
 private let audioLog = Logger(subsystem: "com.joseojalvo.macremote.ios", category: "audio")
 

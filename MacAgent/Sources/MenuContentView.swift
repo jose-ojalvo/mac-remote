@@ -26,8 +26,8 @@ struct MenuContentView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Mantener el Mac despierto")
                     Text(store.lidClosed == .on
-                         ? "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada."
-                         : "Déjalo enchufado y con la tapa abierta: al cerrarla, macOS lo duerme (salvo con el modo tapa cerrada, en Ajustes → Experimental).")
+                        ? "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada."
+                        : "Déjalo enchufado y con la tapa abierta: al cerrarla, macOS lo duerme (salvo con el modo tapa cerrada, en Ajustes → Experimental).")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -114,7 +114,6 @@ struct MenuContentView: View {
         .background(RoundedRectangle(cornerRadius: 8).fill(.red.opacity(0.12)))
     }
 
-    @ViewBuilder
     private var devices: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("iPhones emparejados").font(.caption).foregroundStyle(.secondary)

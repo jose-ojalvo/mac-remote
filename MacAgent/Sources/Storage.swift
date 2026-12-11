@@ -7,14 +7,27 @@ import RemoteKit
 enum TestMode {
     static let home: URL? = {
         #if DEBUG
-        guard let path = ProcessInfo.processInfo.environment["MACREMOTE_TEST_HOME"], !path.isEmpty else { return nil }
-        return URL(fileURLWithPath: path, isDirectory: true)
+            guard let path = ProcessInfo.processInfo.environment["MACREMOTE_TEST_HOME"], !path.isEmpty else { return nil }
+            return URL(fileURLWithPath: path, isDirectory: true)
         #else
-        return nil
+            return nil
         #endif
     }()
 
     static var isActive: Bool { home != nil }
+
+    /// The test scripts stop the agent with SIGTERM: exiting normally lets it write its
+    /// coverage data (an instrumented build only saves it on exit).
+    private nonisolated(unsafe) static var terminateSource: DispatchSourceSignal?
+
+    static func exitCleanlyOnTerminate() {
+        guard isActive, terminateSource == nil else { return }
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { exit(0) }
+        source.resume()
+        terminateSource = source
+    }
 
     /// In tests, the test-missing-permissions file simulates permissions not granted
     /// («screen», «accessibility» or both, one per line).
@@ -27,9 +40,9 @@ enum TestMode {
 
     static var server: URL? {
         #if DEBUG
-        ProcessInfo.processInfo.environment["MACREMOTE_TEST_SERVER"].flatMap(URL.init(string:))
+            ProcessInfo.processInfo.environment["MACREMOTE_TEST_SERVER"].flatMap(URL.init(string:))
         #else
-        nil
+            nil
         #endif
     }
 }

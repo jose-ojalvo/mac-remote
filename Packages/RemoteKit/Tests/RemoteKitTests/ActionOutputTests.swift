@@ -1,5 +1,5 @@
-import Testing
 @testable import RemoteKit
+import Testing
 
 @Suite("Presenting action output")
 struct ActionOutputTests {
@@ -42,7 +42,7 @@ struct ActionOutputTests {
         guard case .lines = output else { Issue.record("\(output)"); return }
     }
 
-    @Test func dfBecomesATableWithTwoWordHeader() throws {
+    @Test func dfBecomesATableWithTwoWordHeader() {
         let raw = """
         Filesystem        Size    Used   Avail Capacity iused ifree %iused  Mounted on
         /dev/disk3s3s1   460Gi    13Gi    61Gi    18%    484k  635M    0%   /

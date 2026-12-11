@@ -97,26 +97,26 @@ struct DashboardView: View {
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle("Acciones rápidas")
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    ForEach(connection.actions) { action in
-                        Button {
-                            if action.confirm {
-                                pendingConfirmation = PendingConfirmation(
-                                    source: "action.\(action.id)",
-                                    title: action.title, message: L("Se ejecutará en el Mac."), buttonTitle: L("Ejecutar")
-                                ) { await run(action) }
-                            } else {
-                                Task { await run(action) }
-                            }
-                        } label: {
-                            ActionTile(action: action, isRunning: runningAction == action.id)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                ForEach(connection.actions) { action in
+                    Button {
+                        if action.confirm {
+                            pendingConfirmation = PendingConfirmation(
+                                source: "action.\(action.id)",
+                                title: action.title, message: L("Se ejecutará en el Mac."), buttonTitle: L("Ejecutar")
+                            ) { await run(action) }
+                        } else {
+                            Task { await run(action) }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(runningAction != nil)
-                        .confirmation(for: "action.\(action.id)", pending: $pendingConfirmation)
-                        .accessibilityIdentifier("action.\(action.id)")
+                    } label: {
+                        ActionTile(action: action, isRunning: runningAction == action.id)
                     }
+                    .buttonStyle(.plain)
+                    .disabled(runningAction != nil)
+                    .confirmation(for: "action.\(action.id)", pending: $pendingConfirmation)
+                    .accessibilityIdentifier("action.\(action.id)")
                 }
+            }
         }
     }
 
@@ -1002,7 +1002,6 @@ private struct MacToolSheet: View {
         }
     }
 
-    @ViewBuilder
     private func trashRow(_ trash: Trash) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Button(role: .destructive) {

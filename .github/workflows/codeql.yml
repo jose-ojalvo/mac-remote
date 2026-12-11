@@ -1,0 +1,40 @@
+# Semantic security analysis (CodeQL) of the Swift and TypeScript code.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  security-events: write
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.language == 'swift' && 'macos-latest' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [swift, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        if: matrix.language == 'swift'
+        with:
+          xcode-version: latest-stable
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'swift' && 'manual' || 'none' }}
+      - if: matrix.language == 'swift'
+        run: |
+          brew install xcodegen
+          scripts/fetch-webrtc.sh
+          xcodegen generate
+          xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -destination platform=macOS CODE_SIGNING_ALLOWED=NO build -quiet
+          xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
+      - uses: github/codeql-action/analyze@v3

@@ -9,6 +9,7 @@ struct MacRemoteAgentApp: App {
     init() {
         // Before anything draws, so the first texts already come out in the chosen language.
         Localization.apply(AppLanguage.stored)
+        TestMode.exitCleanlyOnTerminate()
         _store = State(initialValue: AgentStore())
     }
 
@@ -18,8 +19,8 @@ struct MacRemoteAgentApp: App {
                 .localized(language)
         } label: {
             Image(systemName: !store.screenViewers.isEmpty ? "eye.circle.fill"
-                  : !store.sharingPhones.isEmpty ? "speaker.wave.2.circle.fill"
-                  : store.connectedPhones.isEmpty ? "macbook.and.iphone" : "dot.radiowaves.left.and.right")
+                : !store.sharingPhones.isEmpty ? "speaker.wave.2.circle.fill"
+                : store.connectedPhones.isEmpty ? "macbook.and.iphone" : "dot.radiowaves.left.and.right")
         }
         .menuBarExtraStyle(.window)
 

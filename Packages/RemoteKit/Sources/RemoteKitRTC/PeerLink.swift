@@ -23,7 +23,7 @@ public final class PeerLink: NSObject {
         didSet { if oldValue != state { onState?(state) } }
     }
 
-    nonisolated public static var defaultICEServers: [RTCIceServer] {
+    public nonisolated static var defaultICEServers: [RTCIceServer] {
         [RTCIceServer(urlStrings: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"])]
     }
 
@@ -47,7 +47,7 @@ public final class PeerLink: NSObject {
     public private(set) var screenSource: RTCVideoSource?
     private var screenSender: RTCRtpSender?
     /// Mac audio and iPhone microphone. Usable from any thread.
-    nonisolated public let audio = AudioLane()
+    public nonisolated let audio = AudioLane()
 
     public init(role: Role, iceServers: [RTCIceServer] = PeerLink.defaultICEServers) {
         self.role = role
@@ -233,24 +233,24 @@ public final class PeerLink: NSObject {
 // MARK: - WebRTC delegates (called on an internal thread; we hop to the main actor)
 
 extension PeerLink: RTCPeerConnectionDelegate {
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {}
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didAdd stream: RTCMediaStream) {}
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove stream: RTCMediaStream) {}
-    nonisolated public func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {}
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {}
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {}
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didAdd stream: RTCMediaStream) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didRemove stream: RTCMediaStream) {}
+    public nonisolated func peerConnectionShouldNegotiate(_ peerConnection: RTCPeerConnection) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceConnectionState) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCIceGatheringState) {}
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didRemove candidates: [RTCIceCandidate]) {}
 
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didGenerate candidate: RTCIceCandidate) {
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didGenerate candidate: RTCIceCandidate) {
         let message = SignalMessage.ice(candidate: candidate.sdp, sdpMid: candidate.sdpMid, sdpMLineIndex: candidate.sdpMLineIndex)
         Task { @MainActor in self.onSignal?(message) }
     }
 
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
         Task { @MainActor in self.updateState(connectionState: newState) }
     }
 
-    nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
+    public nonisolated func peerConnection(_ peerConnection: RTCPeerConnection, didOpen dataChannel: RTCDataChannel) {
         if dataChannel.label == AudioLane.label {
             dataChannel.delegate = self
             audio.attach(dataChannel)
@@ -266,7 +266,7 @@ extension PeerLink: RTCPeerConnectionDelegate {
 }
 
 extension PeerLink: RTCDataChannelDelegate {
-    nonisolated public func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
+    public nonisolated func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
         // The audio channel doesn't decide whether the session is alive: that's the control channel's job.
         guard dataChannel.label != AudioLane.label else { return }
         let open = dataChannel.readyState == .open
@@ -277,7 +277,7 @@ extension PeerLink: RTCDataChannelDelegate {
         }
     }
 
-    nonisolated public func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
+    public nonisolated func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
         if dataChannel.label == AudioLane.label {
             audio.receive(buffer.data)
             return

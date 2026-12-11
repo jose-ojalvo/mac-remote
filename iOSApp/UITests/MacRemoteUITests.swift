@@ -160,7 +160,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(error.label.contains("Se rechazó en el Mac"), error.label)
     }
 
-    func testInvalidLinkShowsAnError() throws {
+    func testInvalidLinkShowsAnError() {
         app.launch()
         paste("macremote://pair?d=estonoesunainvitacion")
         let error = app.staticTexts["pairing.error"]

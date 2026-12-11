@@ -28,8 +28,8 @@ struct PairingView: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let remaining = max(0, Int(invite.expires.timeIntervalSince(context.date)))
                     Text(remaining > 0
-                         ? "Caduca en \(remaining / 60):\(String(format: "%02d", remaining % 60))"
-                         : "Caducado")
+                        ? "Caduca en \(remaining / 60):\(String(format: "%02d", remaining % 60))"
+                        : "Caducado")
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(remaining > 30 ? Color.secondary : Color.orange)
                 }

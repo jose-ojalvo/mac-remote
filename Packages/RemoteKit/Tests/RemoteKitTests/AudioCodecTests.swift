@@ -1,10 +1,10 @@
 import AVFoundation
-import Testing
 @testable import RemoteKit
+import Testing
 
 @Suite("Audio: packets and Opus")
 struct AudioCodecTests {
-    @Test func packetsRoundTrip() throws {
+    @Test func packetsRoundTrip() {
         let packet = AudioPacket(stream: .phoneMicrophone, sequence: 0xDEAD_BEEF, payload: Data([1, 2, 3]))
         #expect(AudioPacket(packet.encoded) == packet)
         #expect(AudioPacket(Data([0, 0, 0, 0])) == nil)          // too short

@@ -1,9 +1,9 @@
 import AVFoundation
 import CoreAudio
 import Foundation
+import os
 import RemoteKit
 import RemoteKitRTC
-import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "microphone")
 

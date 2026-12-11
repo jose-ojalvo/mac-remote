@@ -27,10 +27,10 @@ extension View {
     /// Background for something floating over the Mac's screen: tinted glass (so it reads over
     /// any image) or, without Liquid Glass, translucent black.
     @ViewBuilder
-    func floatingGlass<S: Shape>(in shape: S, darkness: Double = 0.45, interactive: Bool = false) -> some View {
+    func floatingGlass(in shape: some Shape, darkness: Double = 0.45, interactive: Bool = false) -> some View {
         if #available(iOS 26, *) {
             glassEffect(interactive ? .regular.tint(.black.opacity(darkness * 0.6)).interactive()
-                                    : .regular.tint(.black.opacity(darkness * 0.6)), in: shape)
+                : .regular.tint(.black.opacity(darkness * 0.6)), in: shape)
         } else {
             background(.black.opacity(darkness), in: shape)
         }

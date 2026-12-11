@@ -1,8 +1,8 @@
+import os
 import RemoteKit
 import RemoteKitRTC
 import SwiftUI
 import UIKit
-import os
 
 private let screenLog = Logger(subsystem: "com.joseojalvo.macremote.ios", category: "screen")
 

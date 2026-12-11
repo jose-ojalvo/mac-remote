@@ -1,9 +1,9 @@
 import AVFoundation
 import Foundation
+import os
 import RemoteKit
 import RemoteKitRTC
 @preconcurrency import ScreenCaptureKit
-import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "sound")
 

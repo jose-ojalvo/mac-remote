@@ -1,0 +1,12 @@
+# Formatting. Run: swiftformat . (CI checks it with --lint).
+--swiftversion 6.0
+--exclude build,Vendor,scripts/experimentos,**/.build
+--indent 4
+--maxwidth 140
+--wraparguments before-first
+--wrapcollections before-first
+--commas inline
+--self remove
+--stripunusedargs closure-only
+--header ignore
+--disable redundantSelf,wrapMultilineStatementBraces,trailingCommas,redundantReturn,blankLinesAtStartOfScope,blankLinesAtEndOfScope,preferKeyPath,hoistPatternLet,redundantType,wrapIfStatementBodies,wrapPropertyBodies,wrapLoopBodies,wrapFunctionBodies,wrapIfExpressionBodies,hoistTry,hoistAwait,noForceUnwrapInTests,numberFormatting,redundantSwiftTestingSuite,conditionalAssignment,wrap,docComments,wrapArguments,consecutiveSpaces,spaceAroundOperators

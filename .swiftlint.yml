@@ -1,0 +1,79 @@
+# Code quality rules. Run: swiftlint (CI runs it on every pull request).
+included:
+  - MacAgent/Sources
+  - iOSApp/Sources
+  - Packages/RemoteKit/Sources
+  - Packages/RemoteKit/Tests
+  - iOSApp/UITests
+excluded:
+  - build
+  - Vendor
+  - scripts/experimentos
+
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - discouraged_optional_boolean
+  - empty_count
+  - fatal_error_message
+  - first_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - last_where
+  - modifier_order
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - unowned_variable_capture
+  - vertical_whitespace_closing_braces
+  - yoda_condition
+
+disabled_rules:
+  - todo
+  - nesting
+
+# Size and complexity budgets: the numbers that keep types and functions small.
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+function_body_length:
+  warning: 50
+  error: 100
+type_body_length:
+  warning: 300
+  error: 500
+file_length:
+  warning: 500
+  error: 900
+  ignore_comment_only_lines: true
+cyclomatic_complexity:
+  warning: 12
+  error: 25
+  ignores_case_statements: true
+function_parameter_count:
+  warning: 6
+  error: 8
+identifier_name:
+  min_length: 1
+  excluded: [id, x, y, dx, dy, dt, L]
+large_tuple:
+  warning: 3
+  error: 4
+
+custom_rules:
+  # Architecture: the shared core can't depend on any UI or OS framework.
+  core_is_framework_free:
+    name: "Core stays framework-free"
+    included: "Packages/RemoteKit/Sources/RemoteKit/"
+    regex: "^import (SwiftUI|UIKit|AppKit|WebRTC|IOKit|ScreenCaptureKit|AVFoundation)"
+    message: "RemoteKit is the domain/protocol core: keep UI and OS frameworks in adapters."
+    severity: error
+  # User-facing text outside SwiftUI goes through L() so it can be translated.
+  no_raw_user_error:
+    name: "Translatable failures"
+    regex: '\.failure\("'
+    excluded: "Tests/"
+    message: "Use .failure(L(\"…\")) so the message reaches the iPhone in its language."
+    severity: warning

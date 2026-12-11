@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
-import Testing
 @testable import RemoteKit
+import Testing
 
 // Cases that round out RemoteKitTests.swift: every validation branch and the control client.
 
@@ -339,7 +339,7 @@ private final class FakeChannel {
         await #expect(throws: RemoteError.notConnected) { try await second.value }
     }
 
-    @Test func deliversEventsAndIgnoresJunk() async throws {
+    @Test func deliversEventsAndIgnoresJunk() throws {
         let (client, _) = make()
         var received: [ControlEvent] = []
         client.onEvent = { received.append($0) }

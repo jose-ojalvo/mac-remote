@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import RemoteKit
+import Testing
 
 @Suite struct IdentityTests {
     @Test func deviceIDIsStableAndDerivedFromKey() throws {

@@ -1,0 +1,86 @@
+# Runs on every pull request and on main: style, quality, tests with coverage and both app builds.
+# The end-to-end and UI suites need a real Mac session (screen, simulator, audio): run them
+# locally with scripts/test-all.sh before opening a pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: SwiftLint and SwiftFormat
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install swiftlint swiftformat
+      # Reported but not blocking until the architecture migration ends (docs/architecture/QUALITY.md).
+      - run: swiftlint lint --reporter github-actions-logging
+        continue-on-error: true
+      - run: swiftformat --lint .
+      - run: python3 scripts/graph/generate.py --check
+
+  server:
+    name: Signaling server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: signaling
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: signaling/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  core:
+    name: RemoteKit tests and coverage
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: scripts/fetch-webrtc.sh
+      - run: scripts/coverage.sh
+        env:
+          MIN_COVERAGE: ${{ vars.MIN_COVERAGE || '0' }}
+      - uses: codecov/codecov-action@v5
+        with:
+          files: build/coverage/lcov.info
+          flags: core
+          fail_ci_if_error: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: build/coverage
+
+  apps:
+    name: Build both apps
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen
+      - run: scripts/fetch-webrtc.sh
+      - run: xcodegen generate
+      - name: Mac agent
+        run: xcodebuild -project MacRemote.xcodeproj -scheme MacRemoteAgent -configuration Debug -destination platform=macOS CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: iPhone app
+        run: xcodebuild -project MacRemote.xcodeproj -scheme MacRemote -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Translations are complete
+        run: python3 scripts/localization/update.py && git diff --exit-code -- Localization iOSApp/Localization MacAgent/Localization

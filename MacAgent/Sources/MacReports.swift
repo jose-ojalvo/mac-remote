@@ -148,7 +148,8 @@ enum MacReports {
         return lines.joined(separator: "\n")
     }
 
-    /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»… (internal SSD, external SSD, external hard disk, network)
+    /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»… (internal SSD, external SSD, external hard disk,
+    /// network)
     static func kind(info: [String: String], isLocal: Bool, isInternal: Bool?) -> String {
         guard isLocal else { return L("En red") }
         let solid = info["Solid State"]

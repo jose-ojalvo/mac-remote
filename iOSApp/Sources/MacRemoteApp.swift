@@ -13,7 +13,7 @@ struct MacRemoteApp: App {
                 .environment(\.locale, model.language.locale)
                 .overlay { SplashView() }
                 .onOpenURL { url in model.receivedLink(url) }
-                #if DEBUG
+            #if DEBUG
                 // Development only: pair the simulator without a camera (simctl launch with
                 // SIMCTL_CHILD_MACREMOTE_PAIR_LINK=...).
                 .task {
@@ -22,7 +22,7 @@ struct MacRemoteApp: App {
                         await model.pair(withLink: link)
                     }
                 }
-                #endif
+            #endif
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
