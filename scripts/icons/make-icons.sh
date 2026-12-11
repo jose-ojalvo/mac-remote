@@ -9,7 +9,7 @@ R="$WORK/render"
 
 IOS="$ROOT/iOSApp/Assets.xcassets"
 MAC="$ROOT/MacAgent/Assets.xcassets"
-mkdir -p "$IOS/AppIcon.appiconset" "$IOS/LaunchLogo.imageset" "$IOS/LaunchBackground.colorset" "$MAC/AppIcon.appiconset"
+mkdir -p "$IOS/AppIcon.appiconset" "$IOS/LaunchBackground.colorset" "$MAC/AppIcon.appiconset"
 print '{"info":{"author":"xcode","version":1}}' > "$IOS/Contents.json"
 print '{"info":{"author":"xcode","version":1}}' > "$MAC/Contents.json"
 
@@ -28,25 +28,12 @@ cat > "$IOS/AppIcon.appiconset/Contents.json" <<'J'
 }
 J
 
-# Pantalla de arranque: el dibujo en blanco sobre el color de fondo (180 pt).
-$R glyph 180 "$IOS/LaunchLogo.imageset/logo.png"
-$R glyph 360 "$IOS/LaunchLogo.imageset/logo@2x.png"
-$R glyph 540 "$IOS/LaunchLogo.imageset/logo@3x.png"
-cat > "$IOS/LaunchLogo.imageset/Contents.json" <<'J'
-{
-  "images" : [
-    { "filename" : "logo.png", "idiom" : "universal", "scale" : "1x" },
-    { "filename" : "logo@2x.png", "idiom" : "universal", "scale" : "2x" },
-    { "filename" : "logo@3x.png", "idiom" : "universal", "scale" : "3x" }
-  ],
-  "info" : { "author" : "xcode", "version" : 1 }
-}
-J
+# Fondo de la pantalla de arranque: el azul medio del degradado (la animación sigue en SplashView).
 cat > "$IOS/LaunchBackground.colorset/Contents.json" <<'J'
 {
   "colors" : [
-    { "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "red" : "0.169", "green" : "0.420", "blue" : "0.933" } }, "idiom" : "universal" },
-    { "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ], "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "red" : "0.055", "green" : "0.137", "blue" : "0.341" } }, "idiom" : "universal" }
+    { "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "red" : "0.118", "green" : "0.388", "blue" : "0.914" } }, "idiom" : "universal" },
+    { "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ], "color" : { "color-space" : "srgb", "components" : { "alpha" : "1.000", "red" : "0.118", "green" : "0.388", "blue" : "0.914" } }, "idiom" : "universal" }
   ],
   "info" : { "author" : "xcode", "version" : 1 }
 }

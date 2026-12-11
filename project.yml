@@ -97,8 +97,6 @@ targets:
         CFBundleDisplayName: Mac Remote
         UILaunchScreen:
           UIColorName: LaunchBackground
-          UIImageName: LaunchLogo
-          UIImageRespectsSafeAreaInsets: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSCameraUsageDescription: Para escanear el código QR que muestra tu Mac al emparejarlo.
         NSMicrophoneUsageDescription: Para que el micrófono del iPhone o de tus AirPods haga de micrófono del Mac, por ejemplo en una llamada.
