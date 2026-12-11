@@ -1,5 +1,6 @@
 # Formatting. Run: swiftformat . (CI checks it with --lint).
 --swiftversion 6.0
+--minversion 0.62.1
 --exclude build,Vendor,scripts/experimentos,**/.build
 --indent 4
 --maxwidth 140

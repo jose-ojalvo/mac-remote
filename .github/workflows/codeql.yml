@@ -15,17 +15,13 @@ permissions:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ${{ matrix.language == 'swift' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.language == 'swift' && 'xcode-27' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
         language: [swift, javascript-typescript]
     steps:
       - uses: actions/checkout@v4
-      - uses: maxim-lobanov/setup-xcode@v1
-        if: matrix.language == 'swift'
-        with:
-          xcode-version: latest-stable
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
