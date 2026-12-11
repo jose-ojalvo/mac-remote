@@ -6,7 +6,7 @@ import os
 
 private let screenLog = Logger(subsystem: "com.joseojalvo.macremote.ios", category: "screen")
 
-/// Escritorio remoto: la pantalla del Mac a pantalla completa, con ratón por gestos y teclado.
+/// Remote desktop: the Mac's screen full-screen, with gesture-driven mouse and keyboard.
 struct ScreenView: View {
     let connection: MacConnection
     @Environment(\.dismiss) private var dismiss
@@ -19,32 +19,32 @@ struct ScreenView: View {
     @State private var keyboardOn = false
     @State private var modifiers: Set<Modifier> = []
     @State private var showHint = true
-    /// La pantalla elegida: se mantiene si la conexión se rehace.
+    /// The chosen display: kept if the connection is rebuilt.
     @State private var chosenDisplay: UInt32?
     @State private var switching = false
     @State private var notice: String?
     @State private var copied: String?
     @State private var showPermissions = false
-    /// La guía de permisos se ofrece sola una vez por vista; luego, desde el aviso.
+    /// The permissions guide offers itself once per view; after that, from the notice.
     @State private var offeredPermissions = false
     @State private var missingPermissions = false
     @State private var explainedZoom = false
-    /// Último punto del Mac que se tocó (0…1): al abrir el teclado, se deja a la vista.
+    /// Last point on the Mac that was touched (0…1): when the keyboard opens, it's kept in view.
     @State private var focusPoint: (x: Double, y: Double)?
 
-    /// La sesión de pantalla se rehace con cada conexión nueva (por ejemplo, tras un corte en 4G).
+    /// The screen session is rebuilt with every new connection (for example, after a 4G drop).
     private struct SessionKey: Equatable {
         let generation: Int
         let connected: Bool
     }
 
     var body: some View {
-        // La pantalla del Mac ocupa lo que dejan libre el teclado y su barra de teclas.
+        // The Mac's screen takes up whatever the keyboard and its key bar leave free.
         VStack(spacing: 0) {
             screenArea
             if keyboardOn { keysBar }
         }
-        // Ocupa toda la pantalla salvo el teclado: al abrirlo, la vista del Mac se encoge encima.
+        // Fills the whole screen except the keyboard: when it opens, the Mac view shrinks above it.
         .ignoresSafeArea(.container)
         .background(Color.black.ignoresSafeArea())
         .overlay(alignment: .top) {
@@ -137,7 +137,7 @@ struct ScreenView: View {
         .clipped()
     }
 
-    // MARK: - Sesión
+    // MARK: - Session
 
     private func startSession() async {
         screenView?.detach()
@@ -174,7 +174,7 @@ struct ScreenView: View {
         showPermissions = true
     }
 
-    /// «Copiado del Mac»: aviso corto abajo, sin tapar la pantalla.
+    /// «Copiado del Mac» (Copied from Mac): a short notice at the bottom, without covering the screen.
     private func showCopied(_ text: String) {
         let preview = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
         let short = preview.count > 40 ? String(preview.prefix(40)) + "…" : preview
@@ -210,7 +210,7 @@ struct ScreenView: View {
         viewport = ScreenViewport(viewWidth: viewport.viewWidth, viewHeight: viewport.viewHeight, aspectRatio: info.aspectRatio)
     }
 
-    /// Cambia de pantalla sin rehacer la conexión: el Mac pasa a mandar la otra por la misma pista.
+    /// Switches display without rebuilding the connection: the Mac sends the other one over the same track.
     private func show(_ display: DisplayInfo) {
         guard display.id != info?.displayID, !switching else { return }
         switching = true
@@ -230,7 +230,7 @@ struct ScreenView: View {
         next.viewWidth = size.width
         next.viewHeight = size.height
         next.pan(dx: 0, dy: 0)
-        // Con zoom, lo que se estaba tocando (donde se escribe) queda en el centro de lo visible.
+        // When zoomed, whatever was being touched (where you type) stays centered in the visible area.
         if next.isZoomed, let focusPoint {
             let rect = next.contentRect
             let x = rect.x + focusPoint.x * rect.width
@@ -249,7 +249,7 @@ struct ScreenView: View {
         return point
     }
 
-    // MARK: - Ratón
+    // MARK: - Mouse
 
     private var canControl: Bool { info?.canControl ?? false }
 
@@ -279,7 +279,7 @@ struct ScreenView: View {
             },
             scroll: { delta, point in
                 let p = viewport.normalized(x: point.x, y: point.y)
-                // Los puntos de la vista, pasados a los de la pantalla del Mac.
+                // View points, converted to the Mac screen's points.
                 let rect = viewport.contentRect
                 let factor = rect.height > 0 ? Double(info?.height ?? 800) / 2 / rect.height : 1
                 send(.scroll(dx: delta.width * factor, dy: delta.height * factor, x: p.x, y: p.y))
@@ -300,7 +300,7 @@ struct ScreenView: View {
         connection.send(event)
     }
 
-    // MARK: - Teclado
+    // MARK: - Keyboard
 
     private func typed(_ text: String) {
         if text == "\n" {
@@ -313,7 +313,7 @@ struct ScreenView: View {
         }
     }
 
-    /// Los modificadores valen para una sola tecla, como las teclas adhesivas.
+    /// Modifiers apply to a single key, like sticky keys.
     private func takeModifiers() -> [Modifier] {
         defer { modifiers.removeAll() }
         return Modifier.allCases.filter(modifiers.contains)
@@ -342,7 +342,7 @@ struct ScreenView: View {
         .barGlass()
     }
 
-    // MARK: - Superposiciones
+    // MARK: - Overlays
 
     private var topBar: some View {
         HStack(spacing: 10) {
@@ -404,7 +404,7 @@ struct ScreenView: View {
                 .accessibilityIdentifier("screen.viewOnly")
             }
 
-            // El botón de pegar del sistema: lee el portapapeles del iPhone sin el aviso de iOS.
+            // The system paste button: reads the iPhone's clipboard without the iOS prompt.
             PasteButton(payloadType: String.self) { strings in
                 Task { @MainActor in paste(strings) }
             }
@@ -512,7 +512,7 @@ private struct KeyButton: View {
     }
 }
 
-// MARK: - Piezas UIKit
+// MARK: - UIKit pieces
 
 private struct VideoContainer: UIViewRepresentable {
     let view: RemoteScreenView
@@ -520,7 +520,7 @@ private struct VideoContainer: UIViewRepresentable {
     func updateUIView(_ uiView: RemoteScreenView, context: Context) {}
 }
 
-/// Recoge los gestos con UIKit (más precisos que los de SwiftUI y se combinan mejor).
+/// Captures gestures with UIKit (more precise than SwiftUI's and they combine better).
 struct TouchSurface: UIViewRepresentable {
     enum DragPhase { case began, changed, ended }
 
@@ -528,12 +528,12 @@ struct TouchSurface: UIViewRepresentable {
         var tap: (CGPoint) -> Void
         var doubleTap: (CGPoint) -> Void
         var longPress: (CGPoint) -> Void
-        /// Con zoom, un dedo mueve la vista en vez de arrastrar en el Mac.
+        /// When zoomed, one finger pans the view instead of dragging on the Mac.
         var isZoomed: () -> Bool
         var pan: (CGSize) -> Void
         var drag: (DragPhase, CGPoint) -> Void
         var scroll: (CGSize, CGPoint) -> Void
-        /// Factor de zoom, punto fijo y desplazamiento de la vista.
+        /// Zoom factor, anchor point and view offset.
         var zoom: (Double, CGPoint, CGSize) -> Void
     }
 
@@ -576,25 +576,25 @@ struct TouchSurface: UIViewRepresentable {
         var handler: Handler
         weak var pinch: UIPinchGestureRecognizer?
         weak var scroll: UIPanGestureRecognizer?
-        /// Un gesto de dos dedos es zoom o desplazamiento, nunca los dos: se decide al principio
-        /// (lo que pase antes, pellizcar o mover) y se mantiene hasta levantar los dedos.
+        /// A two-finger gesture is either zoom or scroll, never both: it's decided at the start
+        /// (whichever happens first, pinching or moving) and kept until the fingers lift.
         private enum TwoFingers { case undecided, scroll, zoom }
         private var twoFingers = TwoFingers.undecided
         private var totalScale = 1.0
         private var lastPinchLocation: CGPoint?
         private var lastScroll = CGPoint.zero
-        /// Lo movido antes de decidir (se manda de golpe si resulta ser desplazamiento).
+        /// Movement before deciding (sent all at once if it turns out to be a scroll).
         private var undecidedScroll = CGSize.zero
-        /// Pellizcar más de un ~10 % es zoom; moverse 16 pt sin pellizcar es desplazar.
+        /// Pinching more than ~10 % is zoom; moving 16 pt without pinching is a scroll.
         private let zoomThreshold = 0.10
         private let scrollThreshold: CGFloat = 16
-        /// Este arrastre de un dedo mueve la vista (con zoom) en vez del ratón.
+        /// This one-finger drag pans the view (when zoomed) instead of moving the mouse.
         private var panningView = false
         private var lastPan = CGPoint.zero
         private var momentum: CADisplayLink?
         private var velocity = CGPoint.zero
         private var lastFrame: CFTimeInterval = 0
-        /// Mantener pulsado: si el dedo se mueve, es un arrastre; si no, un clic derecho.
+        /// Long press: if the finger moves, it's a drag; if not, a right-click.
         private var pressStart = CGPoint.zero
         private var pressDragging = false
         private let haptic = UIImpactFeedbackGenerator(style: .light)
@@ -654,7 +654,7 @@ struct TouchSurface: UIViewRepresentable {
             }
         }
 
-        /// Al soltar, la vista sigue deslizándose y frena poco a poco, como un mapa.
+        /// On release, the view keeps gliding and slows down gradually, like a map.
         private func startMomentum(_ initial: CGPoint) {
             guard hypot(initial.x, initial.y) > 150 else { return }
             velocity = initial
@@ -669,7 +669,7 @@ struct TouchSurface: UIViewRepresentable {
             let dt = min(now - lastFrame, 1.0 / 30)
             lastFrame = now
             handler.pan(CGSize(width: velocity.x * dt, height: velocity.y * dt))
-            let decay = pow(0.04, dt) // pierde el 96 % de la velocidad por segundo
+            let decay = pow(0.04, dt) // loses 96 % of the velocity per second
             velocity = CGPoint(x: velocity.x * decay, y: velocity.y * decay)
             if hypot(velocity.x, velocity.y) < 20 { stopMomentum() }
         }
@@ -679,7 +679,7 @@ struct TouchSurface: UIViewRepresentable {
             momentum = nil
         }
 
-        /// Dos dedos moviéndose juntos: rueda del ratón.
+        /// Two fingers moving together: mouse scroll wheel.
         @objc func scrolled(_ r: UIPanGestureRecognizer) {
             let translation = r.translation(in: r.view)
             switch r.state {
@@ -709,7 +709,7 @@ struct TouchSurface: UIViewRepresentable {
             }
         }
 
-        /// Casi siempre se quiere desplazar en vertical u horizontal: si un eje domina, solo ese.
+        /// You almost always want to scroll vertically or horizontally: if one axis dominates, only that one.
         private func sendScroll(_ delta: CGSize, at point: CGPoint) {
             var delta = delta
             if abs(delta.height) > abs(delta.width) * 2 { delta.width = 0 }
@@ -728,7 +728,7 @@ struct TouchSurface: UIViewRepresentable {
                 totalScale *= r.scale
                 if twoFingers == .undecided, abs(log(totalScale)) > zoomThreshold {
                     twoFingers = .zoom
-                    // Lo pellizcado hasta decidir también cuenta.
+                    // Whatever was pinched before deciding counts too.
                     handler.zoom(totalScale, location, .zero)
                 } else if twoFingers == .zoom {
                     let pan = lastPinchLocation.map { CGSize(width: location.x - $0.x, height: location.y - $0.y) } ?? .zero
@@ -742,7 +742,7 @@ struct TouchSurface: UIViewRepresentable {
             }
         }
 
-        /// Cuando ya no queda ninguno de los dos gestos en marcha, el siguiente vuelve a decidir.
+        /// Once neither gesture is still in progress, the next one decides again.
         private func twoFingersEnded() {
             let active: Set<UIGestureRecognizer.State> = [.began, .changed]
             guard !active.contains(pinch?.state ?? .possible), !active.contains(scroll?.state ?? .possible) else { return }
@@ -752,13 +752,13 @@ struct TouchSurface: UIViewRepresentable {
         }
 
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-            // Pellizco y desplazamiento a dos dedos van juntos; el resto, de uno en uno.
+            // Pinch and two-finger scroll go together; the rest, one at a time.
             (g === pinch && other === scroll) || (g === scroll && other === pinch)
         }
     }
 }
 
-/// Recoge lo que se escribe con el teclado del iPhone, sin campo de texto visible.
+/// Captures what's typed on the iPhone keyboard, with no visible text field.
 private struct KeyCatcher: UIViewRepresentable {
     @Binding var isActive: Bool
     let onText: (String) -> Void

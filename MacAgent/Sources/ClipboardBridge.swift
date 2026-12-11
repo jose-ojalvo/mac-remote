@@ -2,14 +2,14 @@ import AppKit
 import Foundation
 import RemoteKit
 
-/// El portapapeles compartido mientras se ve la pantalla: lo que se copia en el Mac llega al
-/// iPhone, y lo que el iPhone pega se pone en el Mac.
+/// The shared clipboard while the screen is being viewed: what's copied on the Mac reaches the
+/// iPhone, and what the iPhone pastes is put on the Mac.
 ///
-/// Las contraseñas no salen del Mac: los gestores (1Password, Llaveros…) marcan lo que copian
-/// como oculto o temporal, y eso se respeta.
+/// Passwords never leave the Mac: password managers (1Password, Keychain…) mark what they copy
+/// as concealed or transient, and that is respected.
 @MainActor
 final class ClipboardBridge {
-    /// En pruebas no se toca el portapapeles de verdad: un fichero hace de portapapeles.
+    /// In tests the real clipboard isn't touched: a file acts as the clipboard.
     private let testFile = TestMode.home?.appendingPathComponent("clipboard.txt")
     private var timer: Timer?
     private var lastChange = 0
@@ -21,7 +21,7 @@ final class ClipboardBridge {
         "com.agilebits.onepassword",
     ]
 
-    /// Empieza a vigilar (si no lo hacía ya). Lo que ya había copiado no se manda.
+    /// Starts watching (if it wasn't already). Whatever was already copied isn't sent.
     func start() {
         guard timer == nil else { return }
         lastChange = NSPasteboard.general.changeCount
@@ -36,7 +36,7 @@ final class ClipboardBridge {
         timer = nil
     }
 
-    /// Lo que pega el iPhone. No se reenvía de vuelta como copia nueva.
+    /// What the iPhone pastes. It isn't sent back as a new copy.
     func set(_ text: String) {
         if let testFile {
             try? text.write(to: testFile, atomically: true, encoding: .utf8)

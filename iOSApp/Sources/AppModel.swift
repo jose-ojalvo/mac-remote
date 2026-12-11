@@ -12,14 +12,14 @@ final class AppModel {
     private(set) var identityError: String?
     var pairingError: String?
     var isPairing = false
-    /// Código que hay que ver también en el Mac para aceptar el emparejamiento.
+    /// Code that must also be checked on the Mac to accept the pairing.
     private(set) var pairingCode: String?
-    /// Invitación llegada por un enlace externo (web, mensaje…): se confirma antes de emparejar.
+    /// Invite that came in through an external link (web, message…): confirmed before pairing.
     var pendingInvite: PairingInvite?
 
     private var identity: DeviceIdentity?
     private var isAuthenticating = false
-    /// Tras cancelar Face ID no lo volvemos a pedir solo: el usuario pulsa «Desbloquear».
+    /// After Face ID is cancelled we don't ask again on our own: the user taps «Desbloquear» (Unlock).
     private var autoUnlockAllowed = true
 
     init() {
@@ -32,10 +32,10 @@ final class AppModel {
 
     var currentMac: PairedMac? { macs.first }
 
-    // MARK: - Bloqueo con Face ID
+    // MARK: - Face ID lock
 
-    /// Lo llama la app al volver a primer plano. Mientras se muestra Face ID la app pasa
-    /// por inactiva y activa: sin estas guardas, cancelar abriría Face ID otra vez sin fin.
+    /// Called by the app when it returns to the foreground. While Face ID is showing, the app goes
+    /// inactive and active again: without these guards, cancelling would reopen Face ID endlessly.
     func autoUnlock() async {
         guard autoUnlockAllowed else { return }
         await unlock()
@@ -65,12 +65,12 @@ final class AppModel {
     func lock() {
         isUnlocked = false
         autoUnlockAllowed = true
-        // Oyendo el Mac o hablando por él (una llamada), la conexión sigue con el iPhone
-        // bloqueado; la app sí se bloquea y pide Face ID al volver.
+        // While listening to the Mac or talking through it (a call), the connection stays up with the iPhone
+        // locked; the app itself does lock and asks for Face ID on return.
         if connection?.isUsingAudio != true { connection?.stop() }
     }
 
-    // MARK: - Conexión
+    // MARK: - Connection
 
     func connect() {
         guard isUnlocked, let identity, let mac = currentMac else { return }
@@ -81,9 +81,9 @@ final class AppModel {
         connection?.start()
     }
 
-    // MARK: - Emparejamiento
+    // MARK: - Pairing
 
-    /// Enlace abierto desde fuera de la app: no emparejamos sin que el usuario lo confirme.
+    /// Link opened from outside the app: we don't pair without the user confirming.
     func receivedLink(_ url: URL) {
         do {
             pendingInvite = try PairingInvite(link: url)
@@ -92,8 +92,8 @@ final class AppModel {
         }
     }
 
-    /// Recibe la invitación ya capturada: al cerrarse, la alerta borra `pendingInvite`
-    /// antes de que llegue a ejecutarse la tarea asíncrona del botón.
+    /// Takes the invite already captured: when it closes, the alert clears `pendingInvite`
+    /// before the button's async task gets to run.
     func confirm(_ invite: PairingInvite) async {
         pendingInvite = nil
         await pair(with: invite)
@@ -145,7 +145,7 @@ final class AppModel {
 
 #if DEBUG
 extension AppModel {
-    /// Solo para las pruebas de interfaz: empieza sin Macs emparejados.
+    /// UI tests only: starts with no paired Macs.
     func resetForUITests() {
         connection?.stop()
         connection = nil

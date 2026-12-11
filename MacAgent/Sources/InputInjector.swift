@@ -3,25 +3,25 @@ import ApplicationServices
 import Foundation
 import RemoteKit
 
-/// Convierte el ratón y el teclado del iPhone en eventos del sistema.
+/// Turns the iPhone's mouse and keyboard into system events.
 ///
-/// Necesita el permiso de Accesibilidad: sin él macOS descarta los eventos en silencio.
-/// Solo se usa para los iPhones que están viendo la pantalla en ese momento.
+/// Needs the Accessibility permission: without it macOS silently drops the events.
+/// Only used for the iPhones currently viewing the screen.
 @MainActor
 final class InputInjector {
-    /// La pantalla que ve quien manda el evento, en coordenadas globales (origen arriba a la izquierda).
+    /// The screen seen by whoever sends the event, in global coordinates (origin at top left).
     private var displayFrame: CGRect = .zero
     private var buttonsDown: Set<MouseButton> = []
 
     static var canControl: Bool { TestMode.isActive ? !TestMode.lacks("accessibility") : AXIsProcessTrusted() }
 
-    /// Abre el diálogo de macOS para conceder Accesibilidad (solo delante del Mac).
+    /// Opens the macOS dialog to grant Accessibility (only at the Mac).
     static func requestControlPermission() {
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
-    /// Punto global para unas coordenadas normalizadas (0…1), dentro de la pantalla.
+    /// Global point for normalized coordinates (0…1), within the screen.
     nonisolated static func point(x: Double, y: Double, in frame: CGRect) -> CGPoint {
         let px = frame.minX + min(max(x, 0), 1) * frame.width
         let py = frame.minY + min(max(y, 0), 1) * frame.height
@@ -69,7 +69,7 @@ final class InputInjector {
         }
     }
 
-    // MARK: - Eventos
+    // MARK: - Events
 
     private func point(_ x: Double, _ y: Double) -> CGPoint { Self.point(x: x, y: y, in: displayFrame) }
 
@@ -89,8 +89,8 @@ final class InputInjector {
         }
     }
 
-    /// Texto Unicode tal cual: no depende de la distribución de teclado del Mac.
-    /// Los saltos de línea van como tecla Retorno (en muchos campos el texto no los acepta).
+    /// Unicode text as is: it doesn't depend on the Mac's keyboard layout.
+    /// Line breaks are sent as the Return key (many fields don't accept them as text).
     private func type(_ text: String) {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
         for (index, line) in lines.enumerated() {
@@ -122,7 +122,7 @@ final class InputInjector {
         return flags
     }
 
-    /// Suelta los botones que quedaran pulsados (si el iPhone se va a mitad de un arrastre).
+    /// Releases any buttons left pressed (if the iPhone leaves in the middle of a drag).
     func releaseAll() {
         for button in buttonsDown {
             handle(.up(button, x: 0.5, y: 0.5))
@@ -130,7 +130,7 @@ final class InputInjector {
         buttonsDown.removeAll()
     }
 
-    // MARK: - Modo de pruebas
+    // MARK: - Test mode
 
     nonisolated static func describe(_ event: InputEvent) -> String {
         func f(_ v: Double) -> String { String(format: "%.2f", v) }
@@ -148,7 +148,7 @@ final class InputInjector {
         }
     }
 
-    /// En modo de pruebas anota en input.log lo que habría hecho.
+    /// In test mode, logs to input.log what it would have done.
     nonisolated static func recordForTests(_ line: String) {
         guard TestMode.isActive else { return }
         let data = Data((line + "\n").utf8)

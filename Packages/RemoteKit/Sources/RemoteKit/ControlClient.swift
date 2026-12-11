@@ -1,6 +1,6 @@
 import Foundation
 
-/// Lado iPhone del protocolo de control: manda peticiones y espera su respuesta.
+/// iPhone side of the control protocol: sends requests and waits for their responses.
 @MainActor
 public final class ControlClient {
     public var onEvent: ((ControlEvent) -> Void)?
@@ -36,7 +36,7 @@ public final class ControlClient {
         return response
     }
 
-    /// Ratón y teclado: se mandan sin esperar respuesta.
+    /// Mouse and keyboard: sent without waiting for a response.
     public func send(_ input: InputEvent) throws {
         try transport(ControlFrame.input(input).encoded())
     }
@@ -50,7 +50,7 @@ public final class ControlClient {
         }
     }
 
-    /// Falla todas las peticiones en curso (al perder la conexión).
+    /// Fails every in-flight request (when the connection is lost).
     public func cancelAll() {
         for id in pending.keys { finish(id, with: .failure(RemoteError.notConnected)) }
     }

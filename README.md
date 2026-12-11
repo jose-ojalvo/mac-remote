@@ -1,40 +1,40 @@
 # Mac Remote
 
-Acceso remoto a tu Mac desde el iPhone, gratis y de código abierto. Sin cuentas ni suscripciones: tu Mac y tu iPhone se emparejan entre ellos y hablan cifrados de punta a punta.
+Remote access to your Mac from your iPhone, free and open source. No accounts, no subscriptions: your Mac and your iPhone pair directly with each other and talk end-to-end encrypted.
 
-- **Pantalla del Mac** en el iPhone, con ratón, teclado, gestos y varias pantallas.
-- **Panel de estado**: batería, CPU, memoria y disco, cada uno con su detalle (salud de la batería, temperatura, presión de memoria, volúmenes y papeleras…).
-- **Sonido y micrófono**: oye el Mac en el iPhone o los AirPods y usa el micrófono del iPhone como micrófono del Mac, para atender llamadas.
-- **Portapapeles compartido**, acciones rápidas propias, bloquear, apagar la pantalla, mantenerlo despierto, modo tapa cerrada y reiniciar.
+- **Your Mac's screen** on your iPhone, with mouse, keyboard, gestures and multiple displays.
+- **Status dashboard**: battery, CPU, memory and disk, each with its own detail view (battery health, temperature, memory pressure, volumes and trash…).
+- **Audio and microphone**: hear your Mac on your iPhone or AirPods, and use the iPhone's microphone as the Mac's microphone to take calls.
+- **Shared clipboard**, your own quick actions, lock, turn the display off, keep the Mac awake, closed-lid mode and restart.
 
-Licencia [MIT](LICENSE): úsalo, cámbialo y compártelo libremente.
+[MIT](LICENSE) licensed: use it, change it and share it freely.
 
-## Piezas
+## Components
 
-| Carpeta | Qué es |
+| Folder | What it is |
 |---|---|
-| `MacAgent/` | App de la barra de menús del Mac (SwiftUI). Empareja iPhones, responde a las órdenes y lee el estado del sistema. |
-| `iOSApp/` | App del iPhone (SwiftUI). Escanea el QR, se protege con Face ID y muestra el panel. |
-| `Packages/RemoteKit/` | Código compartido. `RemoteKit`: identidad, invitaciones, mensajes firmados y protocolo de control (con tests). `RemoteKitRTC`: cliente del servidor de enlace y conexión WebRTC. |
-| `signaling/` | Servidor de enlace en Cloudflare Workers + Durable Objects. Solo pone en contacto a los dos dispositivos. |
+| `MacAgent/` | Mac menu bar app (SwiftUI). Pairs iPhones, carries out commands and reads system status. |
+| `iOSApp/` | iPhone app (SwiftUI). Scans the QR code, is protected by Face ID and shows the dashboard. |
+| `Packages/RemoteKit/` | Shared code. `RemoteKit`: identity, invitations, signed messages and the control protocol (with tests). `RemoteKitRTC`: signaling server client and WebRTC connection. |
+| `signaling/` | Signaling server on Cloudflare Workers + Durable Objects. All it does is put the two devices in touch. |
 
-## Cómo funciona la seguridad
+## How security works
 
-1. Cada dispositivo tiene un par de claves Ed25519 que no sale de él. Su id es el hash de su clave pública.
-2. El Mac muestra un QR con su clave pública y un token de un solo uso que caduca en 5 minutos.
-3. El iPhone manda el token firmado. Con el token correcto, el Mac **pide confirmación delante de él** y enseña un código de 6 cifras que el iPhone también muestra (sale de las dos claves y del token). Si alguien ha copiado el enlace, su código no coincide: se rechaza y el enlace deja de valer. Al aceptar, el Mac guarda el iPhone como de confianza y responde firmado; el iPhone solo acepta la respuesta si la firma es la del Mac del QR.
-4. En cada conexión, la oferta y la respuesta WebRTC (que llevan la huella DTLS) van firmadas. El servidor de enlace no puede leer ni suplantar a nadie.
-5. Al conectarse al servidor de enlace, cada dispositivo firma la sala, su id, su rol y la hora. El servidor comprueba la firma, así que nadie puede hacerse pasar por tu Mac ni por tu iPhone aunque conozca su id.
-6. El Mac le dice al servidor qué iPhones tiene emparejados y solo esos entran en su sala. Un iPhone nuevo solo entra mientras hay un emparejamiento abierto, presentando una contraseña de sala que sale del QR vigente (el servidor no ve el token). Conocer el id de tu Mac no basta para llenar su sala y dejarte fuera, y al quitar un iPhone el servidor lo echa en ese momento.
-7. Los dispositivos firman y comprueban con la hora del servidor (`/time`), así que un reloj mal puesto no impide conectar. Fiarse de esa hora no da más poder al servidor del que ya tiene: como mucho, dejar de reenviar mensajes.
-8. El canal de datos va cifrado de punta a punta (DTLS) y directo entre los dispositivos cuando la red lo permite.
-9. El iPhone solo puede pedir operaciones de una lista cerrada; las acciones rápidas se definen en el Mac y el iPhone solo elige cuál lanzar por su id.
-10. Un enlace de emparejamiento abierto desde fuera de la app (una web, un mensaje) pide confirmación antes de emparejar.
-11. «Olvidar este Mac» en el iPhone también le quita el acceso en el Mac, si el Mac está conectado en ese momento.
+1. Each device has an Ed25519 key pair that never leaves it. Its id is the hash of its public key.
+2. The Mac shows a QR code containing its public key and a single-use token that expires after 5 minutes.
+3. The iPhone sends back the signed token. If the token is valid, the Mac **asks for confirmation from whoever is sitting at it** and displays a 6-digit code that the iPhone shows too (derived from both keys and the token). If someone has copied the link, their code won't match: the request is rejected and the link stops working. Once accepted, the Mac stores the iPhone as trusted and sends a signed reply; the iPhone only accepts the reply if it is signed by the Mac from the QR code.
+4. On every connection, the WebRTC offer and answer (which carry the DTLS fingerprint) are signed. The signaling server can't read anything or impersonate anyone.
+5. When connecting to the signaling server, each device signs the room, its id, its role and the time. The server verifies the signature, so nobody can pose as your Mac or your iPhone even if they know its id.
+6. The Mac tells the server which iPhones it has paired, and only those can join its room. A new iPhone can only join while a pairing is open, by presenting a room password derived from the current QR code (the server never sees the token). Knowing your Mac's id isn't enough to fill up its room and lock you out, and when you remove an iPhone the server kicks it out immediately.
+7. Devices sign and verify using the server's time (`/time`), so a wrong clock doesn't stop them from connecting. Trusting that time gives the server no more power than it already has: at worst, it can stop relaying messages.
+8. The data channel is end-to-end encrypted (DTLS) and goes directly between the devices whenever the network allows it.
+9. The iPhone can only request operations from a fixed list; quick actions are defined on the Mac, and the iPhone only picks which one to run by its id.
+10. A pairing link opened from outside the app (a web page, a message) asks for confirmation before pairing.
+11. «Olvidar este Mac» (Forget This Mac) on the iPhone also revokes its access on the Mac, if the Mac is connected at the time.
 
-## Puesta en marcha
+## Getting started
 
-Requisitos: Xcode 27, XcodeGen (`brew install xcodegen`) y Node.
+Requirements: Xcode 27, XcodeGen (`brew install xcodegen`) and Node.
 
 ```bash
 scripts/fetch-webrtc.sh
@@ -48,171 +48,171 @@ xcodegen generate
 cd signaling && npm install && npm run dev
 ```
 
-Abre `MacRemote.xcodeproj` y ejecuta `MacRemoteAgent` (Mac) y `MacRemote` (iPhone). Tu equipo de firma va en `Config/Local.xcconfig` (fuera de git):
+Open `MacRemote.xcodeproj` and run `MacRemoteAgent` (Mac) and `MacRemote` (iPhone). Your signing team goes in `Config/Local.xcconfig` (not tracked by git):
 
 ```
-DEVELOPMENT_TEAM = TU_TEAM_ID
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
 ```
 
-Por defecto el agente usa `http://localhost:8787`, que solo sirve con el simulador en el mismo Mac. Para usarlo fuera de casa hay que desplegar el servidor.
+By default the agent uses `http://localhost:8787`, which only works with the simulator on the same Mac. To use it away from home you need to deploy the server.
 
-## Desplegar y probar en tus dispositivos
+## Deploying and testing on your devices
 
-Necesitas una cuenta de Cloudflare. El plan gratuito de Workers sobra para uso personal: 100.000 peticiones al día, y los Durable Objects con SQLite (los que usa) están incluidos. El Mac conectado todo el día gasta unos cientos de peticiones; los ping de mantenimiento los contesta Cloudflare sin despertar al servidor.
+You need a Cloudflare account. The free Workers plan is more than enough for personal use: 100,000 requests a day, and SQLite-backed Durable Objects (the kind this uses) are included. A Mac connected all day uses a few hundred requests; keep-alive pings are answered by Cloudflare without waking the server.
 
-Dos cosas que solo puedes hacer tú, una vez:
+Two things only you can do, once:
 
-1. Iniciar sesión en Cloudflare:
+1. Log in to Cloudflare:
 
 ```bash
 cd signaling && npx wrangler login
 ```
 
-2. Añadir tu Apple ID en **Xcode → Ajustes → Cuentas** (vale la cuenta gratuita) y conectar el iPhone por cable, desbloqueado y con «Confiar en este ordenador» aceptado. El iPhone necesita el **Modo de desarrollador** activado (Ajustes → Privacidad y seguridad).
+2. Add your Apple ID in **Xcode → Settings → Accounts** (a free account works) and connect your iPhone with a cable, unlocked and with "Trust This Computer" accepted. The iPhone needs **Developer Mode** turned on (Settings → Privacy & Security).
 
-Después, todo lo demás lo hace un script:
+After that, a script does everything else:
 
 ```bash
 scripts/deploy.sh
 ```
 
-- Despliega el servidor y le pasa las mismas pruebas que en local, ya en Cloudflare. La primera vez wrangler te pide elegir un subdominio `workers.dev`.
-- Compila el agente apuntando a ese servidor, lo instala en `/Applications/Mac Remote.app` y lo abre.
-- Compila la app del iPhone y la instala. La primera vez, en el iPhone: Ajustes → General → VPN y gestión de dispositivos → tu Apple ID → Confiar.
+- Deploys the server and runs the same tests as locally, this time against Cloudflare. The first time, wrangler asks you to pick a `workers.dev` subdomain.
+- Builds the agent pointing at that server, installs it in `/Applications/Mac Remote.app` and launches it.
+- Builds the iPhone app and installs it. The first time, on the iPhone: Settings → General → VPN & Device Management → your Apple ID → Trust.
 
-Cada paso se puede lanzar por separado: `scripts/deploy.sh server`, `mac` o `iphone`. Con la cuenta gratuita de Apple la app del iPhone caduca a los 7 días: vuelve a lanzar `scripts/deploy.sh iphone`.
+Each step can be run on its own: `scripts/deploy.sh server`, `mac` or `iphone`. With a free Apple account the iPhone app expires after 7 days: just run `scripts/deploy.sh iphone` again.
 
-## Ver y controlar la pantalla
+## Viewing and controlling the screen
 
-En el iPhone, **Ver pantalla**. El Mac manda su pantalla principal como vídeo por la misma conexión cifrada (hasta 1920 px de lado, 30 fps, 6 Mbps como mucho; si la red no da, baja los fps antes que la nitidez).
+On the iPhone, tap **Ver pantalla** (View Screen). The Mac streams its main display as video over the same encrypted connection (up to 1920 px on the long side, 30 fps, 6 Mbps at most; if the network can't keep up, it drops frame rate before sharpness).
 
-| Gesto | En el Mac |
+| Gesture | On the Mac |
 |---|---|
-| Tocar | Clic |
-| Tocar dos veces | Doble clic |
-| Mantener pulsado | Clic derecho |
-| Arrastrar con un dedo | Arrastrar (seleccionar, mover ventanas) |
-| Dos dedos | Desplazar |
-| Pellizcar | Zoom en el iPhone (para leer o atinar) |
+| Tap | Click |
+| Double tap | Double click |
+| Touch and hold | Right click |
+| One-finger drag | Drag (select, move windows) |
+| Two fingers | Scroll |
+| Pinch | Zoom on the iPhone (to read or aim better) |
 
-El botón del teclado abre el teclado del iPhone y una barra con esc, ⇥, flechas y los modificadores ⌘ ⌥ ⌃ ⇧ (valen para la siguiente tecla: ⌘ y luego «c» es ⌘C). El texto se manda tal cual, con acentos y emojis, sea cual sea la distribución de teclado del Mac.
+The keyboard button opens the iPhone keyboard plus a bar with esc, ⇥, arrow keys and the ⌘ ⌥ ⌃ ⇧ modifiers (they apply to the next key: ⌘ then "c" is ⌘C). Text is sent as is, accents and emoji included, whatever the Mac's keyboard layout.
 
-Hace falta conceder dos permisos delante del Mac, en **Ajustes… → Permisos**:
+You need to grant two permissions while sitting at the Mac, in **Ajustes… → Permisos** (Settings… → Permissions):
 
-- **Grabación de pantalla**, para ver. macOS puede pedir que reabras Mac Remote después.
-- **Accesibilidad**, para controlar. Sin él se ve la pantalla, pero el iPhone avisa de que solo puede mirar.
+- **Screen Recording**, to view. macOS may ask you to reopen Mac Remote afterwards.
+- **Accessibility**, to control. Without it you can still see the screen, but the iPhone warns that it can only watch.
 
-**Varias pantallas.** Si el Mac tiene más de una (integrada y monitor externo), arriba aparece un selector con el nombre de cada una; el ratón y el teclado van a la que estás viendo. Cada iPhone puede mirar una distinta.
+**Multiple displays.** If the Mac has more than one (built-in and an external monitor), a picker with each display's name appears at the top; mouse and keyboard go to the one you're viewing. Each iPhone can watch a different one.
 
-**Tapa cerrada.** Al cerrar la tapa, macOS apaga la pantalla integrada. Si estabas viéndola y hay un monitor conectado, la vista pasa sola al monitor y lo avisa. Sin monitor no queda nada que ver: la vista se cierra explicándolo, y lo demás (estado, acciones, reiniciar) sigue funcionando. Para ver el Mac con la tapa cerrada y sin monitor hace falta un adaptador HDMI de pantalla virtual (unos 10 €).
+**Closed lid.** When you close the lid, macOS turns off the built-in display. If you were viewing it and a monitor is connected, the view switches to the monitor on its own and tells you so. With no monitor there's nothing left to see: the view closes with an explanation, and everything else (status, actions, restart) keeps working. To see the Mac with the lid closed and no monitor, you need an HDMI dummy plug (about €10).
 
-Mientras alguien mira, el icono de la barra de menús cambia a un ojo y el menú dice qué iPhone está mirando, con un botón **Cortar**. macOS también enseña su propio aviso de grabación. Solo el iPhone que está viendo la pantalla puede mover el ratón o escribir, y el Mac deja de compartir en cuanto se cierra la vista o se corta la conexión.
+While someone is watching, the menu bar icon turns into an eye and the menu shows which iPhone is watching, with a **Cortar** (Stop) button. macOS also shows its own screen recording indicator. Only the iPhone viewing the screen can move the mouse or type, and the Mac stops sharing as soon as the view is closed or the connection drops.
 
-## Portapapeles compartido
+## Shared clipboard
 
-Mientras ves la pantalla del Mac:
+While you're viewing the Mac's screen:
 
-- Lo que copias en el Mac (⌘C) llega solo al portapapeles del iPhone; abajo sale «Copiado del Mac».
-- El botón **Pegar** de la barra de arriba manda lo copiado en el iPhone al Mac y lo pega donde esté el cursor.
+- Whatever you copy on the Mac (⌘C) lands on the iPhone's clipboard automatically; «Copiado del Mac» (Copied from Mac) appears at the bottom.
+- The **Pegar** (Paste) button in the top bar sends what you copied on the iPhone to the Mac and pastes it at the cursor.
 
-Solo texto, hasta 64 KB. Lo que los gestores de contraseñas marcan como oculto no sale del Mac. Al cerrar la pantalla deja de compartirse.
+Text only, up to 64 KB. Anything password managers mark as concealed never leaves the Mac. Sharing stops when you close the screen view.
 
-## Tarjetas de estado y acciones rápidas
+## Status cards and quick actions
 
-Cada tarjeta del panel abre su detalle:
+Each card on the dashboard opens its detail view:
 
-- **Batería**: estado, carga, salud (capacidad frente a la original, como en Ajustes del Sistema), ciclos, capacidad en mAh, consumo del Mac en vatios, corriente que entra o sale, voltaje, temperatura y potencia del cargador.
-- **CPU**: procesador, uso total (de apps y del sistema), carga media, núcleos de rendimiento y de eficiencia, temperatura (media y máxima de los sensores del chip), estado térmico, número de procesos y los que más gastan.
-- **Memoria**: presión de memoria (lo que de verdad indica si falta), desglose como el Monitor de Actividad (apps, fija, comprimida, caché, libre), swap y las apps que más memoria usan.
-- **Disco**: un bloque por volumen (el de arranque primero, luego los externos), cada uno con capacidad, usado y ocupación, libre y lo que macOS puede liberar solo, papelera, formato, tipo y estado SMART; el de arranque, también la temperatura del SSD. Debajo, vaciar la papelera.
+- **Batería** (Battery): status, charge, health (capacity versus the original, as in System Settings), cycle count, capacity in mAh, the Mac's power draw in watts, current flowing in or out, voltage, temperature and charger wattage.
+- **CPU**: processor, total usage (apps and system), load average, performance and efficiency cores, temperature (average and maximum across the chip's sensors), thermal state, process count and the top consumers.
+- **Memoria** (Memory): memory pressure (the real indicator of whether you're running short), a breakdown like Activity Monitor's (app, wired, compressed, cached, free), swap and the apps using the most memory.
+- **Disco** (Disk): one block per volume (startup disk first, then external ones), each with capacity, used and percentage full, free space and what macOS can free up on its own, trash, format, type and SMART status; for the startup disk, the SSD temperature too. Below that, an option to empty the trash.
 
-Las acciones rápidas son solo las tuyas: añádelas en el Mac (Editar acciones rápidas…) y aparecen en el iPhone.
+Quick actions are entirely your own: add them on the Mac («Editar acciones rápidas…», Edit Quick Actions…) and they show up on the iPhone.
 
-## Sonido y micrófono (para atender una llamada del Mac)
+## Audio and microphone (for taking a call on your Mac)
 
-En el panel del iPhone:
+On the iPhone dashboard:
 
-- **Oír el Mac**: lo que suena en el Mac (todas las apps, Teams incluido) llega al iPhone y sale por donde tenga el audio: altavoz, auriculares o **AirPods**. Usa el permiso de Grabación de pantalla del Mac. Opus a 96 kbps, unos 100 ms de retraso.
-- **Micrófono**: el micrófono del iPhone (o el de los AirPods) hace de micrófono del Mac. En la app de la llamada elige **«Mac Remote (iPhone)»** como micrófono. Con el micrófono encendido, el iPhone pasa a modo llamada: cancela el eco.
+- **Oír el Mac** (Hear the Mac): whatever plays on the Mac (all apps, Teams included) is sent to the iPhone and comes out wherever its audio is routed: speaker, headphones or **AirPods**. Uses the Mac's Screen Recording permission. Opus at 96 kbps, around 100 ms of latency.
+- **Micrófono** (Microphone): the iPhone's microphone (or your AirPods') acts as the Mac's microphone. In your calling app, choose **«Mac Remote (iPhone)»** as the microphone. With the microphone on, the iPhone switches to call mode, which cancels echo.
 
-Mientras oyes o hablas, la conexión sigue aunque bloquees el iPhone o cambies de app (la app sí se bloquea y pide Face ID al volver). En el Mac, el menú dice quién está oyendo o hablando, con **Cortar**.
+While you're listening or talking, the connection stays up even if you lock the iPhone or switch apps (the app itself does lock, and asks for Face ID when you return). On the Mac, the menu shows who is listening or talking, with **Cortar** (Stop).
 
-El micrófono «Mac Remote (iPhone)» es un controlador de audio del Mac (como los de Zoom o Loopback). Se instala una vez desde **Ajustes… → Micrófono del iPhone → Instalar** (macOS pide la contraseña) y se quita desde el mismo sitio. Es un dispositivo con salida y entrada unidas: Mac Remote reproduce la voz del iPhone en la salida y las apps la oyen por la entrada. La salida no se puede elegir como altavoz, así que no aparece en Ajustes → Sonido → Salida.
+The «Mac Remote (iPhone)» microphone is a Mac audio driver (like the ones Zoom or Loopback install). Install it once from **Ajustes… → Micrófono del iPhone → Instalar** (Settings… → iPhone Microphone → Install; macOS asks for your password) and remove it from the same place. It's a device with linked output and input: Mac Remote plays the iPhone's voice into the output and apps hear it on the input. The output can't be selected as a speaker, so it doesn't appear in System Settings → Sound → Output.
 
-**Cámara:** con una cuenta de Apple gratuita macOS no deja crear cámaras virtuales (hace falta una extensión del sistema, que exige el programa de desarrolladores de pago). Para usar la cámara del iPhone en el Mac está la **Cámara de Continuidad** de Apple, sin instalar nada, con el iPhone cerca del Mac.
+**Camera:** with a free Apple account, macOS doesn't allow creating virtual cameras (that requires a system extension, which needs the paid developer program). To use the iPhone's camera on the Mac there's Apple's **Continuity Camera**, with nothing to install, as long as the iPhone is near the Mac.
 
-## Acciones rápidas
+## Quick actions
 
-Están en `~/Library/Application Support/MacRemote/actions.json` (menú del agente → «Editar acciones rápidas…»). Cada acción:
+They live in `~/Library/Application Support/MacRemote/actions.json` (agent menu → «Editar acciones rápidas…»). Each action:
 
 ```json
 { "id": "disk", "title": "Espacio en disco", "symbol": "internaldrive", "command": "df -h /System/Volumes/Data | awk 'NR==2 {print \"Usado: \" $3; print \"Libre: \" $4}'", "confirm": false, "timeout": 60 }
 ```
 
-- `symbol`: nombre de un SF Symbol.
-- La salida se enseña formateada en el iPhone: una línea es un mensaje, líneas `Clave: valor` son una ficha de datos (los `%` llevan barra), las columnas tipo `df` o `ps` son una tabla y el JSON se ordena. El texto original está en el menú «…» del resultado, junto a «Copiar».
-- `command`: se ejecuta con `zsh -lc` (tu PATH de siempre), con un máximo de 60 s y 16 KB de salida.
-- `confirm`: si es `true`, el iPhone pide confirmación antes.
+- `symbol`: the name of an SF Symbol.
+- Output is shown formatted on the iPhone: a single line is a message, `Key: value` lines become a data card (`%` values get a bar), `df`- or `ps`-style columns become a table, and JSON gets sorted. The raw text is available in the result's «…» menu, next to «Copiar» (Copy).
+- `command`: runs with `zsh -lc` (your usual PATH), with a limit of 60 s and 16 KB of output.
+- `confirm`: if `true`, the iPhone asks for confirmation first.
 
-Los cambios se aplican sin reiniciar el agente.
+Changes apply without restarting the agent.
 
-## Para que el Mac esté disponible fuera de casa
+## Keeping the Mac reachable away from home
 
-- Activa «Mantener el Mac despierto» (en el agente o desde el iPhone).
-- Déjalo **enchufado y con la tapa abierta**. «Mantener despierto» evita que se duerma por inactividad, pero al cerrar la tapa macOS lo duerme siempre, salvo que tenga una pantalla externa conectada.
-- Si necesitas la tapa cerrada, usa el **modo tapa cerrada (experimental)**. Se activa una vez delante del Mac, en Ajustes → Experimental: macOS pide la contraseña de administrador e instala una regla de sudo (`/private/etc/sudoers.d/macremote-lidclosed`) que solo permite `pmset -a disablesleep 1` y `0`. Luego se enciende y apaga desde el iPhone.
-  - Con el modo encendido el Mac no se duerme nunca: no lo guardes en una funda o mochila.
-  - Se apaga solo si la batería baja del 20 % sin cargador, y también al salir del agente. Vuelve a encenderse cuando el agente arranca, por ejemplo tras reiniciar.
-  - Quitar el permiso en Ajustes borra la regla y deja el reposo como estaba.
+- Turn on «Mantener el Mac despierto» (Keep the Mac awake), in the agent or from the iPhone.
+- Leave it **plugged in with the lid open**. "Keep awake" stops it from sleeping due to inactivity, but closing the lid always puts macOS to sleep, unless an external display is connected.
+- If you need the lid closed, use **closed-lid mode (experimental)**. Enable it once while sitting at the Mac, in Ajustes → Experimental (Settings → Experimental): macOS asks for the administrator password and installs a sudo rule (`/private/etc/sudoers.d/macremote-lidclosed`) that only allows `pmset -a disablesleep 1` and `0`. After that you can turn it on and off from the iPhone.
+  - With the mode on, the Mac never sleeps: don't put it in a sleeve or backpack.
+  - It turns itself off if the battery drops below 20% without a charger, and also when you quit the agent. It turns back on when the agent starts, for example after a restart.
+  - Removing the permission in Settings deletes the rule and leaves sleep as it was.
 
-- Puedes apagar la pantalla desde el iPhone para que no se quede encendida.
-- Con FileVault activado, tras un reinicio o un corte de luz el Mac se queda en la pantalla de desbloqueo hasta que alguien escribe la contraseña delante: Mac Remote no estará disponible. Es una protección de macOS, no se puede saltar en remoto. El agente detecta si FileVault está activado y el iPhone te lo advierte antes de reiniciar. Reinicia solo si vas a volver o tienes a alguien en casa.
-- Activa «Abrir Mac Remote al iniciar sesión» en Ajustes.
-- Pulsa «Conceder permiso» en Ajustes → Permisos para poder reiniciar desde el iPhone: macOS lo pide una vez y tienes que estar delante.
+- You can turn the display off from the iPhone so it doesn't stay on.
+- With FileVault on, after a restart or a power cut the Mac stays on the unlock screen until someone types the password in person: Mac Remote won't be reachable. This is a macOS protection and can't be bypassed remotely. The agent detects whether FileVault is on and the iPhone warns you before restarting. Only restart if you'll be back, or someone is at home.
+- Turn on «Abrir Mac Remote al iniciar sesión» (Open Mac Remote at login) in Settings.
+- Click «Conceder permiso» (Grant permission) in Ajustes → Permisos (Settings → Permissions) so you can restart from the iPhone: macOS asks once, and you need to be at the Mac.
 
-## Pruebas
+## Tests
 
-Todas, de una en una (tarda unos 8 minutos):
+All of them, one layer at a time (takes about 8 minutes):
 
 ```bash
 scripts/test-all.sh
 ```
 
-O solo algunas capas: `scripts/test-all.sh server unit e2e ui`.
+Or just some layers: `scripts/test-all.sh server unit e2e ui`.
 
-| Capa | Qué prueba |
+| Layer | What it tests |
 |---|---|
-| `server` | Servidor de enlace en local: rutas, hora del servidor, firma al conectar, presencia, reenvío, mensajes inválidos, quién puede entrar en cada sala (lista del Mac, contraseña del QR, caducidad, expulsiones) y reconexiones. |
-| `unit` | RemoteKit: identidad, invitaciones, mensajes firmados, protocolo de control, cliente de control y dos conexiones WebRTC unidas en local. |
-| `e2e` | El agente real del Mac en modo de pruebas, el servidor local y un iPhone de pruebas escrito con el mismo código que la app: emparejar (confirmar, rechazar o no contestar en el Mac, mismo código en los dos), extraños fuera de la sala, reloj desajustado 10 minutos, todas las órdenes, acciones (errores, plazos, salida grande, procesos en segundo plano), mantener despierto, modo tapa cerrada, FileVault y reconexiones. |
-| `ui` | La app del iPhone en el simulador contra ese agente: emparejar pegando el enlace o abriéndolo desde fuera, código en pantalla, rechazo en el Mac, enlaces malos o caducados, acciones, confirmaciones, controles del Mac (con el aviso de FileVault), modo tapa cerrada, olvidar el Mac y volver de segundo plano. |
+| `server` | Local signaling server: routes, server time, signature on connect, presence, relaying, invalid messages, who can join each room (Mac's list, QR password, expiry, kicks) and reconnections. |
+| `unit` | RemoteKit: identity, invitations, signed messages, control protocol, control client and two WebRTC connections linked locally. |
+| `e2e` | The real Mac agent in test mode, the local server and a test iPhone written with the same code as the app: pairing (confirming, rejecting or not answering on the Mac, same code on both sides), strangers kept out of the room, a clock 10 minutes off, every command, actions (errors, timeouts, large output, background processes), keep awake, closed-lid mode, FileVault and reconnections. |
+| `ui` | The iPhone app in the simulator against that agent: pairing by pasting the link or opening it from outside, on-screen code, rejection on the Mac, bad or expired links, actions, confirmations, Mac controls (with the FileVault warning), closed-lid mode, forgetting the Mac and returning from the background. |
 
-El **modo de pruebas** del agente solo existe en Debug y se activa con `MACREMOTE_TEST_HOME`: usa esa carpeta en lugar de la tuya, tiene siempre una invitación abierta (en `pairing-link.txt`), publica cada solicitud de emparejamiento en `pairing-request.json` y espera «allow» o «deny» en `pairing-decision`. En vez de bloquear, apagar la pantalla, reiniciar o cambiar el modo tapa cerrada, lo apunta en `power.log`; ese modo solo está «permitido» si existe el fichero `lid-closed-available`. Nunca toca tus emparejamientos ni tus ajustes de verdad.
+The agent's **test mode** only exists in Debug and is enabled with `MACREMOTE_TEST_HOME`: it uses that folder instead of yours, always keeps an invitation open (in `pairing-link.txt`), writes each pairing request to `pairing-request.json` and waits for "allow" or "deny" in `pairing-decision`. Instead of locking, turning off the display, restarting or changing closed-lid mode, it logs the action to `power.log`; that mode is only "allowed" if the file `lid-closed-available` exists. It never touches your real pairings or settings.
 
-En Debug, el agente escribe el enlace de emparejamiento en stderr (`PAIRING_LINK …`) y la app del iPhone acepta `MACREMOTE_PAIR_LINK` al arrancar, para emparejar el simulador sin cámara:
+In Debug, the agent writes the pairing link to stderr (`PAIRING_LINK …`) and the iPhone app accepts `MACREMOTE_PAIR_LINK` at launch, so you can pair the simulator without a camera:
 
 ```bash
 SIMCTL_CHILD_MACREMOTE_PAIR_LINK="macremote://pair?d=…" xcrun simctl launch booted com.joseojalvo.macremote.ios
 ```
 
-## Hacer tu propia versión (fork)
+## Making your own version (fork)
 
-1. Haz un fork y sigue «Puesta en marcha».
-2. Cambia el prefijo de los identificadores (`com.joseojalvo.macremote`) por uno tuyo, por ejemplo con buscar y reemplazar en todo el proyecto. Con una cuenta gratuita de Apple cada identificador tiene que ser único.
-3. Despliega tu propio servidor de enlace (`scripts/deploy.sh server`, necesita una cuenta gratuita de Cloudflare) y pon su dirección en `Config/Local.xcconfig`:
+1. Fork the repo and follow "Getting started".
+2. Replace the identifier prefix (`com.joseojalvo.macremote`) with your own, for example with a project-wide find and replace. With a free Apple account every identifier has to be unique.
+3. Deploy your own signaling server (`scripts/deploy.sh server`, needs a free Cloudflare account) and put its address in `Config/Local.xcconfig`:
 
 ```
-MACREMOTE_SERVER_HOST = tu-servidor.tu-cuenta.workers.dev
+MACREMOTE_SERVER_HOST = your-server.your-account.workers.dev
 ```
 
-El servidor de enlace solo pone en contacto a los dispositivos: no ve la pantalla, el sonido ni las órdenes, y no puede hacerse pasar por ninguno de ellos (ver «Cómo funciona la seguridad»).
+The signaling server only puts the devices in touch: it can't see the screen, the audio or the commands, and it can't impersonate any of them (see "How security works").
 
-## Contribuir
+## Contributing
 
-Las propuestas y arreglos son bienvenidos: abre un issue o un pull request. Antes de mandarlo, pasa las pruebas (`scripts/test-all.sh`) y explica qué cambia y por qué. Los cambios que toquen el emparejamiento o el protocolo necesitan pruebas que lo cubran.
+Suggestions and fixes are welcome: open an issue or a pull request. Before submitting, run the tests (`scripts/test-all.sh`) and explain what changes and why. Changes that touch pairing or the protocol need tests that cover them.
 
-## Pendiente
+## Roadmap
 
-- Cámara del iPhone como cámara del Mac en remoto (necesita cuenta de desarrollador de pago).
-- **Fase 3:** archivos, notificaciones del Mac y relé TURN propio para redes que bloquean la conexión directa (4G con CGNAT, redes de empresa).
-- Clave del Mac en el llavero cuando el agente se firme con Developer ID (hoy va en un fichero 0600).
+- iPhone camera as the Mac's camera, remotely (needs a paid developer account).
+- **Phase 3:** files, Mac notifications and a self-hosted TURN relay for networks that block direct connections (4G with CGNAT, corporate networks).
+- Mac key in the Keychain once the agent is signed with Developer ID (today it's stored in a 0600 file).

@@ -1,14 +1,14 @@
-// Micrófono virtual de Mac Remote.
+// Mac Remote virtual microphone.
 //
-// Un dispositivo de audio con una salida y una entrada unidas: lo que Mac Remote reproduce en
-// la salida (la voz que llega del iPhone) sale por la entrada, que es lo que eligen las apps
-// (Teams, Zoom…) como micrófono «Mac Remote (iPhone)».
+// An audio device with an output and an input tied together: what Mac Remote plays on
+// the output (the voice coming from the iPhone) comes out of the input, which is what apps
+// (Teams, Zoom…) pick as the «Mac Remote (iPhone)» microphone.
 //
-// La salida no puede ser dispositivo por defecto, así que no aparece en Ajustes → Sonido →
-// Salida: nadie la elige sin querer.
+// The output can't be a default device, so it doesn't show up in Settings → Sound →
+// Output: nobody picks it by accident.
 //
-// Se ejecuta dentro de coreaudiod: un fallo aquí deja el Mac sin sonido. Todo valida tamaños,
-// no reserva memoria en el hilo de audio y no bloquea.
+// Runs inside coreaudiod: a crash here leaves the Mac without sound. Everything validates sizes,
+// doesn't allocate memory on the audio thread and doesn't block.
 
 #include <CoreAudio/AudioServerPlugIn.h>
 #include <mach/mach_time.h>
@@ -16,7 +16,7 @@
 #include <stdatomic.h>
 #include <string.h>
 
-// MARK: - Constantes
+// MARK: - Constants
 
 enum {
     kObjectPlugIn = kAudioObjectPlugInObject, // 1
@@ -32,10 +32,10 @@ enum {
 #define kSampleRate      48000.0
 #define kChannels        2
 #define kBytesPerFrame   (kChannels * sizeof(Float32))
-/// Muestras entre dos marcas de tiempo: también es el tamaño del anillo.
+/// Frames between two timestamps: also the size of the ring.
 #define kRingFrames      16384
 
-// MARK: - Estado
+// MARK: - State
 
 static AudioServerPlugInHostRef gHost = NULL;
 static _Atomic UInt32 gRefCount = 0;
@@ -44,10 +44,10 @@ static UInt32 gIORunning = 0;
 static UInt64 gAnchorHostTime = 0;
 static UInt64 gTimeStampCount = 0;
 static Float64 gHostTicksPerFrame = 0;
-/// Audio intercalado (L R L R…), indexado por tiempo de muestra módulo kRingFrames.
+/// Interleaved audio (L R L R…), indexed by sample time modulo kRingFrames.
 static Float32 gRing[kRingFrames * kChannels];
 
-// MARK: - Interfaz (declaraciones)
+// MARK: - Interface (declarations)
 
 static HRESULT Mic_QueryInterface(void* inDriver, REFIID inUUID, LPVOID* outInterface);
 static ULONG Mic_AddRef(void* inDriver);
@@ -85,7 +85,7 @@ static AudioServerPlugInDriverInterface gInterface = {
 static AudioServerPlugInDriverInterface* gInterfacePtr = &gInterface;
 static AudioServerPlugInDriverRef gDriverRef = &gInterfacePtr;
 
-// MARK: - Fábrica (la busca CFPlugIn por el nombre que dice el Info.plist)
+// MARK: - Factory (CFPlugIn looks it up by the name given in Info.plist)
 
 void* MacRemoteMic_Create(CFAllocatorRef inAllocator, CFUUIDRef inRequestedTypeUUID);
 void* MacRemoteMic_Create(CFAllocatorRef inAllocator, CFUUIDRef inRequestedTypeUUID) {
@@ -120,14 +120,14 @@ static ULONG Mic_Release(void* inDriver) {
     return current > 0 ? current - 1 : 0;
 }
 
-// MARK: - Operaciones básicas
+// MARK: - Basic operations
 
 static OSStatus Mic_Initialize(AudioServerPlugInDriverRef inDriver, AudioServerPlugInHostRef inHost) {
     if (inDriver != gDriverRef) return kAudioHardwareBadObjectError;
     gHost = inHost;
     struct mach_timebase_info timebase;
     mach_timebase_info(&timebase);
-    // Ticks del reloj del sistema por muestra.
+    // Host clock ticks per frame.
     gHostTicksPerFrame = (1000000000.0 / kSampleRate) * ((Float64)timebase.denom / (Float64)timebase.numer);
     memset(gRing, 0, sizeof(gRing));
     return kAudioHardwareNoError;
@@ -165,7 +165,7 @@ static OSStatus Mic_AbortDeviceConfigurationChange(AudioServerPlugInDriverRef in
     return kAudioHardwareNoError;
 }
 
-// MARK: - Propiedades
+// MARK: - Properties
 
 static AudioStreamBasicDescription StreamFormat(void) {
     AudioStreamBasicDescription format;
@@ -185,7 +185,7 @@ static Boolean IsStream(AudioObjectID object) {
     return object == kObjectInputStream || object == kObjectOutputStream;
 }
 
-/// Streams del dispositivo para un ámbito (global: los dos).
+/// Device streams for a scope (global: both).
 static UInt32 DeviceStreams(AudioObjectPropertyScope scope, AudioObjectID* out) {
     UInt32 count = 0;
     if (scope == kAudioObjectPropertyScopeGlobal || scope == kAudioObjectPropertyScopeInput) out[count++] = kObjectInputStream;
@@ -203,7 +203,7 @@ static Boolean Mic_HasProperty(AudioServerPlugInDriverRef inDriver, AudioObjectI
 static OSStatus Mic_IsPropertySettable(AudioServerPlugInDriverRef inDriver, AudioObjectID inObjectID, pid_t inClientProcessID, const AudioObjectPropertyAddress* inAddress, Boolean* outIsSettable) {
     if (inDriver != gDriverRef || inAddress == NULL || outIsSettable == NULL) return kAudioHardwareIllegalOperationError;
     if (!Mic_HasProperty(inDriver, inObjectID, inClientProcessID, inAddress)) return kAudioHardwareUnknownPropertyError;
-    // Formato y frecuencia fijos: 48 kHz estéreo en coma flotante.
+    // Fixed format and rate: 48 kHz stereo floating point.
     *outIsSettable = false;
     return kAudioHardwareNoError;
 }
@@ -318,8 +318,8 @@ static OSStatus Mic_GetPropertyData(AudioServerPlugInDriverRef inDriver, AudioOb
         case kAudioObjectPropertyBaseClass: NEED(AudioClassID); *(AudioClassID*)outData = kAudioObjectClassID; return 0;
         case kAudioObjectPropertyClass: NEED(AudioClassID); *(AudioClassID*)outData = kAudioDeviceClassID; return 0;
         case kAudioObjectPropertyOwner: NEED(AudioObjectID); *(AudioObjectID*)outData = kObjectPlugIn; return 0;
-        // El host libera las cadenas que devolvemos: las constantes CFSTR no se pueden liberar
-        // de más, así que se pasan retenidas.
+        // The host releases the strings we return: CFSTR constants can't be over-released,
+        // so they're handed out retained.
         case kAudioObjectPropertyName: NEED(CFStringRef); *(CFStringRef*)outData = CFRetain(CFSTR(kDeviceName)); return 0;
         case kAudioObjectPropertyManufacturer: NEED(CFStringRef); *(CFStringRef*)outData = CFRetain(CFSTR(kManufacturer)); return 0;
         case kAudioDevicePropertyDeviceUID: NEED(CFStringRef); *(CFStringRef*)outData = CFRetain(CFSTR(kDeviceUID)); return 0;
@@ -346,7 +346,7 @@ static OSStatus Mic_GetPropertyData(AudioServerPlugInDriverRef inDriver, AudioOb
             pthread_mutex_unlock(&gStateMutex);
             return 0;
         }
-        // Se puede elegir como micrófono, pero nunca como salida (ni de sistema).
+        // Can be chosen as a microphone, but never as an output (nor as the system output).
         case kAudioDevicePropertyDeviceCanBeDefaultDevice:
             NEED(UInt32); *(UInt32*)outData = inAddress->mScope == kAudioObjectPropertyScopeInput ? 1 : 0; return 0;
         case kAudioDevicePropertyDeviceCanBeDefaultSystemDevice: NEED(UInt32); *(UInt32*)outData = 0; return 0;
@@ -410,7 +410,7 @@ static OSStatus Mic_GetPropertyData(AudioServerPlugInDriverRef inDriver, AudioOb
 static OSStatus Mic_SetPropertyData(AudioServerPlugInDriverRef inDriver, AudioObjectID inObjectID, pid_t inClientProcessID, const AudioObjectPropertyAddress* inAddress, UInt32 inQualifierDataSize, const void* inQualifierData, UInt32 inDataSize, const void* inData) {
     (void)inClientProcessID; (void)inQualifierDataSize; (void)inQualifierData;
     if (inDriver != gDriverRef || inAddress == NULL) return kAudioHardwareIllegalOperationError;
-    // Pedir el formato o la frecuencia que ya tiene es válido; cualquier otro, no.
+    // Asking for the format or rate it already has is valid; anything else isn't.
     if (inObjectID == kObjectDevice && inAddress->mSelector == kAudioDevicePropertyNominalSampleRate) {
         if (inDataSize != sizeof(Float64) || inData == NULL) return kAudioHardwareBadPropertySizeError;
         return *(const Float64*)inData == kSampleRate ? kAudioHardwareNoError : kAudioDeviceUnsupportedFormatError;
@@ -426,7 +426,7 @@ static OSStatus Mic_SetPropertyData(AudioServerPlugInDriverRef inDriver, AudioOb
     return kAudioHardwareUnknownPropertyError;
 }
 
-// MARK: - Entrada y salida
+// MARK: - Input and output
 
 static OSStatus Mic_StartIO(AudioServerPlugInDriverRef inDriver, AudioObjectID inDeviceObjectID, UInt32 inClientID) {
     (void)inClientID;
@@ -451,7 +451,7 @@ static OSStatus Mic_StopIO(AudioServerPlugInDriverRef inDriver, AudioObjectID in
     return kAudioHardwareNoError;
 }
 
-/// El reloj del dispositivo: una marca cada kRingFrames muestras, al ritmo del reloj del sistema.
+/// The device clock: one timestamp every kRingFrames frames, paced by the host clock.
 static OSStatus Mic_GetZeroTimeStamp(AudioServerPlugInDriverRef inDriver, AudioObjectID inDeviceObjectID, UInt32 inClientID, Float64* outSampleTime, UInt64* outHostTime, UInt64* outSeed) {
     (void)inClientID;
     if (inDriver != gDriverRef || inDeviceObjectID != kObjectDevice || !outSampleTime || !outHostTime || !outSeed) {
@@ -485,7 +485,7 @@ static OSStatus Mic_EndIOOperation(AudioServerPlugInDriverRef inDriver, AudioObj
     return (inDriver == gDriverRef && inDeviceObjectID == kObjectDevice) ? kAudioHardwareNoError : kAudioHardwareBadObjectError;
 }
 
-/// Posición en el anillo de un tiempo de muestra (también negativo).
+/// Ring position for a sample time (negative too).
 static UInt32 RingIndex(Float64 sampleTime) {
     SInt64 frame = (SInt64)sampleTime % kRingFrames;
     if (frame < 0) frame += kRingFrames;
@@ -512,7 +512,7 @@ static OSStatus Mic_DoIOOperation(AudioServerPlugInDriverRef inDriver, AudioObje
         if (start + first > kRingFrames) first = kRingFrames - start;
         memcpy(buffer, &gRing[start * kChannels], first * kBytesPerFrame);
         memcpy(buffer + first * kChannels, gRing, (inIOBufferFrameSize - first) * kBytesPerFrame);
-        // Lo leído se borra: si el iPhone deja de hablar, se oye silencio y no una vuelta entera del anillo.
+        // Whatever is read gets cleared: if the iPhone stops talking, you hear silence and not a full loop of the ring.
         memset(&gRing[start * kChannels], 0, first * kBytesPerFrame);
         memset(gRing, 0, (inIOBufferFrameSize - first) * kBytesPerFrame);
     }

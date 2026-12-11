@@ -133,7 +133,7 @@ struct SettingsView: View {
         .onAppear { serverText = store.server.absoluteString }
         .task {
             await store.refreshLidClosed()
-            // Los permisos se conceden en Ajustes del Sistema: los vamos mirando mientras esto esté abierto.
+            // Permissions are granted in System Settings: we keep checking them while this is open.
             while !Task.isCancelled {
                 canCapture = ScreenStreamer.hasCapturePermission
                 canControl = InputInjector.canControl

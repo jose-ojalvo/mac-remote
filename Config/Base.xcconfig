@@ -1,2 +1,2 @@
-// Ajustes comunes. El equipo de firma va en Local.xcconfig (fuera de git).
+// Shared settings. The signing team goes in Local.xcconfig (not tracked by git).
 #include? "Local.xcconfig"

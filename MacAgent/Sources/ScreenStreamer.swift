@@ -8,17 +8,17 @@ import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "screen")
 
-/// Captura las pantallas del Mac y reparte los fotogramas a los iPhones que las están viendo.
+/// Captures the Mac's displays and distributes the frames to the iPhones viewing them.
 ///
-/// Cada iPhone elige qué pantalla ve. Una sola captura por pantalla aunque la miren varios.
-/// Si la pantalla no cambia, ScreenCaptureKit no manda nada: repetimos el último fotograma cada
-/// medio segundo para que un iPhone que acaba de entrar (o que perdió un paquete) no se quede en negro.
+/// Each iPhone picks which display it views. One capture per display even if several are watching.
+/// If the display doesn't change, ScreenCaptureKit sends nothing: we repeat the last frame every
+/// half second so an iPhone that just joined (or lost a packet) isn't left with a black screen.
 @MainActor
 final class ScreenStreamer {
-    /// Avisa cuando una captura se para sola (permiso retirado, pantalla desconectada…),
-    /// con los iPhones que la estaban viendo.
+    /// Reports when a capture stops on its own (permission revoked, display disconnected…),
+    /// with the iPhones that were viewing it.
     var onStopped: ((String, Set<String>) -> Void)?
-    /// La captura de una pantalla se cortó porque la pantalla ya no está: hay que recolocar a quien la veía.
+    /// A display's capture stopped because the display is gone: whoever was viewing it must be moved.
     var onDisplaysChanged: (() -> Void)?
 
     private var captures: [UInt32: Capture] = [:]
@@ -26,26 +26,26 @@ final class ScreenStreamer {
     private var viewerDisplay: [String: UInt32] = [:]
     private var viewerSinks: [String: ScreenFrameSink] = [:]
 
-    /// Sin ninguna pantalla encendida no hay nada que capturar (tapa cerrada sin monitor).
+    /// With no display on there's nothing to capture (lid closed with no monitor).
     static let noDisplay = "El Mac no tiene ninguna pantalla encendida. Con la tapa cerrada, macOS apaga la pantalla integrada: para verlo así, conecta un monitor o un adaptador HDMI de pantalla virtual. Lo demás (acciones, estado, reiniciar) sigue funcionando."
 
     static let missingPermission = "Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos."
 
     static var hasCapturePermission: Bool { TestMode.isActive ? !TestMode.lacks("screen") : CGPreflightScreenCaptureAccess() }
 
-    /// Modo de pruebas: dos pantallas de mentira, de tamaños distintos.
+    /// Test mode: two fake displays of different sizes.
     static let testDisplays = [
         DisplayInfo(id: 1, name: "Pantalla integrada", width: 1280, height: 800, isMain: true),
         DisplayInfo(id: 2, name: "Monitor externo", width: 1920, height: 1080, isMain: false),
     ]
 
-    /// Rectángulo (coordenadas globales, origen arriba a la izquierda) de la pantalla que ve este iPhone.
+    /// Rectangle (global coordinates, origin at top left) of the display this iPhone is viewing.
     func displayFrame(for viewer: String) -> CGRect? {
         viewerDisplay[viewer].flatMap { captures[$0]?.frame }
     }
 
-    /// Empieza a mandar a `viewer` la pantalla pedida (o la que ya veía, o la principal).
-    /// Si estaba viendo otra, cambia.
+    /// Starts sending `viewer` the requested display (or the one it was already viewing, or the main one).
+    /// If it was viewing another one, it switches.
     func start(for viewer: String, sink: ScreenFrameSink, displayID requested: UInt32?) async throws -> ScreenInfo {
         guard Self.hasCapturePermission else { throw Self.error(Self.missingPermission) }
         let available = try await displays()
@@ -71,18 +71,18 @@ final class ScreenStreamer {
         viewerSinks[viewer] = nil
     }
 
-    /// Qué pasa con cada iPhone cuando cambian las pantallas del Mac.
+    /// What happens to each iPhone when the Mac's displays change.
     enum DisplayChange {
-        /// Sigue en la misma pantalla; solo cambió la lista.
+        /// Stays on the same display; only the list changed.
         case listChanged(ScreenInfo)
-        /// Su pantalla desapareció y pasa a otra.
+        /// Its display disappeared and it moves to another.
         case moved(ScreenInfo, from: String)
-        /// No queda ninguna pantalla.
+        /// No displays left.
         case stopped(String)
     }
 
-    /// Tras conectarse o desconectarse una pantalla (al cerrar la tapa, por ejemplo): quien veía
-    /// una que ya no está pasa a la principal; los demás reciben la lista nueva.
+    /// After a display is connected or disconnected (when closing the lid, for example): whoever was viewing
+    /// one that's gone moves to the main one; the others get the new list.
     func displaysChanged() async -> [String: DisplayChange] {
         guard !viewerDisplay.isEmpty else { return [:] }
         let available = (try? await displays()) ?? []
@@ -111,12 +111,12 @@ final class ScreenStreamer {
                 result[viewer] = .stopped(error.localizedDescription)
             }
         }
-        // Si la pantalla desapareció sin que ScreenCaptureKit avisara, su captura ya no sirve.
+        // If the display disappeared without ScreenCaptureKit noticing, its capture is no longer valid.
         for id in captures.keys where !available.contains(where: { $0.id == id }) { stopCapture(id) }
         return result
     }
 
-    /// Para poder decir qué pantalla se apagó cuando ya no está en la lista.
+    /// So we can tell which display went off once it's no longer in the list.
     private static var lastKnownNames: [UInt32: String] = [:]
 
     func stopAll() {
@@ -125,7 +125,7 @@ final class ScreenStreamer {
         viewerSinks.removeAll()
     }
 
-    /// Las pantallas conectadas ahora mismo, la principal primero.
+    /// The displays connected right now, main one first.
     func displays() async throws -> [DisplayInfo] {
         let list = try await currentDisplays()
         for display in list { Self.lastKnownNames[display.id] = display.name }
@@ -134,13 +134,13 @@ final class ScreenStreamer {
 
     private func currentDisplays() async throws -> [DisplayInfo] {
         if TestMode.isActive {
-            // En pruebas, el fichero test-displays dice cuáles están conectadas («2» = tapa cerrada con monitor).
+            // In tests, the test-displays file says which ones are connected («2» = lid closed with a monitor).
             guard let text = try? String(contentsOf: AgentPaths.directory.appendingPathComponent("test-displays"), encoding: .utf8) else {
                 return Self.testDisplays
             }
             let ids = Set(text.split(whereSeparator: { !$0.isNumber }).compactMap { UInt32($0) })
             let list = Self.testDisplays.filter { ids.contains($0.id) }
-            // Como en macOS: si la principal desaparece, otra pasa a serlo.
+            // As in macOS: if the main one disappears, another one takes over.
             guard !list.contains(where: \.isMain), let first = list.first else { return list }
             return [DisplayInfo(id: first.id, name: first.name, width: first.width, height: first.height, isMain: true)] + list.dropFirst()
         }
@@ -171,7 +171,7 @@ final class ScreenStreamer {
         return CGDisplayIsBuiltin(id) != 0 ? "Pantalla integrada" : "Pantalla \(id)"
     }
 
-    // MARK: - Capturas
+    // MARK: - Captures
 
     private func detach(_ viewer: String) {
         guard let id = viewerDisplay.removeValue(forKey: viewer), let capture = captures[id] else { return }
@@ -232,7 +232,7 @@ final class ScreenStreamer {
         return capture
     }
 
-    /// Modo de pruebas: fotogramas de colores del tamaño de cada pantalla (sin ScreenCaptureKit).
+    /// Test mode: colored frames the size of each display (no ScreenCaptureKit).
     private func startTestFrames(_ display: DisplayInfo) async throws -> Capture {
         let size = (width: display.width, height: display.height)
         let capture = Capture(size: size, frame: CGRect(x: 0, y: 0, width: size.width, height: size.height))
@@ -269,7 +269,7 @@ final class ScreenStreamer {
         guard captures[id] != nil else { return }
         log.error("La captura se paró: \(message, privacy: .public)")
         Task {
-            // Si la pantalla se ha ido (tapa cerrada, monitor desconectado), se recoloca a quien la veía.
+            // If the display is gone (lid closed, monitor disconnected), whoever was viewing it is moved.
             let stillThere = (try? await displays())?.contains { $0.id == id } ?? false
             guard stillThere else {
                 onDisplaysChanged?()
@@ -290,7 +290,7 @@ final class ScreenStreamer {
     }
 }
 
-/// Una pantalla que se está capturando.
+/// A display being captured.
 @MainActor
 private final class Capture {
     let fanout = FrameFanout()
@@ -306,7 +306,7 @@ private final class Capture {
     }
 }
 
-// MARK: - Reparto de fotogramas (en la cola de captura)
+// MARK: - Frame distribution (on the capture queue)
 
 private final class FrameFanout: NSObject, SCStreamOutput, @unchecked Sendable {
     let queue = DispatchQueue(label: "com.joseojalvo.macremote.screen", qos: .userInteractive)
@@ -366,7 +366,7 @@ private final class FrameFanout: NSObject, SCStreamOutput, @unchecked Sendable {
         lock.withLock { lastFrame = nil }
     }
 
-    /// ScreenCaptureKit también manda muestras «sin cambios» o en blanco: solo valen las completas.
+    /// ScreenCaptureKit also sends «unchanged» or blank samples: only complete ones count.
     private static func isComplete(_ sampleBuffer: CMSampleBuffer) -> Bool {
         guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
               let raw = attachments.first?[.status] as? Int,

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Protocolo de control que viaja por el canal de datos WebRTC ya cifrado.
+/// Control protocol carried over the already-encrypted WebRTC data channel.
 ///
-/// El iPhone solo puede pedir operaciones de esta lista cerrada: nunca manda comandos
-/// arbitrarios. Las acciones rápidas se definen en el Mac y el iPhone solo elige cuál.
+/// The iPhone can only request operations from this closed list: it never sends arbitrary
+/// commands. Quick actions are defined on the Mac and the iPhone just picks one.
 public enum ControlRequest: Codable, Equatable, Sendable {
     case status
     case listActions
@@ -11,38 +11,38 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     case lockScreen
     case sleepDisplay
     case setKeepAwake(Bool)
-    /// Experimental: que el Mac no se duerma ni con la tapa cerrada (pmset disablesleep).
+    /// Experimental: keep the Mac awake even with the lid closed (pmset disablesleep).
     case setLidClosedMode(Bool)
     case restart
-    /// Empieza a mandar una pantalla por la pista de vídeo (nil: la principal, o la que ya se
-    /// estaba viendo). Si ya se mandaba otra, cambia a esta. Responde `.screen` o `.failure`.
+    /// Starts sending a display over the video track (nil: the main one, or whichever was
+    /// already being viewed). If another was being sent, switches to this one. Responds `.screen` or `.failure`.
     case startScreen(displayID: UInt32? = nil)
     case stopScreen
-    /// Qué permisos de macOS tiene el agente para compartir la pantalla. Responde `.permissions`.
+    /// Which macOS permissions the agent has for screen sharing. Responds `.permissions`.
     case screenPermissions
-    /// Abre en el Mac el asistente que guía para conceder esos permisos. Responde `.ok`.
+    /// Opens the assistant on the Mac that walks through granting those permissions. Responds `.ok`.
     case showPermissionsAssistant
-    /// Empieza o deja de mandar lo que suena en el Mac por el canal de audio. Responde `.ok`.
+    /// Starts or stops sending the Mac's audio over the audio channel. Responds `.ok`.
     case setMacSound(Bool)
-    /// Empieza o deja de usar lo que llega del micrófono del iPhone como micrófono del Mac
-    /// («Mac Remote» en las apps). Responde `.ok`, o `.failure` si falta instalarlo en el Mac.
+    /// Starts or stops using the iPhone's microphone input as the Mac's microphone
+    /// («Mac Remote» in apps). Responds `.ok`, or `.failure` if it isn't installed on the Mac yet.
     case setPhoneMicrophone(Bool)
-    /// Herramientas fijas del Mac (disco, procesos, memoria, batería, vaciar la papelera), que
-    /// el iPhone abre desde las tarjetas de estado. Responde `.actionResult`.
+    /// Fixed Mac tools (disk, processes, memory, battery, empty the trash), which
+    /// the iPhone opens from the status cards. Responds `.actionResult`.
     case macTool(MacTool)
-    /// Pone texto en el portapapeles del Mac y, con `paste`, lo pega donde esté el cursor (⌘V).
-    /// Solo mientras se ve la pantalla. Responde `.ok`.
+    /// Puts text on the Mac's clipboard and, with `paste`, pastes it at the cursor (⌘V).
+    /// Only while the screen is being viewed. Responds `.ok`.
     case setClipboard(String, paste: Bool)
-    /// Las papeleras del Mac, una por volumen, con lo que ocupan. Responde `.trashes`.
+    /// The Mac's trashes, one per volume, with how much they take up. Responds `.trashes`.
     case trashes
-    /// Vacía la papelera de un volumen (su ruta, de `.trashes`). Responde `.trashEmptied`.
+    /// Empties a volume's trash (its path, from `.trashes`). Responds `.trashEmptied`.
     case emptyTrash(volume: String)
 }
 
 public struct Trash: Codable, Equatable, Sendable, Identifiable {
-    /// Ruta del volumen en el Mac («/», «/Volumes/Disco»).
+    /// Volume path on the Mac («/», «/Volumes/Disco»).
     public var volume: String
-    /// El mismo título que el bloque del volumen en el detalle del disco.
+    /// Same title as the volume's block in the disk detail.
     public var title: String
     public var bytes: UInt64
     public var id: String { volume }
@@ -56,7 +56,7 @@ public struct Trash: Codable, Equatable, Sendable, Identifiable {
 
 public struct TrashEmptied: Codable, Equatable, Sendable {
     public var freed: UInt64
-    /// Lo que no se pudo borrar (en uso o sin permiso).
+    /// What couldn't be deleted (in use or no permission).
     public var remainingItems: Int
 
     public init(freed: UInt64, remainingItems: Int) {
@@ -66,23 +66,23 @@ public struct TrashEmptied: Codable, Equatable, Sendable {
 }
 
 public enum Clipboard {
-    /// Lo que cabe en un mensaje: más que esto no se comparte.
+    /// What fits in a message: anything beyond this isn't shared.
     public static let maxBytes = 64 * 1024
 }
 
-/// Lo que el iPhone puede consultar o hacer desde las tarjetas de estado.
+/// What the iPhone can query or do from the status cards.
 public enum MacTool: String, Codable, Equatable, Sendable, CaseIterable {
-    /// Disco al detalle (ocupación, espacio liberable, estado, papelera, otros discos).
+    /// Disk in detail (usage, purgeable space, health, trash, other disks).
     case diskDetails
-    /// CPU al detalle (uso, núcleos, carga media, temperatura del sistema).
+    /// CPU in detail (usage, cores, load average, system temperature).
     case cpu
-    /// Los procesos que más CPU usan.
+    /// The processes using the most CPU.
     case processes
-    /// Memoria al detalle (presión, desglose como el Monitor de Actividad, swap).
+    /// Memory in detail (pressure, Activity Monitor-style breakdown, swap).
     case memory
-    /// Las apps que más memoria usan.
+    /// The apps using the most memory.
     case memoryProcesses
-    /// Batería: carga, salud, ciclos, consumo, cargador y temperatura.
+    /// Battery: charge, health, cycles, power draw, charger and temperature.
     case battery
 }
 
@@ -100,14 +100,14 @@ public enum ControlResponse: Codable, Equatable, Sendable {
 
 public enum ControlEvent: Codable, Equatable, Sendable {
     case statusChanged(MacStatus)
-    /// El Mac dejó de compartir la pantalla por su cuenta (lo pararon delante del Mac, o falló).
+    /// The Mac stopped sharing the screen on its own (stopped in front of the Mac, or it failed).
     case screenStopped(reason: String)
-    /// Cambiaron las pantallas del Mac (se cerró la tapa, se conectó un monitor…): esta es la
-    /// que se ve ahora, con la lista nueva. `note` explica el cambio si fue a otra pantalla.
+    /// The Mac's displays changed (lid closed, monitor connected…): this is the one
+    /// now being shown, with the new list. `note` explains the change if it moved to another display.
     case screenChanged(ScreenInfo, note: String?)
-    /// El Mac dejó de mandar su sonido (permiso retirado, error…).
+    /// The Mac stopped sending its audio (permission revoked, error…).
     case macSoundStopped(reason: String)
-    /// Se ha copiado texto en el Mac (solo llega mientras se ve la pantalla).
+    /// Text was copied on the Mac (only sent while the screen is being viewed).
     case clipboardChanged(String)
 }
 
@@ -115,7 +115,7 @@ public enum ControlFrame: Codable, Equatable, Sendable {
     case request(id: Int, ControlRequest)
     case response(id: Int, ControlResponse)
     case event(ControlEvent)
-    /// Ratón y teclado: sin respuesta, para no esperar a cada movimiento.
+    /// Mouse and keyboard: no response, so we don't wait on every movement.
     case input(InputEvent)
 
     public func encoded() throws -> Data {
@@ -141,7 +141,7 @@ enum ControlCoding {
     }()
 }
 
-// MARK: - Modelos
+// MARK: - Models
 
 public struct MacStatus: Codable, Equatable, Sendable {
     public struct Battery: Codable, Equatable, Sendable {
@@ -171,7 +171,7 @@ public struct MacStatus: Codable, Equatable, Sendable {
     public var localAddresses: [String]
     public var keepAwake: Bool
     public var sampledAt: Date
-    /// nil si el Mac no lo sabe (o es un agente anterior).
+    /// nil if the Mac doesn't know (or it's an older agent).
     public var fileVault: Bool?
     public var lidClosed: LidClosedMode?
 
@@ -199,20 +199,20 @@ public struct MacStatus: Codable, Equatable, Sendable {
     }
 }
 
-/// Modo tapa cerrada (experimental).
+/// Closed-lid mode (experimental).
 public enum LidClosedMode: String, Codable, Equatable, Sendable {
-    /// No se ha activado el permiso en el Mac (Ajustes → Experimental).
+    /// The permission hasn't been enabled on the Mac (Settings → Experimental).
     case unavailable
     case off
     case on
 }
 
-/// Cuándo apaga el agente el modo tapa cerrada por su cuenta.
+/// When the agent turns closed-lid mode off on its own.
 public enum LidClosedPolicy {
     public static let minimumBattery = 20
 
-    /// Sin cargador y con poca batería se apaga: mejor que el Mac se duerma a que se quede
-    /// sin batería (o se caliente dentro de una funda) sin que nadie lo vea.
+    /// On battery and running low it turns off: better for the Mac to sleep than to run
+    /// out of battery (or overheat inside a case) without anyone noticing.
     public static func shouldTurnOff(battery: MacStatus.Battery?) -> Bool {
         guard let battery, !battery.onACPower else { return false }
         return battery.level <= minimumBattery
@@ -222,9 +222,9 @@ public enum LidClosedPolicy {
 public struct QuickAction: Codable, Equatable, Identifiable, Sendable {
     public var id: String
     public var title: String
-    /// Nombre de un SF Symbol para el icono.
+    /// SF Symbol name for the icon.
     public var symbol: String
-    /// Si es true, el iPhone pide confirmación antes de lanzarla.
+    /// If true, the iPhone asks for confirmation before running it.
     public var confirm: Bool
 
     public init(id: String, title: String, symbol: String, confirm: Bool) {

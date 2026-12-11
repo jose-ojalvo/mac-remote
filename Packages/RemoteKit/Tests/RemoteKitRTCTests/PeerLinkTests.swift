@@ -3,8 +3,8 @@ import Testing
 @testable import RemoteKit
 @testable import RemoteKitRTC
 
-/// Dos PeerLink unidos en el mismo proceso: lo que uno emite por `onSignal` le llega al otro.
-/// Sin servidores STUN: basta con los candidatos locales.
+/// Two PeerLinks wired together in the same process: whatever one emits via `onSignal` reaches the other.
+/// No STUN servers: local candidates are enough.
 @MainActor
 final class Loopback {
     let phone = PeerLink(role: .offerer, iceServers: [])
@@ -13,7 +13,7 @@ final class Loopback {
     var macStates: [PeerLink.State] = []
     var phoneReceived: [Data] = []
     var macReceived: [Data] = []
-    /// Si es true, los candidatos del iPhone llegan al Mac antes que la oferta.
+    /// If true, the iPhone's candidates reach the Mac before the offer.
     var candidatesBeforeOffer = false
     private var heldOffer: SignalMessage?
     private var heldCandidates: [SignalMessage] = []
@@ -36,7 +36,7 @@ final class Loopback {
             case .ice: heldCandidates.append(message)
             default: break
             }
-            // Con la oferta y algún candidato guardados, los mandamos al revés.
+            // Once the offer and at least one candidate are held, send them in reverse order.
             if let offer = heldOffer, !heldCandidates.isEmpty {
                 self.candidatesBeforeOffer = false
                 let candidates = heldCandidates
@@ -106,7 +106,7 @@ final class Loopback {
         try await loop.connect()
         try await loop.mac.handle(.bye)
         #expect(loop.mac.state == .closed)
-        // El iPhone se entera por WebRTC (el canal se cierra).
+        // The iPhone finds out through WebRTC (the channel closes).
         try await waitUntil(timeout: .seconds(20)) { loop.phone.state != .connected }
         loop.phone.close()
     }
@@ -126,9 +126,9 @@ final class Loopback {
         let mac = PeerLink(role: .answerer, iceServers: [])
         var macSignals: [SignalMessage] = []
         mac.onSignal = { macSignals.append($0) }
-        try await phone.handle(.offer(sdp: "v=0"))   // un offerer no acepta ofertas
-        try await mac.handle(.answer(sdp: "v=0"))    // un answerer no acepta respuestas
-        try await mac.start()                        // start solo vale para el offerer
+        try await phone.handle(.offer(sdp: "v=0"))   // an offerer doesn't accept offers
+        try await mac.handle(.answer(sdp: "v=0"))    // an answerer doesn't accept answers
+        try await mac.start()                        // start only applies to the offerer
         #expect(macSignals.isEmpty)
         #expect(mac.state == .new && phone.state == .new)
         phone.close()
@@ -187,7 +187,7 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
     }
 }
 
-/// La pantalla del Mac viaja por la pista de vídeo que ofrece el iPhone.
+/// The Mac's screen travels over the video track the iPhone offers.
 @MainActor
 @Suite(.serialized) struct ScreenVideoTests {
     @Test func theMacScreenReachesThePhoneAsVideo() async throws {

@@ -6,11 +6,11 @@ import os
 
 private let audioLog = Logger(subsystem: "com.joseojalvo.macremote.ios", category: "audio")
 
-/// El audio del iPhone con el Mac: oír lo que suena en el Mac y prestarle el micrófono.
+/// iPhone audio with the Mac: hear what's playing on the Mac and lend it the microphone.
 ///
-/// Sale y entra por donde el iPhone tenga el audio: altavoz, auriculares o AirPods.
-/// Con el micrófono encendido usa el modo de llamada de iOS (cancelación de eco), y el
-/// sonido del Mac pasa a ir por el mismo motor para que el eco se cancele.
+/// Goes out and comes in wherever the iPhone has its audio: speaker, headphones or AirPods.
+/// With the microphone on it uses iOS's call mode (echo cancellation), and the
+/// Mac's sound switches to the same engine so the echo gets cancelled.
 @MainActor
 final class PhoneAudio {
     private(set) var hearing = false
@@ -18,19 +18,19 @@ final class PhoneAudio {
 
     private var engine = AVAudioEngine()
     private var playback: AudioPlayback?
-    /// La conexión por la que va el audio. Se lee desde el hilo del micrófono, por eso va en una caja.
+    /// The connection the audio goes through. Read from the microphone thread, hence the box.
     private let lane = LaneBox()
     private let encodeQueue = DispatchQueue(label: "com.joseojalvo.macremote.mic", qos: .userInteractive)
     private var observers: [NSObjectProtocol] = []
     private var engineObserver: NSObjectProtocol?
 
-    // Rehacer el motor lo cambia, y cada cambio avisa: sin freno, se rehace en bucle y el
-    // iPhone se arrastra. Se ignoran los avisos que provoca la propia app, se agrupan los
-    // que llegan juntos y, si aun así no para, se deja de insistir.
+    // Rebuilding the engine changes it, and every change sends a notification: unchecked, it rebuilds in a loop and the
+    // iPhone crawls. Notifications caused by the app itself are ignored, ones arriving together
+    // are grouped and, if it still doesn't stop, we give up.
     private var quietUntil = Date.distantPast
     private var pendingRebuild: Task<Void, Never>?
     private var recentRebuilds: [Date] = []
-    /// Veces que se ha rehecho el motor (para las pruebas y el registro).
+    /// Times the engine has been rebuilt (for tests and logging).
     private(set) var rebuildCount = 0
     private var usesVoiceProcessing = false
     private var testTone: DispatchSourceTimer?
@@ -39,15 +39,15 @@ final class PhoneAudio {
 
     init() {
         let center = NotificationCenter.default
-        // Una llamada de teléfono o Siri cortan el audio: al terminar, se recupera solo.
+        // A phone call or Siri cuts the audio: when it ends, it recovers on its own.
         observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             let ended = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt).flatMap(AVAudioSession.InterruptionType.init) == .ended
             Task { @MainActor in if ended { self?.rebuild() } }
         })
     }
 
-    /// Engancha el audio a una conexión nueva (tras un corte, por ejemplo). No rehace el motor:
-    /// solo cambia por dónde salen y entran los paquetes.
+    /// Hooks the audio to a new connection (after a drop, for example). Doesn't rebuild the engine:
+    /// it only changes where packets go out and come in.
     func attach(_ newLane: AudioLane) {
         guard newLane !== lane.value else { return }
         lane.value?.onPacket(nil)
@@ -75,9 +75,9 @@ final class PhoneAudio {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    // MARK: - Motor
+    // MARK: - Engine
 
-    /// Conectar o quitar los AirPods cambia el formato del micrófono y para el motor: hay que rehacerlo.
+    /// Connecting or removing AirPods changes the microphone format and stops the engine: it has to be rebuilt.
     private func engineConfigurationChanged() {
         guard isActive, Date() >= quietUntil else { return }
         pendingRebuild?.cancel()
@@ -112,8 +112,8 @@ final class PhoneAudio {
         engineObserver = nil
         if usesVoiceProcessing {
             engine.inputNode.removeTap(onBus: 0)
-            // Un motor tirado con la cancelación de eco puesta deja la sesión de audio a medias
-            // y el siguiente no arranca (-10851).
+            // An engine discarded with echo cancellation on leaves the audio session half set up
+            // and the next one won't start (-10851).
             try? engine.inputNode.setVoiceProcessingEnabled(false)
             usesVoiceProcessing = false
         } else if talking || engine.isRunning {
@@ -129,7 +129,7 @@ final class PhoneAudio {
     private func configure() throws {
         teardown()
         rebuildCount += 1
-        // Lo que cambie mientras se configura (y justo después) lo ha provocado la app.
+        // Whatever changes while configuring (and right after) was caused by the app.
         quietUntil = .distantFuture
         defer { quietUntil = Date().addingTimeInterval(1) }
         guard isActive else {
@@ -138,10 +138,10 @@ final class PhoneAudio {
         }
         let session = AVAudioSession.sharedInstance()
         if talking {
-            // Modo llamada: micrófono de los AirPods (manos libres) y cancelación de eco.
+            // Call mode: AirPods microphone (hands-free) and echo cancellation.
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP, .defaultToSpeaker])
         } else {
-            // Solo oír: calidad de música por los AirPods.
+            // Listen only: music quality over AirPods.
             try session.setCategory(.playback, mode: .default, options: [])
         }
         try session.setPreferredIOBufferDuration(0.01)
@@ -151,7 +151,7 @@ final class PhoneAudio {
             let input = engine.inputNode
             let format = input.outputFormat(forBus: 0)
             if format.sampleRate == 0, ProcessInfo.processInfo.arguments.contains("-uiTestReset") {
-                // Simulador sin micrófono: un motor nuevo que no lo toque, y un tono hace de voz.
+                // Simulator without a microphone: a new engine that doesn't touch it, and a tone stands in for voice.
                 engine = AVAudioEngine()
                 startTestTone()
             } else {
@@ -159,11 +159,11 @@ final class PhoneAudio {
                     try input.setVoiceProcessingEnabled(true)
                     usesVoiceProcessing = true
                 } catch {
-                    // Sin cancelación de eco se oye algo de eco en la llamada, pero se puede hablar.
+                    // Without echo cancellation there's some echo on the call, but you can talk.
                     audioLog.error("Sin cancelación de eco: \(error.localizedDescription, privacy: .public)")
                 }
                 try installMicrophoneTap()
-                // En las pruebas, el simulador no oye nada por el micrófono: un tono hace de voz.
+                // In tests the simulator hears nothing through the microphone: a tone stands in for voice.
                 if ProcessInfo.processInfo.arguments.contains("-uiTestReset") { startTestTone() }
             }
         }
@@ -174,7 +174,7 @@ final class PhoneAudio {
             self.playback = playback
             lane.value?.onPacket { packet in playback.play(packet) }
         } else {
-            // Sin nada que oír, el motor necesita una salida conectada para arrancar.
+            // With nothing to hear, the engine needs a connected output to start.
             _ = engine.mainMixerNode
         }
         engine.prepare()
@@ -184,7 +184,7 @@ final class PhoneAudio {
             audioLog.error("No arranca el audio (oír \(self.hearing), hablar \(self.talking)): \(error.localizedDescription, privacy: .public)")
             throw error
         }
-        // Solo los avisos de este motor; los de otros (o de motores ya tirados) no cuentan.
+        // Only this engine's notifications; those from others (or from discarded engines) don't count.
         engineObserver = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
         ) { [weak self] _ in
@@ -195,7 +195,7 @@ final class PhoneAudio {
 
     private func installMicrophoneTap() throws {
         let input = engine.inputNode
-        // El formato del micrófono tal como queda tras activar la cancelación de eco.
+        // The microphone format as it ends up after enabling echo cancellation.
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
             throw RemoteError.remote("El iPhone no tiene micrófono disponible ahora mismo.")
@@ -206,7 +206,7 @@ final class PhoneAudio {
         let queue = encodeQueue
         let lane = self.lane
         input.installTap(onBus: 0, bufferSize: 960, format: nil) { buffer, _ in
-            // El tap reutiliza el búfer: se copia antes de pasarlo a otra cola.
+            // The tap reuses the buffer: copy it before handing it to another queue.
             guard let copy = buffer.copy() as? AVAudioPCMBuffer else { return }
             queue.async {
                 guard let target = lane.value else { return }
@@ -215,7 +215,7 @@ final class PhoneAudio {
         }
     }
 
-    /// Solo para las pruebas sin micrófono: 20 ms de tono cada 20 ms, como si alguien hablara.
+    /// Only for tests without a microphone: 20 ms of tone every 20 ms, as if someone were speaking.
     private func startTestTone() {
         guard let encoder = OpusEncoder(stream: .phoneMicrophone) else { return }
         let lane = self.lane
@@ -237,7 +237,7 @@ final class PhoneAudio {
         testTone = timer
     }
 
-    /// Por dónde suena ahora (para enseñarlo: «AirPods de Jose», «Altavoz»…).
+    /// Where it's playing now (to show it: «AirPods de Ana» (Ana's AirPods), «Altavoz» (Speaker)…).
     var routeName: String {
         AVAudioSession.sharedInstance().currentRoute.outputs.first?.portName ?? "iPhone"
     }
@@ -245,7 +245,7 @@ final class PhoneAudio {
 
 extension AVAudioPCMBuffer: @retroactive @unchecked Sendable {}
 
-/// Referencia a la conexión que se puede leer desde cualquier hilo.
+/// Reference to the connection that can be read from any thread.
 private final class LaneBox: @unchecked Sendable {
     private let lock = NSLock()
     private weak var _value: AudioLane?

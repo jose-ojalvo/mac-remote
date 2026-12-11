@@ -63,7 +63,7 @@ struct MenuContentView: View {
                     NSApp.terminate(nil)
                 }
             }
-            // Las filas llevan su propio margen para el resaltado: así el texto sigue alineado.
+            // Rows carry their own margin for the highlight: that way the text stays aligned.
             .padding(.horizontal, -8)
         }
         .padding(16)
@@ -91,8 +91,8 @@ struct MenuContentView: View {
         }
     }
 
-    /// Siempre a la vista mientras alguien mira la pantalla, oye el sonido o habla por el
-    /// micrófono, con un botón para cortarlo todo.
+    /// Always visible while someone is viewing the screen, listening to the sound or talking through the
+    /// microphone, with a button to cut it all off.
     private var screenSharing: some View {
         HStack(spacing: 10) {
             Image(systemName: store.screenViewers.isEmpty ? "speaker.wave.2.fill" : "eye.fill")
@@ -161,7 +161,7 @@ struct MenuContentView: View {
     }
 }
 
-/// Cierra el menú de la barra (como hace un menú de macOS al elegir una opción).
+/// Closes the menu bar menu (as a macOS menu does when you choose an option).
 @MainActor
 func closeMenu() {
     NSApp.windows.first { $0.isVisible && String(describing: type(of: $0)).contains("MenuBarExtra") }?.close()
@@ -183,7 +183,7 @@ private struct MenuButton: View {
     }
 }
 
-/// Fila de menú: se resalta al pasar el ratón y se oscurece al pulsar, como en macOS.
+/// Menu row: highlights on hover and darkens when pressed, like in macOS.
 struct MenuRowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Row(configuration: configuration)
@@ -213,7 +213,7 @@ struct MenuRowStyle: ButtonStyle {
     }
 }
 
-/// Quitar un iPhone: gris en reposo, rojo al pasar por encima.
+/// Remove an iPhone: gray at rest, red on hover.
 private struct RemoveButton: View {
     let action: () -> Void
     @State private var hovering = false

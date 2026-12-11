@@ -1,10 +1,10 @@
 import SwiftUI
 
-// Liquid Glass en iOS 26 o posterior; en versiones anteriores, el aspecto de siempre.
-// Solo para controles y lo que flota sobre el contenido (como pide Apple), no para tarjetas de datos.
+// Liquid Glass on iOS 26 or later; on earlier versions, the usual look.
+// Only for controls and things floating over the content (as Apple asks), not for data cards.
 
 extension View {
-    /// Botón principal de la pantalla.
+    /// Primary button on the screen.
     @ViewBuilder
     func prominentButtonStyle() -> some View {
         if #available(iOS 26, *) {
@@ -14,7 +14,7 @@ extension View {
         }
     }
 
-    /// Botón secundario.
+    /// Secondary button.
     @ViewBuilder
     func secondaryButtonStyle() -> some View {
         if #available(iOS 26, *) {
@@ -24,8 +24,8 @@ extension View {
         }
     }
 
-    /// Fondo de algo que flota sobre la pantalla del Mac: cristal tintado (para leerse sobre
-    /// cualquier imagen) o, sin Liquid Glass, negro translúcido.
+    /// Background for something floating over the Mac's screen: tinted glass (so it reads over
+    /// any image) or, without Liquid Glass, translucent black.
     @ViewBuilder
     func floatingGlass<S: Shape>(in shape: S, darkness: Double = 0.45, interactive: Bool = false) -> some View {
         if #available(iOS 26, *) {
@@ -36,7 +36,7 @@ extension View {
         }
     }
 
-    /// Barra de controles (la de teclas especiales).
+    /// Control bar (the special-keys bar).
     @ViewBuilder
     func barGlass() -> some View {
         if #available(iOS 26, *) {

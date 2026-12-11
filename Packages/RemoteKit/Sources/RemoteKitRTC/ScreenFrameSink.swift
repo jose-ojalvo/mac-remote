@@ -2,9 +2,9 @@ import CoreVideo
 import Foundation
 import WebRTC
 
-/// Mete fotogramas (CVPixelBuffer) en la pista de vídeo de la pantalla.
+/// Feeds frames (CVPixelBuffer) into the screen's video track.
 ///
-/// Se puede llamar desde cualquier hilo: lo usa la cola de ScreenCaptureKit en el Mac.
+/// Callable from any thread: the Mac's ScreenCaptureKit queue uses it.
 public final class ScreenFrameSink: @unchecked Sendable {
     private let source: RTCVideoSource
     private let capturer: RTCVideoCapturer
@@ -14,14 +14,14 @@ public final class ScreenFrameSink: @unchecked Sendable {
         capturer = RTCVideoCapturer(delegate: source)
     }
 
-    /// `timestampNs`: reloj monótono en nanosegundos (p. ej. el de la muestra de captura).
+    /// `timestampNs`: monotonic clock in nanoseconds (e.g. the capture sample's).
     public func push(_ pixelBuffer: CVPixelBuffer, timestampNs: Int64) {
         let buffer = RTCCVPixelBuffer(pixelBuffer: pixelBuffer)
         let frame = RTCVideoFrame(buffer: buffer, rotation: ._0, timeStampNs: timestampNs)
         source.capturer(capturer, didCapture: frame)
     }
 
-    /// Fotograma de un color (NV12): para pruebas y para el agente en modo de pruebas.
+    /// Solid-color frame (NV12): for tests and for the agent in test mode.
     public static func solidFrame(width: Int, height: Int, luma: UInt8) -> CVPixelBuffer? {
         var buffer: CVPixelBuffer?
         let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary
@@ -38,7 +38,7 @@ public final class ScreenFrameSink: @unchecked Sendable {
     }
 }
 
-/// Cuenta los fotogramas que llegan por una pista (pruebas y diagnóstico).
+/// Counts the frames arriving on a track (tests and diagnostics).
 public final class FrameCounter: NSObject, RTCVideoRenderer, @unchecked Sendable {
     private let lock = NSLock()
     private var _count = 0

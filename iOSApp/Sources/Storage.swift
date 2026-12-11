@@ -3,8 +3,8 @@ import RemoteKit
 import Security
 import UIKit
 
-/// Clave privada del iPhone, guardada en el llavero solo para este dispositivo
-/// (no se copia a iCloud ni a copias de seguridad de otro iPhone).
+/// The iPhone's private key, stored in the keychain for this device only
+/// (not copied to iCloud or to another iPhone's backups).
 enum PhoneIdentityStore {
     private static let service = "com.joseojalvo.macremote.identity"
 
@@ -36,7 +36,7 @@ enum PhoneIdentityStore {
     }
 }
 
-/// Un Mac con el que este iPhone está emparejado.
+/// A Mac this iPhone is paired with.
 struct PairedMac: Codable, Identifiable, Equatable {
     var id: String { DeviceIdentity.deviceID(for: publicKey) }
     var publicKey: Data

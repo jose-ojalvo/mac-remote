@@ -7,8 +7,8 @@ import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "microphone")
 
-/// El micrófono del iPhone hecho micrófono del Mac: lo que llega se reproduce en el
-/// dispositivo virtual «Mac Remote (iPhone)», que las apps (Teams, Zoom…) ven como micrófono.
+/// The iPhone's microphone turned into the Mac's microphone: what arrives is played on the
+/// virtual device «Mac Remote (iPhone)», which apps (Teams, Zoom…) see as a microphone.
 @MainActor
 final class MicrophoneBridge {
     static let deviceUID = "MacRemoteMic_UID"
@@ -20,7 +20,7 @@ final class MicrophoneBridge {
     private(set) var user: String?
     private var receivedFirst = false
 
-    /// El dispositivo, si coreaudiod lo ha cargado.
+    /// The device, if coreaudiod has loaded it.
     static var deviceID: AudioObjectID? {
         var uid: CFString = deviceUID as CFString
         var device = AudioObjectID(kAudioObjectUnknown)
@@ -44,7 +44,7 @@ final class MicrophoneBridge {
 
     func start(for phoneID: String, lane: AudioLane) throws {
         guard Self.isInstalled else { throw Self.error(Self.notInstalled) }
-        // Un solo iPhone a la vez: el último que lo pide.
+        // Only one iPhone at a time: the last one to ask.
         stop()
         user = phoneID
         self.lane = lane
@@ -91,10 +91,10 @@ final class MicrophoneBridge {
         InputInjector.recordForTests("microphone stop")
     }
 
-    // MARK: - Instalar
+    // MARK: - Install
 
-    /// Copia el controlador a /Library/Audio/Plug-Ins/HAL y reinicia el audio del Mac.
-    /// macOS pide la contraseña de administrador (la escribe la persona, no la app).
+    /// Copies the driver to /Library/Audio/Plug-Ins/HAL and restarts the Mac's audio.
+    /// macOS asks for the administrator password (the person types it, not the app).
     static func install() async throws {
         guard let bundled = Bundle.main.url(forResource: "MacRemoteMic", withExtension: "driver") else {
             throw error("Esta copia de Mac Remote no lleva el micrófono virtual.")
@@ -107,7 +107,7 @@ final class MicrophoneBridge {
         /usr/bin/killall coreaudiod || true
         """
         try await runAsAdministrator(script, prompt: "Mac Remote quiere instalar el micrófono «Mac Remote (iPhone)».")
-        // coreaudiod tarda un momento en volver y cargar el controlador.
+        // coreaudiod takes a moment to come back and load the driver.
         for _ in 0..<20 where deviceID == nil {
             try? await Task.sleep(for: .milliseconds(500))
         }

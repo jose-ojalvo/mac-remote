@@ -1,7 +1,7 @@
-// Pruebas del servidor de enlace.
+// Signaling server tests.
 //
-// Sin SIGNALING_URL arranca `wrangler dev` en local. Con SIGNALING_URL=https://… prueba el
-// servidor desplegado (las mismas comprobaciones, salvo la de llenar una sala).
+// Without SIGNALING_URL it starts `wrangler dev` locally. With SIGNALING_URL=https://… it tests the
+// deployed server (the same checks, except the one that fills up a room).
 import { spawn } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import http from "node:http";
@@ -29,14 +29,14 @@ before(async () => {
     } catch {}
     await sleep(300);
   }
-  throw new Error("El servidor no arrancó");
+  throw new Error("The server didn't start");
 });
 
 after(() => {
   if (wrangler) process.kill(-wrangler.pid, "SIGTERM");
 });
 
-// MARK: - Ayudas
+// MARK: - Helpers
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -58,7 +58,7 @@ function wsURL(params) {
   return `${BASE.replace(/^http/, "ws")}/ws?${params}`;
 }
 
-/** Hace el handshake a mano para poder leer el código HTTP cuando se rechaza. */
+/** Does the handshake by hand so the HTTP status can be read when it's rejected. */
 async function handshakeStatus(params, headers = {}) {
   return (await handshake(params, headers)).status;
 }
@@ -143,16 +143,16 @@ class Client {
         const i = this.waiters.indexOf(waiter);
         if (i >= 0) {
           this.waiters.splice(i, 1);
-          reject(new Error(`Sin mensaje esperado en ${timeout} ms. Recibidos: ${JSON.stringify(this.messages)}`));
+          reject(new Error(`Expected message not received within ${timeout} ms. Received: ${JSON.stringify(this.messages)}`));
         }
       }, timeout);
     });
   }
 
-  /** Comprueba que NO llega un mensaje que cumpla `match` en `ms`. */
+  /** Checks that NO message matching `match` arrives within `ms`. */
   async nothing(match = () => true, ms = 600) {
     await sleep(ms);
-    assert.equal(this.messages.filter(match).length, 0, `Mensaje inesperado: ${JSON.stringify(this.messages)}`);
+    assert.equal(this.messages.filter(match).length, 0, `Unexpected message: ${JSON.stringify(this.messages)}`);
   }
 
   send(payload) {
@@ -169,7 +169,7 @@ const isPresence = (peer, online) => (m) => m.type === "presence" && m.peer === 
 const isNotPaired = (m) => m.type === "error" && m.code === "not-paired";
 const randomPass = () => randomBytes(32).toString("hex");
 
-/** Conecta el Mac y le dice al servidor qué iPhones admite y si hay un emparejamiento abierto. */
+/** Connects the Mac and tells the server which iPhones it allows and whether a pairing is open. */
 async function openRoom(mac, allowed = [], pairing = null) {
   const m = await Client.open(mac, mac.id, "mac");
   await configure(m, allowed, pairing);
@@ -181,17 +181,17 @@ async function configure(m, allowed = [], pairing = null) {
   await m.next((x) => x.type === "room-ok");
 }
 
-/** Abre un iPhone que el servidor rechaza: debe recibir not-paired y cerrarse con 4003. */
+/** Opens an iPhone the server rejects: it must get not-paired and be closed with 4003. */
 async function expectRefused(dev, room, options) {
   const c = await Client.open(dev, room, "phone", options);
   await c.next(isNotPaired);
   assert.equal((await c.closed).code, 4003);
 }
 
-// MARK: - Rutas
+// MARK: - Routes
 
-describe("rutas HTTP", () => {
-  test("/time da la hora del servidor", async () => {
+describe("HTTP routes", () => {
+  test("/time returns the server time", async () => {
     const before = Date.now();
     const res = await fetch(`${BASE}/time`);
     assert.equal(res.status, 200);
@@ -199,22 +199,22 @@ describe("rutas HTTP", () => {
     assert.ok(Math.abs(now - before) < 10_000, `${now} vs ${before}`);
   });
 
-  test("health responde ok", async () => {
+  test("health answers ok", async () => {
     const res = await fetch(`${BASE}/health`);
     assert.equal(res.status, 200);
     assert.equal(await res.text(), "ok");
   });
 
-  test("ruta desconocida da 404", async () => {
+  test("unknown route returns 404", async () => {
     assert.equal((await fetch(`${BASE}/otra`)).status, 404);
   });
 
-  test("/ws sin WebSocket da 426", async () => {
+  test("/ws without WebSocket returns 426", async () => {
     const mac = device();
     assert.equal((await fetch(`${BASE}/ws?${authParams(mac, mac.id, "mac")}`)).status, 426);
   });
 
-  test("parámetros inválidos dan 400", async () => {
+  test("invalid parameters return 400", async () => {
     const mac = device();
     for (const [room, id, role] of [
       ["corto", mac.id, "mac"],
@@ -227,46 +227,46 @@ describe("rutas HTTP", () => {
     }
   });
 
-  test("un Mac no puede entrar en una sala ajena", async () => {
+  test("a Mac can't join someone else's room", async () => {
     const mac = device();
     const other = device();
     assert.equal(await handshakeStatus(authParams(mac, other.id, "mac")), 403);
   });
 });
 
-// MARK: - Autenticación
+// MARK: - Authentication
 
-describe("firma al conectar", () => {
-  test("acepta la firma correcta", async () => {
+describe("signature on connect", () => {
+  test("accepts a valid signature", async () => {
     const mac = device();
     assert.equal(await handshakeStatus(authParams(mac, mac.id, "mac")), 101);
   });
 
-  test("rechaza sin firma", async () => {
+  test("rejects a missing signature", async () => {
     const mac = device();
     assert.equal(await handshakeStatus(new URLSearchParams({ room: mac.id, id: mac.id, role: "mac" })), 401);
   });
 
-  test("rechaza ocupar el id de otro Mac con otra clave", async () => {
+  test("rejects taking another Mac's id with a different key", async () => {
     const victim = device();
     const attacker = device();
-    // Firma válida del atacante, pero su clave no corresponde al id de la víctima.
+    // Valid signature from the attacker, but their key doesn't match the victim's id.
     const params = authParams(attacker, victim.id, "mac", { idOverride: victim.id });
     assert.equal(await handshakeStatus(params), 401);
   });
 
-  test("rechaza la clave de la víctima firmada por otro", async () => {
+  test("rejects the victim's key signed by someone else", async () => {
     const victim = device();
     const attacker = device();
     const params = authParams(victim, victim.id, "mac", { signer: attacker });
     assert.equal(await handshakeStatus(params), 401);
   });
 
-  test("rechaza una firma de otra sala o de otro rol", async () => {
+  test("rejects a signature for another room or role", async () => {
     const mac = device();
     const phone = device();
     const params = authParams(phone, mac.id, "phone");
-    params.set("role", "mac"); // reutiliza la firma con otro rol
+    params.set("role", "mac"); // reuses the signature with a different role
     params.set("room", phone.id);
     assert.equal(await handshakeStatus(params), 401);
 
@@ -276,18 +276,18 @@ describe("firma al conectar", () => {
     assert.equal(await handshakeStatus(moved), 401);
   });
 
-  test("rechaza horas fuera de margen (y dice que es la hora) y acepta dentro", async () => {
+  test("rejects out-of-window timestamps (and says it's the clock) and accepts in-window ones", async () => {
     const mac = device();
     for (const ts of [Date.now() - 200_000, Date.now() + 200_000]) {
       assert.deepEqual(await handshake(authParams(mac, mac.id, "mac", { ts })), { status: 401, body: "Clock skew" });
     }
-    // Con una firma falsa no se revela nada de la hora.
+    // With a forged signature nothing about the clock is revealed.
     const forged = authParams(mac, mac.id, "mac", { ts: Date.now() - 200_000, signer: device() });
     assert.deepEqual(await handshake(forged), { status: 401, body: "Bad signature" });
     assert.equal(await handshakeStatus(authParams(mac, mac.id, "mac", { ts: Date.now() - 60_000 })), 101);
   });
 
-  test("rechaza claves y firmas mal formadas", async () => {
+  test("rejects malformed keys and signatures", async () => {
     const mac = device();
     for (const [name, value] of [
       ["key", "!!"],
@@ -304,13 +304,13 @@ describe("firma al conectar", () => {
   });
 });
 
-// MARK: - Presencia y reenvío
+// MARK: - Presence and relaying
 
-describe("sala", () => {
-  test("presencia: iPhone emparejado antes que el Mac, el Mac llega y se va", async () => {
+describe("room", () => {
+  test("presence: paired iPhone arrives before the Mac, the Mac joins and leaves", async () => {
     const mac = device();
     const phone = device();
-    // El Mac ya configuró la sala en otra conexión: queda guardado aunque se vaya.
+    // The Mac already configured the room on another connection: it persists even after it leaves.
     await (await openRoom(mac, [phone])).close();
     const p = await Client.open(phone, mac.id, "phone");
     assert.deepEqual(await p.next(), { type: "presence", peer: null, online: false });
@@ -324,7 +324,7 @@ describe("sala", () => {
     await p.close();
   });
 
-  test("presencia: iPhone que llega con el Mac ya dentro, y que se va", async () => {
+  test("presence: iPhone arrives with the Mac already in, then leaves", async () => {
     const mac = device();
     const phone = device();
     const m = await openRoom(mac, [phone]);
@@ -336,7 +336,7 @@ describe("sala", () => {
     await m.close();
   });
 
-  test("reenvía entre Mac e iPhone en los dos sentidos, sin tocar los datos", async () => {
+  test("relays between Mac and iPhone in both directions without touching the data", async () => {
     const mac = device();
     const phone = device();
     const m = await openRoom(mac, [phone]);
@@ -353,7 +353,7 @@ describe("sala", () => {
     await p.close();
   });
 
-  test("un iPhone no puede hablar con otro iPhone", async () => {
+  test("an iPhone can't talk to another iPhone", async () => {
     const mac = device();
     const a = device();
     const b = device();
@@ -367,7 +367,7 @@ describe("sala", () => {
     await pb.close();
   });
 
-  test("destinatario ausente da peer-offline", async () => {
+  test("absent recipient returns peer-offline", async () => {
     const mac = device();
     const phone = device();
     await (await openRoom(mac, [phone])).close();
@@ -377,7 +377,7 @@ describe("sala", () => {
     await p.close();
   });
 
-  test("las salas están aisladas", async () => {
+  test("rooms are isolated", async () => {
     const macA = device();
     const macB = device();
     const phone = device();
@@ -391,7 +391,7 @@ describe("sala", () => {
     await Promise.all([a.close(), b.close(), p.close()]);
   });
 
-  test("mensajes inválidos dan error y no cortan la conexión", async () => {
+  test("invalid messages return an error without dropping the connection", async () => {
     const mac = device();
     const m = await Client.open(mac, mac.id, "mac");
     m.send("{no es json");
@@ -404,13 +404,13 @@ describe("sala", () => {
     assert.equal((await m.next((x) => x.type === "error")).code, "bad-message");
     m.send({ type: "signal", to: mac.id, data: "x".repeat(70 * 1024) });
     assert.equal((await m.next((x) => x.type === "error")).code, "bad-message");
-    // Sigue viva.
+    // Still alive.
     m.send("ping");
     assert.equal(await m.next((x) => x === "pong"), "pong");
     await m.close();
   });
 
-  test("ping recibe pong", async () => {
+  test("ping gets pong", async () => {
     const mac = device();
     const phone = device();
     await (await openRoom(mac, [phone])).close();
@@ -420,7 +420,7 @@ describe("sala", () => {
     await p.close();
   });
 
-  test("una reconexión sustituye a la anterior sin anunciar desconexión", async () => {
+  test("a reconnection replaces the previous one without announcing a disconnect", async () => {
     const mac = device();
     const phone = device();
     await (await openRoom(mac, [phone])).close();
@@ -431,14 +431,14 @@ describe("sala", () => {
     assert.equal((await m1.closed).code, 4000);
     await p.next(isPresence(mac.id, true));
     await p.nothing(isPresence(mac.id, false), 800);
-    // Los mensajes llegan a la conexión nueva.
+    // Messages reach the new connection.
     p.send({ type: "signal", to: mac.id, data: 1 });
     await m2.next((x) => x.type === "signal");
     await m2.close();
     await p.close();
   });
 
-  test("quien inunda la sala a mensajes es desconectado", async () => {
+  test("whoever floods the room with messages is disconnected", async () => {
     const mac = device();
     const phone = device();
     const m = await openRoom(mac, [phone]);
@@ -446,7 +446,7 @@ describe("sala", () => {
     await p.next(isPresence(mac.id, true));
     for (let i = 0; i < 200; i++) p.send({ type: "signal", to: mac.id, data: i });
     assert.equal((await p.closed).code, 4008);
-    // El Mac recibió como mucho el límite y sigue conectado.
+    // The Mac received at most the limit and is still connected.
     await sleep(300);
     assert.ok(m.messages.filter((x) => x.type === "signal").length <= 120);
     m.send("ping");
@@ -454,7 +454,7 @@ describe("sala", () => {
     await m.close();
   });
 
-  test("un Mac no puede mandar a otro Mac ni a sí mismo", async () => {
+  test("a Mac can't send to another Mac or to itself", async () => {
     const mac = device();
     const m = await Client.open(mac, mac.id, "mac");
     m.send({ type: "signal", to: mac.id, data: {} });
@@ -463,10 +463,10 @@ describe("sala", () => {
   });
 });
 
-// MARK: - Quién puede entrar en la sala
+// MARK: - Who can join the room
 
-describe("acceso a la sala", () => {
-  test("un iPhone que el Mac no admite no entra, ni antes de que el Mac configure su sala", async () => {
+describe("room access", () => {
+  test("an iPhone the Mac doesn't allow can't join, not even before the Mac configures its room", async () => {
     const mac = device();
     await expectRefused(device(), mac.id);
     const m = await openRoom(mac, [device()]);
@@ -475,19 +475,19 @@ describe("acceso a la sala", () => {
     await m.close();
   });
 
-  test("conocer el id del Mac no basta para llenar su sala", { skip: REMOTE }, async () => {
+  test("knowing the Mac's id isn't enough to fill its room", { skip: REMOTE }, async () => {
     const mac = device();
     const owner = device();
     const m = await openRoom(mac, [owner]);
-    // Veinte claves nuevas, todas firmadas correctamente: ninguna entra.
+    // Twenty new keys, all correctly signed: none get in.
     await Promise.all(Array.from({ length: 20 }, () => expectRefused(device(), mac.id)));
-    // El dueño sigue entrando sin problema.
+    // The owner still gets in without trouble.
     const p = await Client.open(owner, mac.id, "phone");
     await p.next(isPresence(mac.id, true));
     await Promise.all([p.close(), m.close()]);
   });
 
-  test("durante un emparejamiento entra quien tiene la contraseña del QR, y nadie más", async () => {
+  test("during pairing, whoever has the QR password gets in, and nobody else", async () => {
     const mac = device();
     const pass = randomPass();
     const m = await openRoom(mac, [], { pass, ttl: 60_000 });
@@ -500,7 +500,7 @@ describe("acceso a la sala", () => {
     p.send({ type: "signal", to: mac.id, data: "pairRequest" });
     await m.next((x) => x.type === "signal" && x.from === newcomer.id);
 
-    // El Mac lo acepta: pasa a la lista y se queda aunque se cierre el emparejamiento.
+    // The Mac accepts it: it joins the list and stays even after pairing closes.
     await configure(m, [newcomer], null);
     await p.nothing(isNotPaired, 300);
     p.send({ type: "signal", to: mac.id, data: "offer" });
@@ -508,7 +508,7 @@ describe("acceso a la sala", () => {
     await Promise.all([p.close(), m.close()]);
   });
 
-  test("al cerrarse el emparejamiento se echa a quien no se emparejó", async () => {
+  test("when pairing closes, whoever didn't pair is kicked out", async () => {
     const mac = device();
     const pass = randomPass();
     const m = await openRoom(mac, [], { pass, ttl: 60_000 });
@@ -520,7 +520,7 @@ describe("acceso a la sala", () => {
     await m.close();
   });
 
-  test("un emparejamiento nuevo invalida la contraseña del anterior", async () => {
+  test("a new pairing invalidates the previous one's password", async () => {
     const mac = device();
     const oldPass = randomPass();
     const m = await openRoom(mac, [], { pass: oldPass, ttl: 60_000 });
@@ -532,7 +532,7 @@ describe("acceso a la sala", () => {
     await m.close();
   });
 
-  test("la contraseña caduca sola aunque el Mac no avise", async () => {
+  test("the password expires on its own even if the Mac doesn't say so", async () => {
     const mac = device();
     const pass = randomPass();
     const m = await openRoom(mac, [], { pass, ttl: 1_000 });
@@ -540,14 +540,14 @@ describe("acceso a la sala", () => {
     await early.next(isPresence(mac.id, true));
     await sleep(1_300);
     await expectRefused(device(), mac.id, { pair: pass });
-    // Quien entró a tiempo pierde la sala con su siguiente mensaje.
+    // Whoever got in in time loses the room on their next message.
     early.send({ type: "signal", to: mac.id, data: {} });
     await early.next(isNotPaired);
     assert.equal((await early.closed).code, 4003);
     await m.close();
   });
 
-  test("como mucho dos iPhones sin emparejar a la vez", { skip: REMOTE }, async () => {
+  test("at most two unpaired iPhones at a time", { skip: REMOTE }, async () => {
     const mac = device();
     const pass = randomPass();
     const m = await openRoom(mac, [], { pass, ttl: 60_000 });
@@ -556,13 +556,13 @@ describe("acceso a la sala", () => {
     const params = authParams(device(), mac.id, "phone");
     params.set("pair", pass);
     assert.equal(await handshakeStatus(params), 429);
-    // El mismo iPhone puede sustituir su propia conexión.
+    // The same iPhone can replace its own connection.
     const again = await Client.open(first, mac.id, "phone", { pair: pass });
     await again.next(isPresence(mac.id, true));
     await Promise.all([again.close(), clients[1].close(), m.close()]);
   });
 
-  test("quitar un iPhone de la lista lo echa al momento", async () => {
+  test("removing an iPhone from the list kicks it out immediately", async () => {
     const mac = device();
     const phone = device();
     const m = await openRoom(mac, [phone]);
@@ -575,7 +575,7 @@ describe("acceso a la sala", () => {
     await m.close();
   });
 
-  test("solo el Mac configura su sala, y con datos válidos", async () => {
+  test("only the Mac configures its room, and only with valid data", async () => {
     const mac = device();
     const phone = device();
     const m = await openRoom(mac, [phone]);
@@ -596,7 +596,7 @@ describe("acceso a la sala", () => {
       m.send({ type: "room", ...bad });
       assert.equal((await m.next((x) => x.type === "error")).code, "bad-message", JSON.stringify(bad).slice(0, 80));
     }
-    // Lo inválido no ha cambiado nada: el iPhone sigue dentro.
+    // The invalid data changed nothing: the iPhone is still in.
     await p.nothing(isNotPaired, 300);
     assert.equal(await handshakeStatus(new URLSearchParams({ ...Object.fromEntries(authParams(phone, mac.id, "phone")), pair: "no-hex" })), 400);
     await Promise.all([p.close(), m.close()]);

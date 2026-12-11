@@ -2,8 +2,8 @@
 import UIKit
 import WebRTC
 
-/// Dibuja la pantalla del Mac que llega por la conexión. Avisa con `onFirstFrame` cuando
-/// aparece la imagen (hasta entonces conviene enseñar que se está cargando).
+/// Draws the Mac's screen arriving over the connection. Signals via `onFirstFrame` when
+/// the image appears (until then it's worth showing that it's loading).
 @MainActor
 public final class RemoteScreenView: UIView {
     public var onFirstFrame: (() -> Void)?
@@ -34,7 +34,7 @@ public final class RemoteScreenView: UIView {
         accessibilityValue = "loading"
     }
 
-    /// Lo avisa quien llegue antes: el primer fotograma decodificado o el cambio de tamaño de la vista.
+    /// Fired by whichever comes first: the first decoded frame or the view's size change.
     private func firstFrameArrived() {
         guard !sawFrame else { return }
         sawFrame = true
@@ -46,7 +46,7 @@ public final class RemoteScreenView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    /// Deja de dibujar (al cerrar la vista).
+    /// Stops drawing (when the view closes).
     public func detach() {
         track?.remove(watcher)
         track?.remove(video)
@@ -61,7 +61,7 @@ extension RemoteScreenView: RTCVideoViewDelegate {
     }
 }
 
-/// Avisa una vez, en el hilo principal, cuando llega el primer fotograma.
+/// Fires once, on the main thread, when the first frame arrives.
 private final class FirstFrameWatcher: NSObject, RTCVideoRenderer, @unchecked Sendable {
     private let lock = NSLock()
     private var fired = false
@@ -82,7 +82,7 @@ private final class FirstFrameWatcher: NSObject, RTCVideoRenderer, @unchecked Se
 }
 
 extension PeerLink {
-    /// Offerer: una vista que dibuja la pantalla del Mac (nil si la conexión ya se cerró).
+    /// Offerer: a view that draws the Mac's screen (nil if the connection is already closed).
     public func makeRemoteScreenView() -> RemoteScreenView? {
         remoteVideoTrack.map(RemoteScreenView.init(track:))
     }

@@ -99,7 +99,7 @@ struct OnboardingView: View {
     }
 }
 
-/// Lector de QR con VisionKit.
+/// QR scanner using VisionKit.
 struct QRScanner: UIViewControllerRepresentable {
     let onCode: (String) -> Void
 

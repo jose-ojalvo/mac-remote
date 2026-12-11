@@ -7,17 +7,17 @@ import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "agent")
 
-/// Cerebro del agente: emparejamiento, sesiones con los iPhones y órdenes de control.
+/// The agent's brain: pairing, sessions with the iPhones and control commands.
 @MainActor
 @Observable
 final class AgentStore {
-    /// Un iPhone ha presentado el token correcto y espera a que alguien lo acepte delante del Mac.
+    /// An iPhone has presented the correct token and is waiting for someone at the Mac to accept it.
     struct PairingRequest: Equatable {
         let phoneID: String
         let key: Data
         let name: String
         let token: Data
-        /// El mismo código que muestra el iPhone: si no coincide, no es tu iPhone.
+        /// The same code the iPhone shows: if it doesn't match, it isn't your iPhone.
         let code: String
     }
 
@@ -29,7 +29,7 @@ final class AgentStore {
         case failed(String)
     }
 
-    /// Lo que tiene alguien delante del Mac para aceptar o rechazar un emparejamiento.
+    /// What the person at the Mac sees to accept or reject a pairing.
     static var confirmationTimeout: Duration { TestMode.isActive ? .seconds(8) : .seconds(120) }
 
     private(set) var serverState: SignalingClient.State = .disconnected
@@ -39,12 +39,12 @@ final class AgentStore {
     private(set) var keepAwake = false
     private(set) var lidClosed: LidClosedMode = .unavailable
     private(set) var startupError: String?
-    /// iPhones que están viendo la pantalla ahora mismo (se enseña en el menú).
+    /// iPhones currently viewing the screen (shown in the menu).
     private(set) var screenViewers: Set<String> = []
-    /// iPhones que están oyendo el sonido del Mac.
+    /// iPhones listening to the Mac's sound.
     private(set) var soundListeners: Set<String> = []
 
-    /// Quien ve, oye o habla ahora mismo a través de este Mac.
+    /// Whoever is currently viewing, listening or talking through this Mac.
     var sharingPhones: Set<String> { screenViewers.union(soundListeners).union(microphoneUsers) }
 
     var sharingSummary: String {
@@ -55,7 +55,7 @@ final class AgentStore {
         return parts.joined(separator: ", ")
     }
 
-    /// iPhones cuyo micrófono hace de micrófono del Mac.
+    /// iPhones whose microphone acts as the Mac's microphone.
     private(set) var microphoneUsers: Set<String> = []
     var server: URL = AgentSettings.server
 
@@ -85,7 +85,7 @@ final class AgentStore {
         }
         if TestMode.isActive { AgentSettings.resetForTests() }
         setKeepAwake(AgentSettings.keepAwake)
-        _ = ActionRunner.load() // crea actions.json con ejemplos la primera vez
+        _ = ActionRunner.load() // creates actions.json with samples the first time
         connect()
         if TestMode.isActive { startPairing() }
         Task { await restoreLidClosed() }
@@ -93,7 +93,7 @@ final class AgentStore {
         screen.onStopped = { [weak self] reason, viewers in self?.screenStoppedByMac(reason, viewers: viewers) }
         screen.onDisplaysChanged = { [weak self] in self?.displaysChanged() }
         sound.onStopped = { [weak self] reason in self?.soundStoppedByMac(reason) }
-        // Cerrar la tapa, conectar un monitor, cambiar de resolución…
+        // Closing the lid, connecting a monitor, changing resolution…
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.displaysChanged() }
         }
@@ -106,7 +106,7 @@ final class AgentStore {
 
     var macName: String { Host.current().localizedName ?? "Mac" }
 
-    // MARK: - Servidor de enlace
+    // MARK: - Relay server
 
     func connect() {
         signaling?.stop()
@@ -127,10 +127,10 @@ final class AgentStore {
         connect()
     }
 
-    /// Le dice al servidor qué iPhones pueden entrar en la sala de este Mac y, si hay un
-    /// emparejamiento abierto, con qué contraseña de sala. El cliente lo repite al reconectar.
+    /// Tells the server which iPhones may enter this Mac's room and, if a pairing is
+    /// open, with which room password. The client repeats it on reconnect.
     private func syncRoom() {
-        // El servidor admite hasta 64: si hubiera más, los más recientes.
+        // The server accepts up to 64: if there were more, the most recent ones.
         var config = SignalingClient.RoomConfig(allowed: trustedDevices.suffix(64).map(\.id))
         switch pairing {
         case .waiting(let invite, _), .confirming(let invite, _):
@@ -147,15 +147,15 @@ final class AgentStore {
         case .signal(let envelope):
             guard let verifier, let signaling else { return }
             do {
-                // Con la hora del servidor: un reloj desajustado en el Mac no rompe nada.
+                // Using the server's time: a skewed clock on the Mac doesn't break anything.
                 let body = try verifier.open(envelope, now: signaling.now)
                 Task { await self.handle(body, key: envelope.key) }
             } catch {
                 log.warning("Mensaje descartado: \(error.localizedDescription, privacy: .public)")
             }
         case .presence(let peer, let online):
-            // Si el iPhone pierde el servidor de enlace pero la conexión directa sigue viva
-            // (cambio de red, 4G inestable), no la cortamos: WebRTC avisa si de verdad cae.
+            // If the iPhone loses the signaling server but the direct connection is still alive
+            // (network change, flaky 4G), we don't cut it: WebRTC reports it if it really drops.
             if let peer, !online, !connectedPhones.contains(peer) { closeSession(with: peer) }
         case .error(let code, let peer):
             log.info("Servidor: \(code, privacy: .public) \(peer ?? "", privacy: .public)")
@@ -170,11 +170,11 @@ final class AgentStore {
             return
         }
 
-        // A partir de aquí solo hablan iPhones emparejados.
+        // From here on only paired iPhones talk.
         guard trustedDevices.contains(where: { $0.id == phoneID }) else {
             log.warning("Ignorado: \(phoneID, privacy: .public) no está emparejado")
-            // Solo a las ofertas: así un iPhone revocado sabe que tiene que volver a emparejarse
-            // en lugar de quedarse esperando, sin que cualquier mensaje genere una respuesta.
+            // Only to offers: that way a revoked iPhone knows it has to pair again
+            // instead of waiting forever, without every message triggering a reply.
             if case .offer = body.message {
                 reply(.pairRejected(reason: "Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo."), to: phoneID)
             }
@@ -199,12 +199,12 @@ final class AgentStore {
             try await link.handle(body.message)
         } catch {
             log.error("Error en la negociación: \(error.localizedDescription, privacy: .public)")
-            // Si mientras tanto llegó otra oferta, esa sesión nueva no se toca.
+            // If another offer arrived in the meantime, that new session is left alone.
             if sessions[phoneID] === link { closeSession(with: phoneID) }
         }
     }
 
-    // MARK: - Emparejamiento
+    // MARK: - Pairing
 
     func startPairing() {
         guard let identity else { return }
@@ -218,7 +218,7 @@ final class AgentStore {
             pairing = .waiting(invite, link)
             syncRoom()
             #if DEBUG
-            // Solo en desarrollo: permite emparejar el simulador sin cámara ni portapapeles.
+            // Development only: lets the simulator pair without a camera or clipboard.
             FileHandle.standardError.write(Data("PAIRING_LINK \(link.absoluteString)\n".utf8))
             if TestMode.isActive { try? Data(link.absoluteString.utf8).write(to: AgentPaths.pairingLink, options: .atomic) }
             #endif
@@ -238,8 +238,8 @@ final class AgentStore {
     }
 
     private func receivedPairRequest(phoneID: String, key: Data, token: Data, phoneName: String) {
-        // Si la respuesta se perdió (4G, app suspendida) y el mismo iPhone repite el mismo
-        // token antes de que caduque, le confirmamos otra vez en lugar de rechazarlo.
+        // If the reply got lost (4G, app suspended) and the same iPhone repeats the same
+        // token before it expires, we confirm again instead of rejecting it.
         if let accepted = lastAccepted, accepted.phoneID == phoneID, accepted.token == token,
            !accepted.invite.isExpired(), trustedDevices.contains(where: { $0.id == phoneID }) {
             reply(.pairAccepted(macName: macName), to: phoneID)
@@ -259,7 +259,7 @@ final class AgentStore {
         }
         guard !invite.isExpired() else {
             pairing = .failed("La invitación caducó.")
-            // Primero la respuesta: al cerrar la sala, el servidor echa al iPhone sin emparejar.
+            // Reply first: when the room closes, the server kicks out the unpaired iPhone.
             reply(.pairRejected(reason: "La invitación ha caducado."), to: phoneID)
             syncRoom()
             if TestMode.isActive { startPairing() }
@@ -270,8 +270,8 @@ final class AgentStore {
             return
         }
 
-        // El token solo demuestra que quien pide tiene el QR. Quien está delante del Mac decide:
-        // así no basta con haber copiado el enlace.
+        // The token only proves the requester has the QR. The person at the Mac decides:
+        // so having copied the link isn't enough.
         let request = PairingRequest(
             phoneID: phoneID, key: key, name: String(phoneName.prefix(60)), token: token,
             code: PairingCode.make(macKey: identity.publicKey, phoneKey: key, token: token)
@@ -296,7 +296,7 @@ final class AgentStore {
         }
     }
 
-    /// Lo llama la ventana de emparejamiento (o, en pruebas, el fichero pairing-decision).
+    /// Called by the pairing window (or, in tests, by the pairing-decision file).
     func answerPairing(allow: Bool, reason: String = "Se rechazó en el Mac.") {
         guard case .confirming(let invite, let request) = pairing else { return }
         confirmationTimer?.cancel()
@@ -309,25 +309,25 @@ final class AgentStore {
             TrustedDeviceStore.save(trustedDevices)
             pairing = .paired(name: request.name)
             lastAccepted = (invite, request.phoneID, request.token)
-            // Primero la sala (el iPhone ya puede entrar como emparejado) y después la respuesta.
+            // Room first (the iPhone can now enter as paired) and then the reply.
             syncRoom()
             reply(.pairAccepted(macName: macName), to: request.phoneID)
             log.info("Emparejado \(request.name, privacy: .public)")
         } else {
-            // La invitación se descarta: si alguien tenía el enlace, ya no le sirve.
+            // The invitation is discarded: if someone had the link, it's no longer any use.
             let message = allow ? "La invitación ha caducado." : reason
             pairing = .failed(allow ? "La invitación caducó." : "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo.")
-            // Al revés que al aceptar: primero la respuesta y después se cierra la sala
-            // (el servidor echa al iPhone sin emparejar y ya no le llegaría el motivo).
+            // The opposite of accepting: reply first and then close the room
+            // (the server kicks out the unpaired iPhone and the reason would never reach it).
             reply(.pairRejected(reason: message), to: request.phoneID)
             syncRoom()
         }
-        // En pruebas dejamos otra invitación lista para el siguiente emparejamiento.
+        // In tests we leave another invitation ready for the next pairing.
         if TestMode.isActive { startPairing() }
     }
 
-    /// Modo de pruebas: publica la solicitud en pairing-request.json y espera la decisión
-    /// ("allow" o "deny") en el fichero pairing-decision.
+    /// Test mode: publishes the request in pairing-request.json and waits for the decision
+    /// ("allow" or "deny") in the pairing-decision file.
     private func watchTestDecision(for request: PairingRequest) {
         let summary: [String: String] = ["phone": request.phoneID, "name": request.name, "code": request.code]
         try? JSONSerialization.data(withJSONObject: summary).write(to: AgentPaths.pairingRequest, options: .atomic)
@@ -350,7 +350,7 @@ final class AgentStore {
     private func removeTrust(_ phoneID: String) {
         trustedDevices.removeAll { $0.id == phoneID }
         TrustedDeviceStore.save(trustedDevices)
-        syncRoom() // el servidor le echa de la sala en ese momento
+        syncRoom() // the server kicks it out of the room right then
         closeSession(with: phoneID)
     }
 
@@ -368,7 +368,7 @@ final class AgentStore {
         }
     }
 
-    // MARK: - Sesiones WebRTC
+    // MARK: - WebRTC sessions
 
     private func makeSession(for phoneID: String) -> PeerLink {
         let link = PeerLink(role: .answerer)
@@ -378,7 +378,7 @@ final class AgentStore {
             Task { await self.handleControl(data, from: link, phoneID: phoneID) }
         }
         link.onState = { [weak self, weak link] state in
-            // Los avisos de una sesión ya sustituida o cerrada a propósito no cuentan.
+            // Events from a session that was replaced or deliberately closed don't count.
             guard let self, let link, self.sessions[phoneID] === link else { return }
             switch state {
             case .connected:
@@ -413,7 +413,7 @@ final class AgentStore {
             let response = await perform(request, from: phoneID, link: link)
             try? link.send(ControlFrame.response(id: id, response).encoded())
         case .input(let event)?:
-            // Solo quien está viendo la pantalla puede mover el ratón o escribir.
+            // Only someone viewing the screen can move the mouse or type.
             guard screenViewers.contains(phoneID), sessions[phoneID] === link,
                   let frame = screen.displayFrame(for: phoneID) else { return }
             input.handle(event.sanitized, on: frame)
@@ -422,10 +422,10 @@ final class AgentStore {
         }
     }
 
-    // MARK: - Pantalla
+    // MARK: - Screen
 
     private func startScreen(for phoneID: String, link: PeerLink, displayID: UInt32?) async throws -> ScreenInfo {
-        // Si falta algún permiso, el asistente espera delante del Mac a quien vaya a darlo.
+        // If a permission is missing, the assistant waits at the Mac for whoever will grant it.
         if !PermissionsAssistant.current.allGranted { PermissionsAssistant.show() }
         guard let sink = link.makeScreenSink() else {
             throw NSError(domain: "AgentStore", code: 2, userInfo: [
@@ -434,7 +434,7 @@ final class AgentStore {
         }
         power.wakeDisplay()
         let info = try await screen.start(for: phoneID, sink: sink, displayID: displayID)
-        // La sesión pudo cerrarse mientras arrancaba la captura.
+        // The session may have closed while the capture was starting.
         guard sessions[phoneID] === link else {
             screen.stop(for: phoneID)
             throw RemoteError.notConnected
@@ -444,7 +444,7 @@ final class AgentStore {
         return info
     }
 
-    /// La sesión terminó: nada de lo que compartía con ese iPhone sigue en marcha.
+    /// The session ended: nothing it was sharing with that iPhone keeps running.
     private func stopMedia(for phoneID: String) {
         stopScreen(for: phoneID)
         stopSound(for: phoneID)
@@ -481,7 +481,7 @@ final class AgentStore {
         }
     }
 
-    /// Mientras alguien ve la pantalla, lo que se copia en el Mac le llega al iPhone.
+    /// While someone is viewing the screen, whatever is copied on the Mac reaches the iPhone.
     private func startClipboard() {
         clipboard.onCopy = { [weak self] text in
             guard let self, let frame = try? ControlFrame.event(.clipboardChanged(text)).encoded() else { return }
@@ -491,7 +491,7 @@ final class AgentStore {
         clipboard.start()
     }
 
-    /// Desde el menú del Mac: corta a todos los que estén viendo la pantalla.
+    /// From the Mac's menu: disconnects everyone viewing the screen.
     func stopSharingScreen() {
         screenStoppedByMac("Se dejó de compartir la pantalla desde el Mac.", viewers: screenViewers)
         screen.stopAll()
@@ -508,7 +508,7 @@ final class AgentStore {
         }
     }
 
-    /// Recoloca a quien estuviera viendo una pantalla que ya no está y manda a todos la lista nueva.
+    /// Moves anyone viewing a screen that's gone and sends everyone the new list.
     private func displaysChanged() {
         guard !screenViewers.isEmpty else { return }
         Task {
@@ -533,7 +533,7 @@ final class AgentStore {
         }
     }
 
-    /// En pruebas: cambiar el fichero test-displays equivale a cerrar la tapa o conectar un monitor.
+    /// In tests: changing the test-displays file is like closing the lid or connecting a monitor.
     private func watchTestDisplays() {
         let file = AgentPaths.directory.appendingPathComponent("test-displays")
         Task { [weak self] in
@@ -561,7 +561,7 @@ final class AgentStore {
         do {
             switch request {
             case .status:
-                // El permiso o pmset pueden haber cambiado por fuera (Ajustes, Terminal).
+                // The permission or pmset may have been changed externally (Settings, Terminal).
                 await refreshLidClosed()
                 return .status(snapshot())
             case .listActions:
@@ -581,7 +581,7 @@ final class AgentStore {
                 clipboard.set(text)
                 InputInjector.recordForTests("clipboard from phone")
                 if paste {
-                    // Un instante para que la app de delante vea el portapapeles nuevo.
+                    // A moment for the frontmost app to see the new clipboard.
                     try? await Task.sleep(for: .milliseconds(80))
                     input.handle(.key(.character("v"), modifiers: [.command]), on: frame)
                 }
@@ -608,8 +608,8 @@ final class AgentStore {
                 try await setLidClosed(enabled)
                 return .status(snapshot())
             case .restart:
-                // Esperamos a que macOS acepte la orden: si falta el permiso de Automatización
-                // o una app con cambios sin guardar lo impide, el iPhone se entera.
+                // We wait for macOS to accept the command: if the Automation permission is missing
+                // or an app with unsaved changes blocks it, the iPhone finds out.
                 try await power.restart()
                 return .ok
             case .startScreen(let displayID):
@@ -636,7 +636,7 @@ final class AgentStore {
                 return .ok
             case .setPhoneMicrophone(true):
                 try microphone.start(for: phoneID, lane: link.audio)
-                // Solo uno a la vez: si otro iPhone lo tenía, deja de tenerlo.
+                // Only one at a time: if another iPhone had it, it loses it.
                 microphoneUsers = [phoneID]
                 return .ok
             case .setPhoneMicrophone(false):
@@ -658,15 +658,15 @@ final class AgentStore {
         power.requestAutomationPermission()
     }
 
-    // MARK: - Modo tapa cerrada (experimental)
+    // MARK: - Closed-lid mode (experimental)
 
     func refreshLidClosed() async {
         lidClosed = await power.lidClosedState()
     }
 
-    /// Al salir, el agente lo apaga (sin agente no sirve y el Mac podría calentarse). Si estaba
-    /// encendido, al volver a arrancar (por ejemplo, tras reiniciar desde el iPhone) lo recupera:
-    /// si no, con la tapa cerrada el Mac se dormiría y no podrías volver a entrar.
+    /// On exit, the agent turns it off (it's useless without the agent and the Mac could overheat). If it was
+    /// on, it's restored at the next launch (for example, after a restart from the iPhone):
+    /// otherwise, with the lid closed the Mac would go to sleep and you couldn't get back in.
     private func restoreLidClosed() async {
         await refreshLidClosed()
         guard AgentSettings.lidClosedWanted, lidClosed == .off else { return }
@@ -689,7 +689,7 @@ final class AgentStore {
         lidClosed = await power.lidClosedState()
     }
 
-    /// Activa o quita el permiso (pide la contraseña de administrador). Solo desde el Mac.
+    /// Enables or removes the permission (asks for the administrator password). Only from the Mac.
     func setLidClosedPermission(_ allowed: Bool) async throws {
         if allowed {
             try await power.installLidClosedPermission()
@@ -700,7 +700,7 @@ final class AgentStore {
         await refreshLidClosed()
     }
 
-    /// Cada minuto: sin cargador y con poca batería, el modo tapa cerrada se apaga solo.
+    /// Every minute: on battery and with low charge, closed-lid mode turns itself off.
     private func startBatteryGuard() {
         batteryGuard = Task { [weak self] in
             while !Task.isCancelled {
@@ -712,7 +712,7 @@ final class AgentStore {
         }
     }
 
-    /// Mientras haya un iPhone conectado le mandamos el estado cada 5 segundos.
+    /// While an iPhone is connected we send it the status every 5 seconds.
     private func updateStatusTimer() {
         if connectedPhones.isEmpty {
             statusTimer?.cancel()

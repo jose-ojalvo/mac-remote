@@ -1,16 +1,16 @@
 /**
- * Servidor de enlace (señalización) de Mac Remote.
+ * Mac Remote signaling server.
  *
- * Solo pone en contacto al iPhone y al Mac para que negocien su conexión WebRTC.
- * No ve la pantalla ni los datos: todo lo que reenvía va firmado de punta a punta
- * por los dispositivos, y el canal final va cifrado (DTLS) directamente entre ellos.
+ * It only puts the iPhone and the Mac in touch so they can negotiate their WebRTC connection.
+ * It never sees the screen or the data: everything it relays is signed end to end
+ * by the devices, and the final channel is encrypted (DTLS) directly between them.
  *
- * Una sala por Mac (room = id del Mac). El Mac le dice a su sala qué iPhones tiene
- * emparejados: solo esos entran. Un iPhone nuevo solo entra mientras hay un
- * emparejamiento abierto y presentando la contraseña de sala que se deriva del QR.
- * Así, conocer el id de un Mac no basta para llenar su sala y dejar fuera a su dueño.
+ * One room per Mac (room = the Mac's id). The Mac tells its room which iPhones are
+ * paired with it: only those get in. A new iPhone can only get in while a
+ * pairing is open and by presenting the room password derived from the QR code.
+ * So knowing a Mac's id isn't enough to fill its room and lock its owner out.
  *
- * Usa Durable Objects con hibernación para que las conexiones inactivas no consuman.
+ * Uses Durable Objects with hibernation so idle connections don't cost anything.
  */
 
 export interface Env {
@@ -20,19 +20,19 @@ export interface Env {
 const ID_PATTERN = /^[0-9a-f]{32}$/;
 const MAX_MESSAGE_BYTES = 64 * 1024;
 const PASS_PATTERN = /^[0-9a-f]{64}$/;
-/** iPhones emparejados que un Mac puede tener. */
+/** Paired iPhones a Mac can have. */
 const MAX_ALLOWED_PHONES = 64;
-/** iPhones aún sin emparejar a la vez en una sala (con la contraseña del QR vigente). */
+/** Not-yet-paired iPhones allowed in a room at once (with the current QR password). */
 const MAX_PENDING_PHONES = 2;
-/** Un emparejamiento no puede quedar abierto más de esto. */
+/** A pairing can't stay open longer than this. */
 const MAX_PAIRING_TTL_MS = 15 * 60_000;
-/** Código de cierre cuando un iPhone no puede estar en la sala. */
+/** Close code when an iPhone isn't allowed in the room. */
 const CLOSE_NOT_PAIRED = 4003;
-/** Margen para la hora firmada al conectar (igual que el de los mensajes firmados). */
+/** Tolerance for the signed time on connect (same as for signed messages). */
 const MAX_CLOCK_SKEW_MS = 120_000;
-/** Prefijo de lo que firma el dispositivo al conectar. Debe coincidir con SignalingAuth (Swift). */
+/** Prefix of what the device signs when connecting. Must match SignalingAuth (Swift). */
 const AUTH_CONTEXT = "macremote-ws1";
-/** Mensajes por conexión y ventana: una negociación normal manda unas decenas. */
+/** Messages per connection and window: a normal negotiation sends a few dozen. */
 const RATE_LIMIT_MESSAGES = 120;
 const RATE_LIMIT_WINDOW_MS = 10_000;
 
@@ -50,7 +50,7 @@ export default {
     if (url.pathname === "/health") {
       return new Response("ok");
     }
-    // Hora del servidor: los dispositivos firman con ella aunque su reloj vaya desajustado.
+    // Server time: devices sign with it even if their own clock is off.
     if (url.pathname === "/time") {
       return Response.json({ now: Date.now() }, { headers: { "Cache-Control": "no-store" } });
     }
@@ -70,8 +70,8 @@ export default {
     if (role === "mac" && id !== room) {
       return new Response("A Mac can only join its own room", { status: 403 });
     }
-    // Cada dispositivo demuestra que tiene la clave privada de su id. Así nadie puede
-    // ocupar la sala de un Mac ni hacerse pasar por un iPhone aunque conozca su id.
+    // Each device proves it holds the private key for its id. That way nobody can
+    // take over a Mac's room or impersonate an iPhone even if they know its id.
     const auth = await verifyAuth(url, room, id, role);
     if (auth !== "ok") {
       return new Response(auth === "clock-skew" ? "Clock skew" : "Bad signature", { status: 401 });
@@ -87,8 +87,8 @@ export default {
 };
 
 /**
- * Comprueba key, ts y sig de la URL: id = 16 primeros bytes de SHA-256(key) en hex, la
- * hora está dentro del margen y sig es la firma Ed25519 de `macremote-ws1|room|id|role|ts`.
+ * Checks key, ts and sig from the URL: id = first 16 bytes of SHA-256(key) in hex, the
+ * time is within tolerance and sig is the Ed25519 signature of `macremote-ws1|room|id|role|ts`.
  */
 export async function verifyAuth(
   url: URL, room: string, id: string, role: string, now = Date.now(),
@@ -109,7 +109,7 @@ export async function verifyAuth(
   } catch {
     return "bad";
   }
-  // La hora se mira al final: así solo se informa del desfase a quien firma de verdad.
+  // The time is checked last: that way only a genuine signer learns about the clock skew.
   return Math.abs(now - Number(tsText)) > MAX_CLOCK_SKEW_MS ? "clock-skew" : "ok";
 }
 
@@ -124,13 +124,13 @@ function fromBase64URL(text: string): Uint8Array | null {
 }
 
 export class Room implements DurableObject {
-  /** Cuenta de mensajes por conexión (se pierde al hibernar, que es cuando no hay tráfico). */
+  /** Message count per connection (lost on hibernation, which only happens when there's no traffic). */
   private readonly rates = new Map<WebSocket, { start: number; count: number }>();
-  /** Copia en memoria de la configuración guardada (se recarga tras hibernar). */
+  /** In-memory copy of the stored configuration (reloaded after hibernation). */
   private config: RoomConfig | null = null;
 
   constructor(private readonly state: DurableObjectState, _env: Env) {
-    // Responde a los "ping" de los clientes sin despertar al objeto.
+    // Answer clients' "ping" without waking the object.
     this.state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
@@ -143,7 +143,7 @@ export class Room implements DurableObject {
     if (role === "phone") {
       const config = await this.loadConfig();
       if (!config.allowed.includes(id)) {
-        // No emparejado: solo con la contraseña del emparejamiento abierto ahora.
+        // Not paired: only with the password of the pairing that's open right now.
         const given = url.searchParams.get("pair");
         if (!this.pairingOpen(config) || given !== config.pairing!.pass) return this.refuse();
         const others = this.pendingPhones(config).filter((ws) => this.idOf(ws) !== id);
@@ -154,7 +154,7 @@ export class Room implements DurableObject {
       }
     }
 
-    // Si el mismo dispositivo se reconecta, la conexión nueva sustituye a la vieja.
+    // If the same device reconnects, the new connection replaces the old one.
     for (const old of this.state.getWebSockets(`id:${id}`)) {
       old.close(4000, "replaced");
     }
@@ -218,13 +218,13 @@ export class Room implements DurableObject {
       return;
     }
 
-    // Un iPhone sin emparejar pierde la sala en cuanto se cierra el emparejamiento.
+    // An unpaired iPhone loses its room access as soon as pairing closes.
     if (fromRole === "phone" && !this.mayStay(ws, await this.loadConfig())) {
       this.expel(ws);
       return;
     }
     const target = this.state.getWebSockets(`id:${parsed.to}`)[0];
-    // Los iPhones solo hablan con el Mac, y el Mac con los iPhones.
+    // iPhones only talk to the Mac, and the Mac only to the iPhones.
     if (!target || this.roleOf(target) === fromRole) {
       this.send(ws, { type: "error", code: "peer-offline", peer: parsed.to });
       return;
@@ -238,7 +238,7 @@ export class Room implements DurableObject {
     try {
       ws.close(code === 1005 ? 1000 : code, "closed");
     } catch {
-      // Ya cerrado.
+      // Already closed.
     }
   }
 
@@ -251,7 +251,7 @@ export class Room implements DurableObject {
     return this.config;
   }
 
-  /** Guarda la configuración y echa a los iPhones que ya no pueden estar. */
+  /** Stores the configuration and kicks out iPhones that are no longer allowed. */
   private async saveConfig(config: RoomConfig): Promise<void> {
     this.config = config;
     await this.state.storage.put("config", config);
@@ -264,7 +264,7 @@ export class Room implements DurableObject {
     return config.pairing !== null && config.pairing.until > now;
   }
 
-  /** iPhones sin emparejar que siguen dentro con la contraseña vigente. */
+  /** Unpaired iPhones still inside with the current password. */
   private pendingPhones(config: RoomConfig): WebSocket[] {
     return this.state.getWebSockets("pending").filter((ws) => this.mayStay(ws, config) && !config.allowed.includes(this.idOf(ws)));
   }
@@ -275,7 +275,7 @@ export class Room implements DurableObject {
     return this.pairingOpen(config) && attachment?.pass === config.pairing!.pass;
   }
 
-  /** Acepta el WebSocket solo para decir por qué no puede entrar: el cliente lo lee y no insiste. */
+  /** Accepts the WebSocket only to say why it can't enter: the client reads it and doesn't retry. */
   private refuse(): Response {
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -290,7 +290,7 @@ export class Room implements DurableObject {
     try {
       phone.close(CLOSE_NOT_PAIRED, "not-paired");
     } catch {
-      // Ya cerrado.
+      // Already closed.
     }
   }
 
@@ -307,7 +307,7 @@ export class Room implements DurableObject {
   private handleGone(ws: WebSocket): void {
     this.rates.delete(ws);
     const id = this.idOf(ws);
-    // Si ya hay otra conexión con el mismo id (reconexión), no avisamos de desconexión.
+    // If there's already another connection with the same id (reconnect), don't announce a disconnect.
     const stillThere = this.state.getWebSockets(`id:${id}`).some((other) => other !== ws);
     if (stillThere) return;
 
@@ -327,7 +327,7 @@ export class Room implements DurableObject {
     try {
       ws.send(JSON.stringify(payload));
     } catch {
-      // El socket se está cerrando; se limpiará en webSocketClose.
+      // The socket is closing; it'll be cleaned up in webSocketClose.
     }
   }
 
@@ -344,7 +344,7 @@ export class Room implements DurableObject {
   }
 }
 
-/** Valida `{type:"room", allowed:[ids], pairing:{pass, ttl}|null}` del Mac. */
+/** Validates the Mac's `{type:"room", allowed:[ids], pairing:{pass, ttl}|null}`. */
 export function parseRoomConfig(message: Record<string, unknown>, now = Date.now()): RoomConfig | null {
   const { allowed, pairing } = message as { allowed?: unknown; pairing?: unknown };
   if (!Array.isArray(allowed) || allowed.length > MAX_ALLOWED_PHONES) return null;

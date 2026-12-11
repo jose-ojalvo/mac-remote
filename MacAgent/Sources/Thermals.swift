@@ -1,17 +1,17 @@
 import Foundation
 import IOKit
 
-/// Temperaturas de los sensores del chip (Apple silicon), las mismas que leen apps como
-/// Stats o iStat Menus. Apple no tiene una API pública para esto: se usan las funciones de
-/// IOKit para sensores HID, buscadas en tiempo de ejecución. Si un día desaparecen, no hay
-/// temperatura y nada más falla.
+/// Chip sensor temperatures (Apple silicon), the same ones apps like
+/// Stats or iStat Menus read. Apple has no public API for this: the IOKit functions
+/// for HID sensors are used, looked up at runtime. If they disappear one day, there's no
+/// temperature and nothing else breaks.
 enum Thermals {
     struct Reading { var name: String; var celsius: Double }
 
-    /// CPU: media y máximo de los sensores del procesador.
+    /// CPU: average and maximum of the processor sensors.
     static func cpu() -> (average: Double, maximum: Double)? {
         let all = readings()
-        // «tdie» en M1/M2; «ACC MTR Temp» (núcleos de rendimiento y eficiencia) en otros chips.
+        // «tdie» on M1/M2; «ACC MTR Temp» (performance and efficiency cores) on other chips.
         var values = all.filter { $0.name.contains("tdie") }.map(\.celsius)
         if values.isEmpty { values = all.filter { $0.name.contains("MTR Temp") }.map(\.celsius) }
         values = values.filter { $0 > 5 && $0 < 130 }
@@ -19,7 +19,7 @@ enum Thermals {
         return (values.reduce(0, +) / Double(values.count), values.max()!)
     }
 
-    /// El SSD interno (sensor de la memoria NAND).
+    /// The internal SSD (NAND memory sensor).
     static func internalSSD() -> Double? {
         let values = readings().filter { $0.name.contains("NAND") }.map(\.celsius).filter { $0 > 5 && $0 < 130 }
         return values.max()
@@ -55,7 +55,7 @@ enum Thermals {
         let floatValue = unsafeBitCast(floatSymbol, to: FloatValueFunction.self)
 
         guard let client = create(kCFAllocatorDefault)?.takeRetainedValue() else { return [] }
-        // Página 0xff00, uso 5: sensores de temperatura.
+        // Page 0xff00, usage 5: temperature sensors.
         setMatching(client, ["PrimaryUsagePage": 0xff00, "PrimaryUsage": 5] as CFDictionary)
         guard let services = copyServices(client)?.takeRetainedValue() as? [AnyObject] else { return [] }
         return services.compactMap { service in

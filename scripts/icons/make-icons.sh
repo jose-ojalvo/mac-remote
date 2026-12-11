@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Genera los iconos del iPhone y del Mac y el logo de la pantalla de arranque a partir de
-# scripts/icons/render.swift (dibujo vectorial con CoreGraphics). Uso: scripts/icons/make-icons.sh
+# Generates the iPhone and Mac icons and the launch screen logo from
+# scripts/icons/render.swift (vector drawing with CoreGraphics). Usage: scripts/icons/make-icons.sh
 set -euo pipefail
 ROOT=${0:A:h:h:h}
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
@@ -13,7 +13,7 @@ mkdir -p "$IOS/AppIcon.appiconset" "$IOS/LaunchBackground.colorset" "$MAC/AppIco
 print '{"info":{"author":"xcode","version":1}}' > "$IOS/Contents.json"
 print '{"info":{"author":"xcode","version":1}}' > "$MAC/Contents.json"
 
-# iPhone: un solo tamaño (1024) con variantes oscura y teñida.
+# iPhone: a single size (1024) with dark and tinted variants.
 $R icon 1024 "$IOS/AppIcon.appiconset/icon.png"
 $R dark 1024 "$IOS/AppIcon.appiconset/icon-dark.png"
 $R tinted 1024 "$IOS/AppIcon.appiconset/icon-tinted.png"
@@ -28,7 +28,7 @@ cat > "$IOS/AppIcon.appiconset/Contents.json" <<'J'
 }
 J
 
-# Fondo de la pantalla de arranque: el azul medio del degradado (la animación sigue en SplashView).
+# Launch screen background: the mid blue of the gradient (the animation continues in SplashView).
 cat > "$IOS/LaunchBackground.colorset/Contents.json" <<'J'
 {
   "colors" : [
@@ -39,7 +39,7 @@ cat > "$IOS/LaunchBackground.colorset/Contents.json" <<'J'
 }
 J
 
-# Mac: todos los tamaños, con forma y sombra propias de macOS.
+# Mac: every size, with the macOS-style shape and shadow.
 images=()
 for pt in 16 32 128 256 512; do
   for scale in 1 2; do
@@ -49,4 +49,4 @@ for pt in 16 32 128 256 512; do
   done
 done
 print -r -- "{ \"images\" : [ ${(j:, :)images} ], \"info\" : { \"author\" : \"xcode\", \"version\" : 1 } }" > "$MAC/AppIcon.appiconset/Contents.json"
-print "Iconos generados."
+print "Icons generated."

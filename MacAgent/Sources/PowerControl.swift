@@ -3,14 +3,14 @@ import Foundation
 import IOKit.pwr_mgt
 import RemoteKit
 
-/// Mantener el Mac despierto, bloquearlo, apagar la pantalla y reiniciar.
+/// Keeping the Mac awake, locking it, turning off the display and restarting.
 @MainActor
 final class PowerControl {
     private var assertionID: IOPMAssertionID = 0
     private(set) var keepAwake = false
 
-    /// Evita que el Mac se duerma por inactividad. No impide que se duerma al cerrar la tapa:
-    /// eso solo se evita con pantalla externa conectada o con `sudo pmset -a disablesleep 1`.
+    /// Prevents the Mac from sleeping due to inactivity. It doesn't prevent sleep when the lid closes:
+    /// that's only avoided with an external display connected or with `sudo pmset -a disablesleep 1`.
     func setKeepAwake(_ enabled: Bool) {
         guard enabled != keepAwake else { return }
         if enabled {
@@ -28,14 +28,14 @@ final class PowerControl {
         }
     }
 
-    /// Enciende la pantalla si estaba apagada por inactividad (para que haya algo que ver).
+    /// Wakes the display if it was off due to inactivity (so there's something to see).
     func wakeDisplay() {
         guard !TestMode.isActive else { return }
         var id: IOPMAssertionID = 0
         IOPMAssertionDeclareUserActivity("Mac Remote: ver la pantalla desde el iPhone" as CFString, kIOPMUserActiveLocal, &id)
     }
 
-    /// Bloquea la sesión igual que ⌃⌘Q.
+    /// Locks the session just like ⌃⌘Q.
     func lockScreen() async throws {
         if recordForTests("lockScreen") { return }
         typealias LockFunction = @convention(c) () -> Void
@@ -44,8 +44,8 @@ final class PowerControl {
             unsafeBitCast(symbol, to: LockFunction.self)()
             return
         }
-        // Si la función interna desapareciera en otra versión de macOS, apagamos la
-        // pantalla, que bloquea si está activo «Solicitar contraseña inmediatamente».
+        // If the private function disappeared in another macOS version, we turn off the
+        // display, which locks if «Solicitar contraseña inmediatamente» (Require password immediately) is on.
         try await sleepDisplay()
     }
 
@@ -54,12 +54,12 @@ final class PowerControl {
         try await Self.run("/usr/bin/pmset", ["displaysleepnow"], timeout: 10)
     }
 
-    /// Necesita el permiso de Automatización sobre «Eventos del Sistema». Si macOS lo está
-    /// pidiendo en pantalla (nadie delante para aceptarlo), osascript se queda esperando:
-    /// pasado el plazo lo damos por fallido en vez de decir al iPhone que se reinicia.
+    /// Needs the Automation permission for «Eventos del Sistema» (System Events). If macOS is
+    /// asking for it on screen (nobody there to accept it), osascript hangs:
+    /// once the timeout passes we treat it as failed instead of telling the iPhone it's restarting.
     func restart() async throws {
         if TestMode.isActive {
-            // En pruebas: el fichero restart-fails simula que macOS no acepta la orden.
+            // In tests: the restart-fails file simulates macOS not accepting the command.
             if FileManager.default.fileExists(atPath: AgentPaths.directory.appendingPathComponent("restart-fails").path) {
                 try await Self.run("/bin/sh", ["-c", "sleep 30"], timeout: 2)
             }
@@ -69,15 +69,15 @@ final class PowerControl {
         try await Self.run("/usr/bin/osascript", ["-e", "tell application \"System Events\" to restart"], timeout: 10)
     }
 
-    // MARK: - Modo tapa cerrada (experimental)
+    // MARK: - Closed-lid mode (experimental)
 
-    /// Regla de sudo que permite al agente ejecutar exactamente estas dos órdenes sin contraseña.
+    /// sudo rule that lets the agent run exactly these two commands without a password.
     static let sudoersFile = "/private/etc/sudoers.d/macremote-lidclosed"
     private nonisolated static let pmsetOn = ["/usr/bin/pmset", "-a", "disablesleep", "1"]
     private nonisolated static let pmsetOff = ["/usr/bin/pmset", "-a", "disablesleep", "0"]
     private var testLidClosed = false
 
-    /// unavailable si falta el permiso; si no, si `pmset` tiene el reposo desactivado.
+    /// unavailable if the permission is missing; otherwise, whether `pmset` has sleep disabled.
     func lidClosedState() async -> LidClosedMode {
         if TestMode.isActive {
             let marker = AgentPaths.directory.appendingPathComponent("lid-closed-available")
@@ -90,7 +90,7 @@ final class PowerControl {
         return Self.sleepDisabled(inPmsetOutput: settings) ? .on : .off
     }
 
-    /// Busca «SleepDisabled 1» en la salida de `pmset -g`.
+    /// Looks for «SleepDisabled 1» in the output of `pmset -g`.
     nonisolated static func sleepDisabled(inPmsetOutput output: String) -> Bool {
         output.split(separator: "\n").contains { line in
             let parts = line.split(whereSeparator: \.isWhitespace)
@@ -112,8 +112,8 @@ final class PowerControl {
         }
     }
 
-    /// Al salir del agente no dejamos el Mac sin poder dormirse: sin agente no sirve de nada
-    /// y puede calentarse con la tapa cerrada. Es síncrono porque la app está terminando.
+    /// When the agent exits we don't leave the Mac unable to sleep: without the agent it's pointless
+    /// and it can overheat with the lid closed. It's synchronous because the app is terminating.
     nonisolated static func turnOffLidClosedBeforeQuitting() {
         guard !TestMode.isActive else { return }
         let process = Process()
@@ -128,7 +128,7 @@ final class PowerControl {
         NSLocalizedDescriptionKey: "El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental.",
     ])
 
-    /// Instala la regla de sudo. macOS pide la contraseña de administrador en pantalla.
+    /// Installs the sudo rule. macOS asks for the administrator password on screen.
     func installLidClosedPermission() async throws {
         let user = NSUserName()
         guard user.range(of: #"^[A-Za-z0-9._-]+$"#, options: .regularExpression) != nil else {
@@ -139,7 +139,7 @@ final class PowerControl {
         let draft = FileManager.default.temporaryDirectory.appendingPathComponent("macremote-lidclosed-\(UUID().uuidString)")
         try Data(rule.utf8).write(to: draft)
         defer { try? FileManager.default.removeItem(at: draft) }
-        // visudo comprueba la sintaxis antes de instalar: una regla rota dejaría sudo inservible.
+        // visudo checks the syntax before installing: a broken rule would leave sudo unusable.
         try await Self.runAsAdministrator(
             "/usr/sbin/visudo -cf '\(draft.path)' && /usr/bin/install -m 0440 -o root -g wheel '\(draft.path)' \(Self.sudoersFile)"
         )
@@ -156,7 +156,7 @@ final class PowerControl {
                       failure: "No se pudo cambiar el permiso. ¿Cancelaste la contraseña de administrador?")
     }
 
-    /// Si macOS deja controlar «Eventos del Sistema» (para reiniciar). nil si aún no se ha preguntado.
+    /// Whether macOS allows controlling «Eventos del Sistema» (System Events, to restart). nil if not asked yet.
     static func automationPermission() -> Bool? {
         if TestMode.isActive { return true }
         let target = NSAppleEventDescriptor(bundleIdentifier: "com.apple.systemevents")
@@ -165,11 +165,11 @@ final class PowerControl {
         case noErr: return true
         case OSStatus(errAEEventNotPermitted): return false
         case OSStatus(procNotFound):
-            // macOS solo responde si Eventos del Sistema está abierto. Lo abrimos (no se ve) y la
-            // siguiente comprobación ya sabe la respuesta.
+            // macOS only answers if System Events is running. We launch it (invisibly) and the
+            // next check already knows the answer.
             launchSystemEvents()
             return nil
-        default: return nil // todavía no se ha preguntado
+        default: return nil // not asked yet
         }
     }
 
@@ -191,7 +191,7 @@ final class PowerControl {
         Task { try? await Self.run("/usr/bin/osascript", ["-e", "tell application \"System Events\" to get name"], timeout: 120) }
     }
 
-    /// En modo de pruebas solo se anota la orden en power.log.
+    /// In test mode the command is only logged to power.log.
     private func recordForTests(_ command: String) -> Bool {
         guard TestMode.isActive else { return false }
         let line = Data("\(command)\n".utf8)
@@ -205,8 +205,8 @@ final class PowerControl {
         return true
     }
 
-    /// Ejecuta fuera del hilo principal: el agente sigue atendiendo mientras tanto.
-    /// Devuelve la salida estándar (las órdenes que usamos escriben muy poco).
+    /// Runs off the main thread: the agent keeps responding in the meantime.
+    /// Returns standard output (the commands we use write very little).
     @discardableResult
     private nonisolated static func run(
         _ path: String, _ arguments: [String], timeout: TimeInterval, failure: String? = nil

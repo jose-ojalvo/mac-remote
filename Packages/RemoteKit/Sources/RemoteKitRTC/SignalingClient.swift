@@ -2,7 +2,7 @@ import Foundation
 import Network
 import RemoteKit
 
-/// Conexión WebSocket con el servidor de enlace, con reconexión automática.
+/// WebSocket connection to the signaling server, with automatic reconnection.
 @MainActor
 public final class SignalingClient {
     public enum Role: String, Sendable { case mac, phone }
@@ -19,8 +19,8 @@ public final class SignalingClient {
         didSet { if oldValue != state { onState?(state) } }
     }
 
-    /// Lo que el Mac le dice al servidor sobre su sala: qué iPhones pueden entrar y, mientras
-    /// hay un emparejamiento abierto, la contraseña de sala de esa invitación.
+    /// What the Mac tells the server about its room: which iPhones may enter and, while
+    /// a pairing is open, that invite's room password.
     public struct RoomConfig: Equatable, Sendable {
         public var allowed: [String]
         public var pairingPass: String?
@@ -42,10 +42,10 @@ public final class SignalingClient {
     private let role: Role
     private let roomPass: String?
     private let session: URLSession
-    /// Reloj local (inyectable en las pruebas para simular un reloj desajustado).
+    /// Local clock (injectable in tests to simulate a skewed clock).
     private let clock: @Sendable () -> Date
-    /// Diferencia con la hora del servidor. Los dos dispositivos firman y comprueban con la
-    /// hora del servidor, así que un reloj desajustado no les impide hablar.
+    /// Offset from the server's time. Both devices sign and verify using the
+    /// server's time, so a skewed clock doesn't stop them from talking.
     public private(set) var clockOffset: TimeInterval?
     private var needsClockSync = true
     private var roomConfig: RoomConfig?
@@ -94,10 +94,10 @@ public final class SignalingClient {
         teardown()
     }
 
-    /// Hora del servidor según este dispositivo: la que se usa para firmar y comprobar.
+    /// Server time as seen by this device: the one used for signing and verifying.
     public var now: Date { clock().addingTimeInterval(clockOffset ?? 0) }
 
-    /// Solo el Mac. Se guarda y se vuelve a mandar en cada reconexión.
+    /// Mac only. Stored and re-sent on every reconnection.
     public func configureRoom(_ config: RoomConfig) {
         roomConfig = config
         sendRoomConfig()
@@ -107,7 +107,7 @@ public final class SignalingClient {
         guard role == .mac, let config = roomConfig, let task, state == .connected else { return }
         var payload: [String: Any] = ["type": "room", "allowed": config.allowed]
         if let pass = config.pairingPass, let until = config.pairingUntil {
-            // Tiempo restante, no la hora: así no depende del reloj de nadie.
+            // Time remaining, not a timestamp: that way it doesn't depend on anyone's clock.
             let ttl = max(0, Int(until.timeIntervalSince(clock()) * 1000))
             payload["pairing"] = ["pass": pass, "ttl": ttl]
         } else {
@@ -125,7 +125,7 @@ public final class SignalingClient {
         task.send(.string(text)) { _ in }
     }
 
-    // MARK: - Conexión
+    // MARK: - Connection
 
     private func connect() {
         teardown()
@@ -150,8 +150,8 @@ public final class SignalingClient {
         }
     }
 
-    /// Pide la hora al servidor (GET /time) y calcula la diferencia con el reloj local.
-    /// nil si no contesta: se usa el reloj local tal cual y se vuelve a intentar en la siguiente conexión.
+    /// Asks the server for the time (GET /time) and computes the offset from the local clock.
+    /// nil if it doesn't answer: the local clock is used as is and it retries on the next connection.
     nonisolated static func measureClockOffset(server: URL, clock: @Sendable () -> Date) async -> TimeInterval? {
         guard var components = URLComponents(url: server, resolvingAgainstBaseURL: false) else { return nil }
         components.scheme = (components.scheme == "https" || components.scheme == "wss") ? "https" : "http"
@@ -183,7 +183,7 @@ public final class SignalingClient {
         task.resume()
 
         receive(on: task, generation: current)
-        // Un ping inicial confirma que el handshake ha ido bien.
+        // An initial ping confirms the handshake went through.
         task.sendPing { [weak self] error in
             Task { @MainActor in
                 guard let self, self.generation == current else { return }
@@ -196,8 +196,8 @@ public final class SignalingClient {
         }
     }
 
-    /// Lo llama el pong inicial o el primer mensaje recibido, lo que llegue antes:
-    /// el servidor manda la presencia nada más aceptar la conexión.
+    /// Called by the initial pong or the first message received, whichever comes first:
+    /// the server sends presence as soon as it accepts the connection.
     private func markConnected(generation current: Int) {
         guard generation == current, state == .connecting else { return }
         state = .connected
@@ -235,7 +235,7 @@ public final class SignalingClient {
 
     private func connectionFailed(generation current: Int) {
         guard generation == current else { return }
-        // Puede que el servidor la rechazara por la hora firmada: la volvemos a medir.
+        // The server may have rejected it because of the signed time: measure it again.
         needsClockSync = true
         teardown()
         scheduleRetry()
@@ -254,7 +254,7 @@ public final class SignalingClient {
     }
 
     private func networkBecameAvailable() {
-        // Al cambiar de red (wifi → 4G) no esperamos al siguiente reintento.
+        // When switching networks (Wi-Fi → 4G) we don't wait for the next retry.
         guard wantsConnection, state == .disconnected else { return }
         retryDelay = 1
         retryTask?.cancel()
@@ -284,7 +284,7 @@ public final class SignalingClient {
         }
     }
 
-    /// Se genera en cada intento: lleva la hora firmada, que el servidor solo acepta durante 2 minutos.
+    /// Generated on every attempt: it carries the signed time, which the server only accepts for 2 minutes.
     private func webSocketURL() throws -> URL {
         try Self.webSocketURL(server: server, room: room, identity: identity, role: role, roomPass: roomPass, now: now)
     }

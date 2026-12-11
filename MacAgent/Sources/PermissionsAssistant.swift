@@ -2,8 +2,8 @@ import AppKit
 import RemoteKit
 import SwiftUI
 
-/// Asistente para dar a Mac Remote los permisos de macOS que hacen falta para ver y controlar
-/// la pantalla desde el iPhone. Se abre solo cuando un iPhone lo necesita, desde el menú o desde Ajustes.
+/// Assistant for giving Mac Remote the macOS permissions it needs to view and control
+/// the screen from the iPhone. It opens on its own when an iPhone needs it, from the menu or from Settings.
 @MainActor
 enum PermissionsAssistant {
     private static var window: NSWindow?
@@ -30,14 +30,14 @@ enum PermissionsAssistant {
         window?.makeKeyAndOrderFront(nil)
     }
 
-    /// Tras reabrir la app (lo pide macOS al conceder Grabación de pantalla), vuelve al asistente.
+    /// After reopening the app (macOS asks for this when granting Screen Recording), returns to the assistant.
     static func showIfReopened() {
         guard UserDefaults.standard.bool(forKey: reopenKey) else { return }
         UserDefaults.standard.removeObject(forKey: reopenKey)
         show()
     }
 
-    /// Cierra y vuelve a abrir Mac Remote: macOS solo aplica Grabación de pantalla al reabrir.
+    /// Quits and reopens Mac Remote: macOS only applies Screen Recording on relaunch.
     static func relaunch() {
         UserDefaults.standard.set(true, forKey: reopenKey)
         let process = Process()
@@ -47,8 +47,8 @@ enum PermissionsAssistant {
         NSApp.terminate(nil)
     }
 
-    /// Un permiso concedido a una versión anterior de la app puede seguir marcado en Ajustes del
-    /// Sistema sin valer para esta. Se borra la entrada para que macOS vuelva a preguntar.
+    /// A permission granted to an earlier version of the app may still be ticked in System
+    /// Settings without being valid for this one. The entry is reset so macOS asks again.
     static func reset(_ service: String) {
         guard let bundleID = Bundle.main.bundleIdentifier else { return }
         let process = Process()
@@ -67,7 +67,7 @@ enum PermissionsAssistant {
 
 private struct PermissionsAssistantView: View {
     @State private var permissions = PermissionsAssistant.current
-    /// Ya se pidió Grabación de pantalla: si sigue sin valer, lo normal es que falte reabrir.
+    /// Screen Recording was already requested: if it still isn't valid, it most likely needs a relaunch.
     @State private var askedCapture = false
     @State private var askedControl = false
 

@@ -3,7 +3,7 @@ import Foundation
 @testable import RemoteKit
 @testable import RemoteKitRTC
 
-/// Configuración que deja scripts/test-all.sh: servidor de enlace local y carpeta del agente.
+/// Configuration left by scripts/test-all.sh: local signaling server and agent folder.
 enum E2E {
     static let server = ProcessInfo.processInfo.environment["MACREMOTE_TEST_SIGNALING"].flatMap(URL.init(string:))
     static let home = ProcessInfo.processInfo.environment["MACREMOTE_TEST_HOME"].map { URL(fileURLWithPath: $0) }
@@ -18,7 +18,7 @@ enum E2E {
     static var lidClosedMarker: URL { home!.appendingPathComponent("lid-closed-available") }
     static var inputLog: URL { home!.appendingPathComponent("input.log") }
 
-    /// Ratón, teclado y pantalla compartida tal como los anotó el agente.
+    /// Mouse, keyboard and screen sharing as logged by the agent.
     static func inputLines() -> [String] {
         (try? String(contentsOf: inputLog, encoding: .utf8))?.split(separator: "\n").map(String.init) ?? []
     }
@@ -27,23 +27,23 @@ enum E2E {
         try? FileManager.default.removeItem(at: inputLog)
     }
 
-    /// La solicitud que el agente enseña ahora mismo para confirmar (phone, name, code).
+    /// The request the agent is currently showing for confirmation (phone, name, code).
     static func pairingRequest() -> [String: String]? {
         guard let data = try? Data(contentsOf: pairingRequestFile) else { return nil }
         return try? JSONSerialization.jsonObject(with: data) as? [String: String]
     }
 
-    /// Lo que haría alguien delante del Mac: pulsar Permitir o Rechazar.
+    /// What someone sitting at the Mac would do: press Allow or Deny.
     static func decide(_ allow: Bool) throws {
         try Data((allow ? "allow" : "deny").utf8).write(to: pairingDecisionFile, options: .atomic)
     }
 
-    /// La invitación que el agente tiene abierta ahora mismo.
+    /// The invite the agent currently has open.
     static func currentInvite() throws -> PairingInvite {
         try PairingInvite(linkString: String(decoding: try Data(contentsOf: pairingLinkFile), as: UTF8.self))
     }
 
-    /// Espera a que el agente publique una invitación distinta de `previous`.
+    /// Waits for the agent to publish an invite different from `previous`.
     @MainActor
     static func nextInvite(after previous: PairingInvite?) async throws -> PairingInvite {
         var invite: PairingInvite?
@@ -70,17 +70,17 @@ enum E2E {
     }
 }
 
-/// Un iPhone de pruebas: hace lo mismo que la app (PairingService y MacConnection) con el
-/// mismo código de RemoteKit, pero sin interfaz.
+/// A test iPhone: does the same as the app (PairingService and MacConnection) with the
+/// same RemoteKit code, but without a UI.
 @MainActor
 final class TestPhone {
     let identity = DeviceIdentity()
     let name: String
-    /// Cuánto se desvía el reloj de este iPhone (para simular uno mal puesto).
+    /// How far this iPhone's clock is off (to simulate a misconfigured one).
     let clockSkew: TimeInterval
-    /// El servidor no le deja entrar en la sala (no emparejado o invitación no válida).
+    /// The server won't let it into the room (not paired or invalid invite).
     private(set) var notPaired = false
-    /// El código que el Mac enseñó para confirmar este emparejamiento.
+    /// The code the Mac showed to confirm this pairing.
     private(set) var codeShownOnMac: String?
     private(set) var macKey: Data?
     private(set) var macID: String?
@@ -100,9 +100,9 @@ final class TestPhone {
 
     var linkState: PeerLink.State? { link?.state }
 
-    // MARK: Emparejar
+    // MARK: Pairing
 
-    /// Conoce al Mac (como si hubiera visto el QR) sin llegar a emparejarse.
+    /// Learns about the Mac (as if it had scanned the QR) without actually pairing.
     func know(_ invite: PairingInvite) {
         macKey = invite.macKey
         macID = invite.macID
@@ -110,7 +110,7 @@ final class TestPhone {
 
     enum PairOutcome: Equatable { case accepted(String), rejected(String), refusedByServer }
 
-    /// Lo que hará la persona delante del Mac cuando aparezca la solicitud (nil: nada).
+    /// What the person at the Mac will do when the request appears (nil: nothing).
     enum Decision { case allow, deny }
 
     func pair(with invite: PairingInvite, token: Data? = nil, decision: Decision? = .allow) async throws -> PairOutcome {
@@ -121,7 +121,7 @@ final class TestPhone {
         let sentAt = signalsFromMac.count
         try signaling!.send(.pairRequest(token: token ?? invite.token, phoneName: name), to: invite.macID)
 
-        // Delante del Mac: espera a ver la solicitud de este iPhone y decide.
+        // At the Mac: wait for this iPhone's request to show up, then decide.
         let myID = identity.deviceID
         let decider = Task { [weak self] in
             while !Task.isCancelled {
@@ -147,14 +147,14 @@ final class TestPhone {
         return outcome!
     }
 
-    /// El código que enseña este iPhone mientras espera la confirmación.
+    /// The code this iPhone shows while waiting for confirmation.
     func code(for invite: PairingInvite) -> String {
         PairingCode.make(macKey: invite.macKey, phoneKey: identity.publicKey, token: invite.token)
     }
 
-    // MARK: Conectar
+    // MARK: Connecting
 
-    /// Entra en la sala del Mac. Vuelve también si el servidor no le deja (`notPaired`).
+    /// Joins the Mac's room. Also returns if the server refuses it (`notPaired`).
     func joinRoom(server: URL, pass: String? = nil) async throws {
         guard signaling == nil, let macID else { return }
         notPaired = false
@@ -168,7 +168,7 @@ final class TestPhone {
         client.start()
         try await waitUntil(timeout: .seconds(10)) { (client.state == .connected && self.macOnline) || self.notPaired }
         if notPaired {
-            // Como la app: no insiste.
+            // Like the app: don't keep retrying.
             client.stop()
             signaling = nil
         }
@@ -176,7 +176,7 @@ final class TestPhone {
 
     var clockOffset: TimeInterval? { signaling?.clockOffset }
 
-    /// Abre la conexión WebRTC con el Mac. Devuelve false si el Mac no contesta.
+    /// Opens the WebRTC connection to the Mac. Returns false if the Mac doesn't answer.
     @discardableResult
     func connect(timeout: Duration = .seconds(15)) async throws -> Bool {
         closeLink()
@@ -207,7 +207,7 @@ final class TestPhone {
         return try await control.request(request, timeout: timeout)
     }
 
-    /// Empieza a contar los fotogramas de la pantalla del Mac que llegan por la conexión.
+    /// Starts counting the Mac screen frames arriving over the connection.
     func watchScreen() -> FrameCounter? {
         guard let track = link?.remoteVideoTrack else { return nil }
         let counter = FrameCounter()
@@ -215,7 +215,7 @@ final class TestPhone {
         return counter
     }
 
-    /// Escucha el canal de audio: decodifica lo que llega y cuenta lo que se oye.
+    /// Listens on the audio channel: decodes what arrives and counts what's audible.
     func listen() -> AudioMeter? {
         guard let link else { return nil }
         let meter = AudioMeter()
@@ -223,7 +223,7 @@ final class TestPhone {
         return meter
     }
 
-    /// Habla por el micrófono: un tono, en paquetes de 20 ms, durante `seconds`.
+    /// Speaks into the microphone: a tone, in 20 ms packets, for `seconds`.
     func speak(seconds: Double) async {
         guard let lane = link?.audio, let encoder = OpusEncoder(stream: .phoneMicrophone) else { return }
         let format = AudioFormats.pcm(channels: 1)
@@ -260,7 +260,7 @@ final class TestPhone {
         control = nil
     }
 
-    /// Cierra solo la conexión con el servidor de enlace; la conexión directa sigue abierta.
+    /// Closes only the signaling server connection; the direct connection stays open.
     func leaveSignalingOnly() {
         signaling?.stop()
         signaling = nil
@@ -298,7 +298,7 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
     }
 }
 
-/// Cuenta lo que llega por el canal de audio y cuánto suena.
+/// Counts what arrives on the audio channel and how loud it is.
 final class AudioMeter: @unchecked Sendable {
     private let lock = NSLock()
     private let decoder = OpusDecoder(stream: .macSound)
@@ -307,7 +307,7 @@ final class AudioMeter: @unchecked Sendable {
     private var _lastSequence: UInt32?
 
     var packets: Int { lock.withLock { _packets } }
-    /// Paquetes que, decodificados, tienen sonido de verdad (no silencio).
+    /// Packets that, once decoded, contain actual sound (not silence).
     var loudPackets: Int { lock.withLock { _loudPackets } }
 
     func receive(_ packet: AudioPacket) {

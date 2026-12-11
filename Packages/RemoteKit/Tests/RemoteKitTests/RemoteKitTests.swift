@@ -59,7 +59,7 @@ import Testing
     }
 
     @Test func keySwapIsRejected() throws {
-        // Un atacante firma con su clave pero se hace pasar por el iPhone.
+        // An attacker signs with their own key but poses as the iPhone.
         let attacker = DeviceIdentity()
         let body = SignalBody(from: phone.deviceID, to: mac.deviceID, timestamp: .now, nonce: Data([2]), message: .bye)
         let data = try SignedEnvelope.encoder.encode(body)

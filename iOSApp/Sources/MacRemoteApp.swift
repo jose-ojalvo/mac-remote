@@ -11,7 +11,7 @@ struct MacRemoteApp: App {
                 .overlay { SplashView() }
                 .onOpenURL { url in model.receivedLink(url) }
                 #if DEBUG
-                // Solo en desarrollo: emparejar el simulador sin cámara (simctl launch con
+                // Development only: pair the simulator without a camera (simctl launch with
                 // SIMCTL_CHILD_MACREMOTE_PAIR_LINK=...).
                 .task {
                     if ProcessInfo.processInfo.arguments.contains("-uiTestReset") { model.resetForUITests() }

@@ -2,30 +2,30 @@ import Foundation
 import RemoteKit
 import RemoteKitRTC
 
-/// Empareja este iPhone con el Mac del QR.
+/// Pairs this iPhone with the Mac from the QR code.
 ///
-/// Manda el token del QR firmado con la clave del iPhone y solo acepta la respuesta
-/// si viene firmada con la clave del Mac que venía en el QR. El Mac, además, pide que
-/// alguien lo confirme delante de él comparando el código que se muestra en los dos.
+/// Sends the QR token signed with the iPhone's key and only accepts the response
+/// if it is signed with the Mac's key that came in the QR. The Mac also requires
+/// someone in front of it to confirm by comparing the code shown on both.
 @MainActor
 enum PairingService {
-    /// Hasta que el Mac contesta (aceptado, rechazado o pendiente de confirmar).
+    /// Until the Mac replies (accepted, rejected or awaiting confirmation).
     static let answerTimeout: Duration = .seconds(20)
-    /// Lo que puede tardar alguien en confirmarlo en el Mac (el Mac espera 2 minutos).
+    /// How long someone may take to confirm it on the Mac (the Mac waits 2 minutes).
     static let confirmationTimeout: Duration = .seconds(130)
 
     static func code(for invite: PairingInvite, identity: DeviceIdentity) -> String {
         PairingCode.make(macKey: invite.macKey, phoneKey: identity.publicKey, token: invite.token)
     }
 
-    /// `onAwaitingConfirmation` se llama cuando el Mac ya ha visto la solicitud y espera
-    /// a que alguien la acepte: es el momento de enseñar el código.
+    /// `onAwaitingConfirmation` is called once the Mac has seen the request and is waiting
+    /// for someone to accept it: that's the moment to show the code.
     static func pair(
         with invite: PairingInvite, identity: DeviceIdentity, onAwaitingConfirmation: @escaping (String) -> Void
     ) async throws -> PairedMac {
         guard !invite.isExpired() else { throw RemoteError.inviteExpired }
 
-        // La contraseña de sala deja entrar a un iPhone sin emparejar mientras dura la invitación.
+        // The room password lets an unpaired iPhone in while the invite lasts.
         let client = SignalingClient(
             server: invite.server, room: invite.macID, identity: identity, role: .phone, roomPass: invite.roomPass
         )
@@ -93,7 +93,7 @@ enum PairingService {
                     case "peer-offline":
                         finish(.failure(RemoteError.peerOffline))
                     case "not-paired":
-                        // El servidor ya no acepta esta invitación: caducó o se generó otra.
+                        // The server no longer accepts this invite: it expired or another one was generated.
                         finish(.failure(RemoteError.pairingRejected("Esta invitación ya no es válida. Genera un código nuevo en el Mac.")))
                     default:
                         break

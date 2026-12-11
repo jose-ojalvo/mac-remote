@@ -1,11 +1,11 @@
 import CryptoKit
 import Foundation
 
-/// Identidad criptográfica de un dispositivo (Mac o iPhone).
+/// Cryptographic identity of a device (Mac or iPhone).
 ///
-/// Cada dispositivo tiene un par de claves Ed25519 que no sale nunca de él. El id del
-/// dispositivo se deriva de la clave pública, así que nadie puede presentarse con el id
-/// de otro sin tener su clave privada.
+/// Each device has an Ed25519 key pair that never leaves it. The device id
+/// is derived from the public key, so nobody can present themselves with another
+/// device's id without holding its private key.
 public struct DeviceIdentity: Sendable {
     public let privateKey: Curve25519.Signing.PrivateKey
 
@@ -24,7 +24,7 @@ public struct DeviceIdentity: Sendable {
         try privateKey.signature(for: data)
     }
 
-    /// 128 bits del SHA-256 de la clave pública, en hexadecimal (32 caracteres).
+    /// 128 bits of the public key's SHA-256, in hex (32 characters).
     public static func deviceID(for publicKey: Data) -> String {
         SHA256.hash(data: publicKey).prefix(16).map { String(format: "%02x", $0) }.joined()
     }

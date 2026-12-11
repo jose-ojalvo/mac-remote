@@ -1,11 +1,11 @@
 import RemoteKit
 import SwiftUI
 
-/// Guía para dar al Mac los permisos de ver la pantalla y usar ratón y teclado.
-/// Se van marcando solos según se conceden delante del Mac.
+/// Guide for granting the Mac the permissions to see the screen and use mouse and keyboard.
+/// Items tick themselves off as they're granted in front of the Mac.
 struct PermissionsGuide: View {
     let connection: MacConnection
-    /// Todo concedido: volver a la pantalla.
+    /// Everything granted: go back to the screen.
     let onReady: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -110,7 +110,7 @@ struct PermissionsGuide: View {
 
     private var allGranted: Bool { permissions?.allGranted ?? false }
 
-    /// Pregunta al Mac cada dos segundos mientras la guía está abierta.
+    /// Polls the Mac every two seconds while the guide is open.
     private func watch() async {
         while !Task.isCancelled {
             do {

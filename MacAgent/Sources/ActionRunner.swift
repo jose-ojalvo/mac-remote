@@ -2,15 +2,15 @@ import Darwin
 import Foundation
 import RemoteKit
 
-/// Acciones rápidas definidas en el Mac (actions.json). El iPhone solo puede lanzar
-/// las que aparecen aquí, por su id: nunca manda el comando.
+/// Quick actions defined on the Mac (actions.json). The iPhone can only run
+/// the ones listed here, by id: it never sends the command itself.
 struct ActionDefinition: Codable, Equatable {
     var id: String
     var title: String
     var symbol: String
     var command: String
     var confirm: Bool?
-    /// Segundos máximos de ejecución (por defecto 60, como mucho `ActionRunner.maxTimeout`).
+    /// Maximum run time in seconds (60 by default, at most `ActionRunner.maxTimeout`).
     var timeout: Double?
 
     var quickAction: QuickAction {
@@ -20,19 +20,19 @@ struct ActionDefinition: Codable, Equatable {
 
 enum ActionRunner {
     static let maxOutputBytes = 16 * 1024
-    /// El iPhone espera 90 s la respuesta: la acción tiene que acabar antes.
+    /// The iPhone waits 90 s for the reply: the action has to finish before then.
     static let maxTimeout: Double = 80
     static let defaultTimeout: Double = 60
 
-    /// El volumen de datos (en APFS, «/» solo es el sistema y casi no ocupa).
+    /// The data volume (on APFS, «/» is just the system and takes up almost nothing).
     static let diskCommand = #"df -h /System/Volumes/Data | awk 'NR==2 {print "Tamaño: " $2; print "Usado: " $3; print "Libre: " $4; print "Ocupado: " $5}'"#
-    /// Los procesos que más CPU usan, con el nombre de la app y no la ruta entera.
+    /// The processes using the most CPU, with the app name rather than the full path.
     static let processesCommand = #"ps -Aco pcpu=CPU,pmem=Memoria,comm=Proceso -r | head -11 | awk 'NR==1 {print; next} {cpu=$1; mem=$2; $1=""; $2=""; sub(/^ +/, ""); printf "%s%% %s%% %s\n", cpu, mem, $0}'"#
-    /// Las apps que más memoria usan (RSS), con el tamaño ya legible.
+    /// The apps using the most memory (RSS), with the size already human-readable.
     static let memoryProcessesCommand = #"ps -Aco rss=,comm= -m | head -10 | awk 'BEGIN {print "Memoria Proceso"} {kb=$1; $1=""; sub(/^ +/, ""); if (kb >= 1048576) {size=sprintf("%.1fGB", kb/1048576); sub(/\./, ",", size)} else size=sprintf("%dMB", kb/1024); print size, $0}'"#
 
-    /// Las herramientas fijas que son órdenes de terminal (no se pueden editar ni borrar desde
-    /// actions.json). nil para las que el agente calcula él mismo (memoria, batería).
+    /// The built-in tools that are terminal commands (they can't be edited or deleted from
+    /// actions.json). nil for the ones the agent computes itself (memory, battery).
     static func tool(_ tool: MacTool) -> ActionDefinition? {
         switch tool {
         case .memory, .battery, .diskDetails, .cpu:
@@ -44,11 +44,11 @@ enum ActionRunner {
         }
     }
 
-    /// Comandos de versiones anteriores que se actualizan solos si nadie los ha tocado.
+    /// Commands from earlier versions that update themselves if nobody has touched them.
     static let replacedDefaults = ["df -h / | tail -1": diskCommand]
 
-    /// Las acciones que venían de ejemplo en versiones anteriores. Ahora el disco, los procesos
-    /// y la papelera están en las tarjetas del iPhone: si siguen tal cual, se quitan.
+    /// The sample actions shipped in earlier versions. Disk, processes and trash now live
+    /// in the iPhone's cards: if they're still unchanged, they're removed.
     static let retiredDefaults: [String: Set<String>] = [
         "disk": [diskCommand, "df -h / | tail -1"],
         "top-cpu": ["ps -Ao pcpu,comm -r | head -8"],
@@ -56,7 +56,7 @@ enum ActionRunner {
         "empty-trash": [#"osascript -e 'tell application "Finder" to empty trash'"#],
     ]
 
-    /// Sin acciones de ejemplo: las útiles ya están en las tarjetas del iPhone. Las tuyas, en actions.json.
+    /// No sample actions: the useful ones are already in the iPhone's cards. Yours go in actions.json.
     static let defaults: [ActionDefinition] = []
 
     static func load() -> [ActionDefinition] {
@@ -76,7 +76,7 @@ enum ActionRunner {
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
             try? encoder.encode(actions).write(to: url, options: [.atomic])
         }
-        // Un id repetido haría ambiguo qué se ejecuta: nos quedamos con el primero.
+        // A duplicate id would make it ambiguous what runs: we keep the first one.
         var seen = Set<String>()
         return actions.filter { seen.insert($0.id).inserted }.map { action in
             var action = action
@@ -90,7 +90,7 @@ enum ActionRunner {
         return min(max(requested, 1), maxTimeout)
     }
 
-    /// Ejecuta la acción con zsh de login (para que tenga tu PATH) fuera del hilo principal.
+    /// Runs the action with a login zsh (so it gets your PATH) off the main thread.
     static func run(_ action: ActionDefinition) async -> ActionResult {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
@@ -99,10 +99,10 @@ enum ActionRunner {
         }
     }
 
-    // MARK: - Ejecución
+    // MARK: - Execution
 
-    /// Lanza el comando en su propio grupo de procesos: al vencer el plazo se mata el grupo
-    /// entero (también lo que haya lanzado con tuberías o en segundo plano).
+    /// Starts the command in its own process group: when the timeout expires the whole group
+    /// is killed (including anything it spawned through pipes or in the background).
     private static func runBlocking(_ action: ActionDefinition) -> ActionResult {
         let start = Date()
         let timeout = effectiveTimeout(action.timeout)
@@ -128,7 +128,7 @@ enum ActionRunner {
         posix_spawnattr_init(&attributes)
         defer { posix_spawnattr_destroy(&attributes) }
         posix_spawnattr_setpgroup(&attributes, 0)
-        // CLOEXEC_DEFAULT: el comando no hereda los sockets ni ficheros abiertos del agente.
+        // CLOEXEC_DEFAULT: the command doesn't inherit the agent's open sockets or files.
         posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETPGROUP | POSIX_SPAWN_CLOEXEC_DEFAULT))
 
         let arguments = ["/bin/zsh", "-lc", action.command].map { strdup($0) }
@@ -160,13 +160,13 @@ enum ActionRunner {
                     }
                     usleep(20_000)
                 }
-                kill(-pid, SIGKILL) // lo que quede del grupo
+                kill(-pid, SIGKILL) // whatever is left of the group
                 break
             }
             usleep(20_000)
         }
 
-        // Si el comando dejó algo en segundo plano con la salida abierta, no lo esperamos.
+        // If the command left something in the background with the output still open, we don't wait for it.
         let (data, truncated) = reader.finish(grace: 0.5)
         var text = String(decoding: data, as: UTF8.self)
         if timedOut { text += (text.isEmpty ? "" : "\n") + "[Cancelada: superó \(Int(timeout)) s]" }
@@ -180,7 +180,7 @@ enum ActionRunner {
     }
 }
 
-/// Lee la salida del comando en un hilo aparte, hasta `limit` bytes.
+/// Reads the command's output on a separate thread, up to `limit` bytes.
 private final class OutputReader: @unchecked Sendable {
     private let fd: Int32
     private let limit: Int
@@ -219,7 +219,7 @@ private final class OutputReader: @unchecked Sendable {
         }
     }
 
-    /// Espera a que se cierre la salida como mucho `grace` segundos.
+    /// Waits at most `grace` seconds for the output to close.
     func finish(grace: TimeInterval) -> (Data, Bool) {
         if done.wait(timeout: .now() + grace) == .timedOut {
             lock.lock(); stop = true; lock.unlock()

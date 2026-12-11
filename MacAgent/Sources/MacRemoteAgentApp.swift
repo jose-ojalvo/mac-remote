@@ -19,7 +19,7 @@ struct MacRemoteAgentApp: App {
         }
         .windowResizability(.contentSize)
         .defaultPosition(.center)
-        // La primera vez, sin iPhones emparejados, abrimos directamente el QR.
+        // The first time, with no paired iPhones, we open the QR straight away.
         .defaultLaunchBehavior(store.trustedDevices.isEmpty && !TestMode.isActive ? .presented : .suppressed)
 
         Settings {

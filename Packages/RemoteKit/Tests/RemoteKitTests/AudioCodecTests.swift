@@ -2,18 +2,18 @@ import AVFoundation
 import Testing
 @testable import RemoteKit
 
-@Suite("Audio: paquetes y Opus")
+@Suite("Audio: packets and Opus")
 struct AudioCodecTests {
     @Test func packetsRoundTrip() throws {
         let packet = AudioPacket(stream: .phoneMicrophone, sequence: 0xDEAD_BEEF, payload: Data([1, 2, 3]))
         #expect(AudioPacket(packet.encoded) == packet)
-        #expect(AudioPacket(Data([0, 0, 0, 0])) == nil)          // demasiado corto
-        #expect(AudioPacket(Data([9, 0, 0, 0, 0, 1])) == nil)    // flujo desconocido
-        #expect(AudioPacket(Data([0, 0, 0, 0, 0]) + Data(count: 2_000)) == nil) // demasiado largo
+        #expect(AudioPacket(Data([0, 0, 0, 0])) == nil)          // too short
+        #expect(AudioPacket(Data([9, 0, 0, 0, 0, 1])) == nil)    // unknown stream
+        #expect(AudioPacket(Data([0, 0, 0, 0, 0]) + Data(count: 2_000)) == nil) // too long
     }
 
-    /// Un segundo de un tono a 44,1 kHz entero (como podría dar un micrófono) sale en paquetes
-    /// de 20 ms y vuelve a sonar casi igual.
+    /// One second of a tone at 44.1 kHz integer (as a microphone might deliver it) comes out
+    /// in 20 ms packets and plays back almost the same.
     @Test(arguments: [AudioStream.macSound, .phoneMicrophone])
     func toneSurvivesTheCodec(stream: AudioStream) throws {
         let encoder = try #require(OpusEncoder(stream: stream))
@@ -47,7 +47,7 @@ struct AudioCodecTests {
             frames += Int(pcm.frameLength)
         }
         let rms = (energy / Double(frames)).squareRoot()
-        // El tono tenía una amplitud de 12000/32768 ≈ 0,37 → RMS ≈ 0,26.
+        // The tone had an amplitude of 12000/32768 ≈ 0.37 → RMS ≈ 0.26.
         #expect(rms > 0.18 && rms < 0.34, "RMS \(rms)")
     }
 

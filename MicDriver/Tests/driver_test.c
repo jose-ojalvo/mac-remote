@@ -1,5 +1,5 @@
-// Banco de pruebas del micrófono virtual: carga el .driver como lo haría coreaudiod y lo usa
-// sin instalarlo. Uso: driver_test <ruta a MacRemoteMic.driver>
+// Test harness for the virtual microphone: loads the .driver the way coreaudiod would and uses it
+// without installing it. Usage: driver_test <path to MacRemoteMic.driver>
 #include <CoreAudio/AudioServerPlugIn.h>
 #include <math.h>
 #include <stdio.h>
@@ -42,7 +42,7 @@ static AudioServerPlugInIOCycleInfo cycle(Float64 inputTime, Float64 outputTime,
     return info;
 }
 
-/// Escribe una rampa en la salida en `time` y comprueba que la entrada la devuelve igual en `time`.
+/// Writes a ramp to the output at `time` and checks that the input returns it unchanged at `time`.
 static void loopback(Float64 time, UInt32 frames, const char* label) {
     static Float32 written[4096 * 2], read[4096 * 2];
     for (UInt32 i = 0; i < frames * 2; i++) written[i] = (Float32)((i % 997) / 997.0 - 0.5);
@@ -51,7 +51,7 @@ static void loopback(Float64 time, UInt32 frames, const char* label) {
     memset(read, 0x7F, sizeof(read));
     D->DoIOOperation(driver, 2, 3, 1, kAudioServerPlugInIOOperationReadInput, frames, &info, read, NULL);
     CHECK(memcmp(written, read, frames * 2 * sizeof(Float32)) == 0, "%s: lo que entra por la salida sale igual por el micrófono", label);
-    // Se vuelve a leer: ya no queda nada (silencio, no repeticiones).
+    // Read again: nothing is left (silence, not repeats).
     D->DoIOOperation(driver, 2, 3, 1, kAudioServerPlugInIOOperationReadInput, frames, &info, read, NULL);
     Float32 peak = 0;
     for (UInt32 i = 0; i < frames * 2; i++) peak = fmaxf(peak, fabsf(read[i]));
@@ -64,7 +64,7 @@ int main(int argc, const char* argv[]) {
     CFBundleRef bundle = CFBundleCreate(NULL, url);
     if (!bundle || !CFBundleLoadExecutable(bundle)) { printf("✘ no se pudo cargar %s\n", argv[1]); return 1; }
 
-    // Lo mismo que hace coreaudiod: buscar la fábrica que dice el Info.plist.
+    // Same as coreaudiod does: look up the factory named in Info.plist.
     CFDictionaryRef factories = CFBundleGetValueForInfoDictionaryKey(bundle, CFSTR("CFPlugInFactories"));
     CHECK(factories && CFDictionaryGetCount(factories) == 1, "Info.plist declara una fábrica");
     const void* keys[1]; const void* values[1];
@@ -81,7 +81,7 @@ int main(int argc, const char* argv[]) {
     D->Release(driver);
     CHECK(D->Initialize(driver, &host) == 0, "se inicializa");
 
-    // Lista de dispositivos y traducción del UID.
+    // Device list and UID translation.
     AudioObjectPropertyAddress address = { kAudioPlugInPropertyDeviceList, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
     AudioObjectID device = 0; UInt32 size = 0;
     D->GetPropertyData(driver, kAudioObjectPlugInObject, 0, &address, 0, NULL, sizeof(device), &size, &device);
@@ -111,7 +111,7 @@ int main(int argc, const char* argv[]) {
     D->GetPropertyData(driver, 3, 0, &address, 0, NULL, sizeof(format), &size, &format);
     CHECK(format.mSampleRate == 48000 && format.mChannelsPerFrame == 2 && format.mBitsPerChannel == 32, "48 kHz, estéreo, 32 bits");
 
-    // Datos absurdos: errores, no fallos.
+    // Garbage data: errors, not crashes.
     UInt32 tiny = 0;
     address.mSelector = kAudioStreamPropertyVirtualFormat;
     CHECK(D->GetPropertyData(driver, 3, 0, &address, 0, NULL, 1, &size, &tiny) == kAudioHardwareBadPropertySizeError, "un búfer pequeño se rechaza");
@@ -122,7 +122,7 @@ int main(int argc, const char* argv[]) {
     address = (AudioObjectPropertyAddress){ kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
     CHECK(D->SetPropertyData(driver, 2, 0, &address, 0, NULL, sizeof(rate), &rate) != 0, "no acepta otra frecuencia");
 
-    // Entrada y salida.
+    // Input and output.
     CHECK(D->StartIO(driver, 2, 1) == 0, "arranca");
     CHECK(getU32(2, kAudioDevicePropertyDeviceIsRunning, kAudioObjectPropertyScopeGlobal) == 1, "dice que está en marcha");
     Boolean will = false, inPlace = false;

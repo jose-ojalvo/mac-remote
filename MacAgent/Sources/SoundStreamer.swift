@@ -7,10 +7,10 @@ import os
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "sound")
 
-/// Lo que suena en el Mac (todas las apps, menos Mac Remote), comprimido y repartido a los
-/// iPhones que lo escuchan. Una sola captura aunque escuchen varios.
+/// Whatever plays on the Mac (all apps except Mac Remote), compressed and distributed to the
+/// iPhones listening. One capture even if several are listening.
 ///
-/// Usa ScreenCaptureKit, así que necesita el mismo permiso que ver la pantalla.
+/// Uses ScreenCaptureKit, so it needs the same permission as viewing the screen.
 @MainActor
 final class SoundStreamer {
     var onStopped: ((String) -> Void)?
@@ -68,7 +68,7 @@ final class SoundStreamer {
         configuration.excludesCurrentProcessAudio = true
         configuration.sampleRate = Int(AudioFormats.sampleRate)
         configuration.channelCount = 2
-        // Solo queremos el sonido: el vídeo, mínimo.
+        // We only want the sound: the video, as little as possible.
         configuration.width = 2
         configuration.height = 2
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 1)
@@ -89,7 +89,7 @@ final class SoundStreamer {
         log.info("Mandando el sonido del Mac")
     }
 
-    /// Modo de pruebas: un tono de 440 Hz, sin ScreenCaptureKit.
+    /// Test mode: a 440 Hz tone, without ScreenCaptureKit.
     private func startTestTone() async throws {
         let fanout = fanout
         testTone = Task.detached {
@@ -135,7 +135,7 @@ final class SoundStreamer {
     }
 }
 
-/// Codifica una vez y manda el mismo paquete a cada iPhone. Todo en su propia cola.
+/// Encodes once and sends the same packet to each iPhone. All on its own queue.
 private final class SoundFanout: NSObject, SCStreamOutput, @unchecked Sendable {
     let queue = DispatchQueue(label: "com.joseojalvo.macremote.sound", qos: .userInteractive)
     private let lock = NSLock()
@@ -158,7 +158,7 @@ private final class SoundFanout: NSObject, SCStreamOutput, @unchecked Sendable {
         push(buffer)
     }
 
-    /// Llamar siempre desde `queue`.
+    /// Always call from `queue`.
     func push(_ buffer: AVAudioPCMBuffer) {
         let targets = lock.withLock { Array(lanes.values) }
         guard !targets.isEmpty, let encoder else { return }

@@ -1,7 +1,7 @@
 import Testing
 @testable import RemoteKit
 
-@Suite("Presentación de la salida de las acciones")
+@Suite("Presenting action output")
 struct ActionOutputTests {
     @Test func nothingIsEmpty() {
         #expect(ActionOutput("") == .empty)
@@ -29,11 +29,11 @@ struct ActionOutputTests {
             .init(title: "Macintosh HD", pairs: [.init(key: "Libre", value: "72 GB"), .init(key: "Ocupación", value: "85%")]),
             .init(title: "Samsung-SSD", pairs: [.init(key: "Libre", value: "144 GB")]),
         ]))
-        // Una línea que no es dato ni título: no son secciones.
+        // A line that is neither data nor a heading: not sections.
         guard case .lines = ActionOutput("## Uno\nLibre: 1\nesto no encaja\n## Dos\nLibre: 2") else {
-            Issue.record("Debería caer a líneas"); return
+            Issue.record("Should fall back to lines"); return
         }
-        // Un título sin datos tampoco.
+        // Nor is a heading with no data.
         #expect(ActionOutput("## Uno\n## Dos\nLibre: 2") != .sections([.init(title: "Dos", pairs: [.init(key: "Libre", value: "2")])]))
     }
 
@@ -48,7 +48,7 @@ struct ActionOutputTests {
         /dev/disk3s3s1   460Gi    13Gi    61Gi    18%    484k  635M    0%   /
         /dev/disk3s1     460Gi   356Gi    61Gi    86%    2.1M  635M    0%   /System/Volumes/Data
         """
-        guard case .table(let table) = ActionOutput(raw) else { Issue.record("no es tabla"); return }
+        guard case .table(let table) = ActionOutput(raw) else { Issue.record("not a table"); return }
         #expect(table.headers.last == "Mounted on")
         #expect(table.headers.count == 9)
         #expect(table.rows.count == 2)
@@ -63,7 +63,7 @@ struct ActionOutputTests {
          44.0 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
          29.2 /Applications/Claude.app/Contents/Frameworks/Claude Helper.app/Contents/MacOS/Claude Helper
         """
-        guard case .table(let table) = ActionOutput(raw) else { Issue.record("no es tabla"); return }
+        guard case .table(let table) = ActionOutput(raw) else { Issue.record("not a table"); return }
         #expect(table.headers == ["%CPU", "COMM"])
         #expect(table.rows[1][1].hasSuffix("MacOS/Claude Helper"))
         #expect(table.numericColumns == [0])
@@ -75,7 +75,7 @@ struct ActionOutputTests {
         #expect(ActionOutput(#"{"ok": true, "n": 3}"#) == .keyValues([
             .init(key: "n", value: "3"), .init(key: "ok", value: "Sí"),
         ]))
-        guard case .json(let text) = ActionOutput(#"{"a":[1,2]}"#) else { Issue.record("no es JSON"); return }
+        guard case .json(let text) = ActionOutput(#"{"a":[1,2]}"#) else { Issue.record("not JSON"); return }
         #expect(text.contains("\n"))
     }
 

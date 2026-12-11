@@ -1,8 +1,8 @@
 import RemoteKit
 import XCTest
 
-/// Pruebas de la app del iPhone contra el agente real del Mac en modo de pruebas.
-/// Las lanza scripts/test-all.sh, que pasa la carpeta del agente en TEST_RUNNER_MACREMOTE_TEST_HOME.
+/// Tests of the iPhone app against the real Mac agent in test mode.
+/// Run by scripts/test-all.sh, which passes the agent's folder in TEST_RUNNER_MACREMOTE_TEST_HOME.
 @MainActor
 final class MacRemoteUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -14,7 +14,7 @@ final class MacRemoteUITests: XCTestCase {
         }
     }
 
-    /// Hace de persona delante del Mac: pulsa «Permitir» en cuanto aparece una solicitud.
+    /// Acts as the person in front of the Mac: taps «Permitir» (Allow) as soon as a request appears.
     private var approver: Thread?
 
     override func setUp() async throws {
@@ -30,9 +30,9 @@ final class MacRemoteUITests: XCTestCase {
         try? FileManager.default.removeItem(at: try home.appendingPathComponent("lid-closed-available"))
     }
 
-    // MARK: Ayudas
+    // MARK: Helpers
 
-    /// Espera a que el agente publique una invitación nueva (cada emparejamiento la consume).
+    /// Waits for the agent to publish a new invite (each pairing consumes it).
     private func freshLink(after previous: String? = nil) throws -> String {
         let file = try home.appendingPathComponent("pairing-link.txt")
         let deadline = Date().addingTimeInterval(10)
@@ -58,7 +58,7 @@ final class MacRemoteUITests: XCTestCase {
         approver = thread
     }
 
-    /// La solicitud que enseña el Mac (phone, name, code), cuando la hay.
+    /// The request the Mac is showing (phone, name, code), if there is one.
     private func waitForRequestOnTheMac() throws -> [String: String] {
         let file = try home.appendingPathComponent("pairing-request.json")
         let deadline = Date().addingTimeInterval(15)
@@ -79,7 +79,7 @@ final class MacRemoteUITests: XCTestCase {
         return text.split(separator: "\n").map(String.init)
     }
 
-    /// Empareja usando el atajo de desarrollo (el enlace llega al arrancar).
+    /// Pairs using the development shortcut (the link arrives at launch).
     private func launchPaired() throws {
         app.launchEnvironment["MACREMOTE_PAIR_LINK"] = try freshLink()
         app.launch()
@@ -96,7 +96,7 @@ final class MacRemoteUITests: XCTestCase {
 
     private func paste(_ link: String) {
         app.buttons["pairing.paste"].tap()
-        // Dentro de una alerta SwiftUI el campo pierde su identificador: lo buscamos en la alerta.
+        // Inside a SwiftUI alert the field loses its identifier: we look for it in the alert.
         let field = app.alerts.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), "No se abrió la alerta del enlace")
         field.tap()
@@ -125,7 +125,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Listo"].waitForNonExistence(timeout: 5))
     }
 
-    // MARK: Emparejamiento
+    // MARK: Pairing
 
     func testPairByPastingTheLink() throws {
         app.launch()
@@ -199,7 +199,7 @@ final class MacRemoteUITests: XCTestCase {
         waitConnected()
     }
 
-    // MARK: Panel
+    // MARK: Dashboard
 
     func testQuickActions() throws {
         try writeActions()
@@ -215,13 +215,13 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["result.output"].label.contains("mal"))
         closeResult()
 
-        // «Clave: valor» se ve como ficha de datos, no como texto de consola.
+        // «Key: value» is shown as a data sheet, not as console text.
         app.buttons["action.disk"].tap()
         XCTAssertTrue(app.staticTexts["Hecho"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Libre"].exists, app.debugDescription)
         XCTAssertTrue(app.staticTexts["61Gi"].exists)
         XCTAssertFalse(app.staticTexts["Libre: 61Gi"].exists)
-        // Y el texto original sigue a mano.
+        // And the original text is still at hand.
         app.buttons["result.menu"].tap()
         app.buttons["Ver texto original"].tap()
         XCTAssertTrue(app.staticTexts["result.raw"].waitForExistence(timeout: 5))
@@ -230,21 +230,21 @@ final class MacRemoteUITests: XCTestCase {
     }
 
     func testStatusCardsOpenTheirDetail() throws {
-        // Sin acciones propias (otras pruebas dejan las suyas).
+        // No custom actions (other tests leave theirs).
         try Data("[]".utf8).write(to: try home.appendingPathComponent("actions.json"))
-        // Papelera de prueba del disco de arranque, con 2 MB.
+        // Test trash on the startup disk, with 2 MB.
         let trash = try home.appendingPathComponent("Trash", isDirectory: true)
         try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
         try Data(count: 2 * 1_048_576).write(to: trash.appendingPathComponent("basura.bin"))
         try launchPaired()
-        // Sin acciones tuyas, la sección de acciones rápidas no aparece.
+        // With no custom actions, the quick actions section doesn't appear.
         XCTAssertTrue(app.buttons["status.disk"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.staticTexts["Acciones rápidas"].exists)
 
         app.buttons["status.disk"].tap()
         XCTAssertTrue(app.staticTexts["Libre"].waitForExistence(timeout: 20), "No salió el detalle del disco")
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label ENDSWITH %@", "(arranque)")).firstMatch.exists, "Falta el bloque del disco de arranque")
-        // iOS 26 lo presenta como botón de menú emergente (abre un diálogo): se busca por identificador.
+        // iOS 26 presents it as a pop-up menu button (opens a dialog): look it up by identifier.
         let trashButton = app.descendants(matching: .any).matching(identifier: "tool.emptyTrash").firstMatch
         XCTAssertTrue(trashButton.waitForExistence(timeout: 10), "No salió el botón de la papelera")
         XCTAssertTrue(trashButton.label.contains("libera 2"), "El botón no dice cuánto libera: \(trashButton.label)")
@@ -269,13 +269,13 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Lo que más memoria usa"].waitForExistence(timeout: 10), "No salieron las apps")
         closeResult()
 
-        // La tarjeta de batería solo sale si el Mac tiene batería.
+        // The battery card only shows up if the Mac has a battery.
         if app.buttons["status.battery"].exists {
             app.buttons["status.battery"].tap()
             XCTAssertTrue(app.staticTexts["Salud"].waitForExistence(timeout: 20), "No salió el detalle de la batería")
             closeResult()
         }
-        // Sin el título «Mac» encima de los controles: ya es el nombre de la pantalla.
+        // No «Mac» title above the controls: it's already the screen's name.
         XCTAssertFalse(app.staticTexts["Mac"].exists)
     }
 
@@ -286,7 +286,7 @@ final class MacRemoteUITests: XCTestCase {
         app.buttons["action.danger"].tap()
         let run = app.buttons["Ejecutar"]
         XCTAssertTrue(run.waitForExistence(timeout: 5), "No pidió confirmación")
-        // Cancelar no ejecuta nada.
+        // Cancel runs nothing.
         if app.buttons["Cancelar"].exists { app.buttons["Cancelar"].tap() } else { app.tap() }
         XCTAssertFalse(app.staticTexts["Hecho"].waitForExistence(timeout: 2))
 
@@ -312,7 +312,7 @@ final class MacRemoteUITests: XCTestCase {
         app.buttons["system.restart"].tap()
         let confirm = app.buttons["Reiniciar"].firstMatch
         XCTAssertTrue(app.staticTexts["¿Reiniciar el Mac?"].waitForExistence(timeout: 5), "No pidió confirmación")
-        // El aviso depende de si el Mac tiene FileVault: el script lo pregunta a fdesetup.
+        // The notice depends on whether the Mac has FileVault: the script asks fdesetup.
         let fileVault = ProcessInfo.processInfo.environment["MACREMOTE_FILEVAULT"]
         let warning = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'FileVault está activado'")).firstMatch
         if fileVault == "true" { XCTAssertTrue(warning.waitForExistence(timeout: 3), "No avisó de FileVault") }
@@ -320,7 +320,7 @@ final class MacRemoteUITests: XCTestCase {
         app.sheets.buttons["Reiniciar"].exists ? app.sheets.buttons["Reiniciar"].tap() : confirm.tap()
         XCTAssertTrue(app.staticTexts["Reiniciando el Mac…"].waitForExistence(timeout: 10))
 
-        // El agente de pruebas solo anota las órdenes.
+        // The test agent only logs the commands.
         let deadline = Date().addingTimeInterval(5)
         while try powerLog().count < before + 3, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
         XCTAssertEqual(Array(try powerLog().suffix(3)), ["lockScreen", "sleepDisplay", "restart"])
@@ -347,7 +347,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertFalse(app.switches["lidClosed"].exists)
         app.terminate()
 
-        // Con el permiso instalado en el Mac aparece el interruptor.
+        // With the permission installed on the Mac, the toggle appears.
         try Data().write(to: try home.appendingPathComponent("lid-closed-available"))
         app.launchArguments = []
         app.launch()
@@ -358,7 +358,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "0")
         let before = try powerLog().count
         toggle.switches.firstMatch.exists ? toggle.switches.firstMatch.tap() : toggle.tap()
-        // Antes de activarlo avisa del riesgo.
+        // Before enabling it, it warns about the risk.
         let activate = app.buttons["Activar"]
         XCTAssertTrue(activate.waitForExistence(timeout: 5), "No avisó antes de activarlo")
         activate.tap()
@@ -391,7 +391,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         open.tap()
 
-        // Llega la imagen del Mac (vídeo real por WebRTC desde el agente de pruebas).
+        // The Mac's image arrives (real video over WebRTC from the test agent).
         let video = app.descendants(matching: .any)["screen.video"]
         XCTAssertTrue(video.waitForExistence(timeout: 15), "No aparece la vista de vídeo:\n\(app.debugDescription)")
         let ready = expectation(for: NSPredicate(format: "value == 'ready'"), evaluatedWith: video)
@@ -401,18 +401,18 @@ final class MacRemoteUITests: XCTestCase {
         }
         XCTAssertTrue(try inputLog().contains("screen start 1"))
 
-        // Un toque en el centro es un clic en el centro de la pantalla del Mac.
+        // A tap in the center is a click in the center of the Mac's screen.
         app.descendants(matching: .any)["screen.surface"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(try waitForInput { $0.contains("click left 0.50 0.50 x1") }, "El toque no llegó como clic: \((try? inputLog()) ?? [])")
 
-        // Pellizcar amplía; el botón del zoom vuelve a la pantalla entera.
+        // Pinching zooms in; the zoom button goes back to the full screen.
         let beforePinch = (try? inputLog().count) ?? 0
         app.descendants(matching: .any)["screen.surface"].pinch(withScale: 3, velocity: 2)
         let zoomReset = app.buttons["screen.zoomReset"]
         XCTAssertTrue(zoomReset.waitForExistence(timeout: 5), "No hizo zoom")
-        // Un pellizco es zoom y nada más: no se cuela como rueda del ratón.
+        // A pinch is zoom and nothing else: it doesn't leak through as a mouse scroll.
         XCTAssertFalse(((try? inputLog()) ?? []).dropFirst(beforePinch).contains { $0.hasPrefix("scroll") }, "El pellizco también desplazó en el Mac")
-        // Con zoom, un dedo mueve la vista: no arrastra en el Mac.
+        // When zoomed, one finger pans the view: it doesn't drag on the Mac.
         let before = (try? inputLog().count) ?? 0
         app.descendants(matching: .any)["screen.surface"].swipeLeft()
         Thread.sleep(forTimeInterval: 1)
@@ -420,7 +420,7 @@ final class MacRemoteUITests: XCTestCase {
         zoomReset.tap()
         XCTAssertTrue(zoomReset.waitForNonExistence(timeout: 5))
 
-        // Teclado: texto y un atajo con ⌘.
+        // Keyboard: text and a ⌘ shortcut.
         app.buttons["screen.keyboard"].tap()
         let command = app.buttons["key.command"]
         XCTAssertTrue(command.waitForExistence(timeout: 5), "No aparece la barra de teclas")
@@ -430,12 +430,12 @@ final class MacRemoteUITests: XCTestCase {
         app.typeText("c")
         XCTAssertTrue(try waitForInput { $0.contains("key c command") }, "No llegó ⌘C: \((try? inputLog()) ?? [])")
 
-        // Lo que se copia en el Mac llega al iPhone.
+        // What's copied on the Mac reaches the iPhone.
         try "copiado en el Mac".write(to: try home.appendingPathComponent("clipboard.txt"), atomically: true, encoding: .utf8)
         XCTAssertTrue(app.descendants(matching: .any)["screen.copied"].waitForExistence(timeout: 5), "No avisó de lo copiado en el Mac")
         XCTAssertTrue(app.descendants(matching: .any)["screen.paste"].exists, "Falta el botón de pegar")
 
-        // Con dos pantallas se puede elegir cuál ver.
+        // With two displays you can choose which one to view.
         let displays = app.buttons["screen.displays"]
         XCTAssertTrue(displays.waitForExistence(timeout: 5), "No aparece el selector de pantalla")
         displays.tap()
@@ -443,7 +443,7 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(try waitForInput { $0.contains("screen start 2") }, "No cambió de pantalla: \((try? inputLog()) ?? [])")
         XCTAssertTrue(try waitForInput { $0.contains("screen stop 1") }, "No soltó la primera pantalla")
 
-        // Al cerrar, el Mac deja de compartir.
+        // On close, the Mac stops sharing.
         app.buttons["screen.close"].tap()
         XCTAssertTrue(try waitForInput { $0.contains("screen stop 2") }, "El Mac siguió compartiendo")
         XCTAssertTrue(app.buttons["screen.open"].waitForExistence(timeout: 5))
@@ -456,7 +456,7 @@ final class MacRemoteUITests: XCTestCase {
         try launchPaired()
 
         app.buttons["screen.open"].tap()
-        // Falta Accesibilidad: la guía sale sola.
+        // Accessibility is missing: the guide appears on its own.
         let title = app.staticTexts["permissions.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 30), "No salió la guía de permisos")
         XCTAssertEqual(title.label, "Prepara el Mac")
@@ -467,7 +467,7 @@ final class MacRemoteUITests: XCTestCase {
         app.buttons["permissions.openAssistant"].tap()
         XCTAssertTrue(try waitForInput { $0.contains("permissions assistant") }, "No se abrió el asistente en el Mac")
 
-        // Se concede en el Mac: la guía lo marca sola y deja volver a la pantalla.
+        // Granted on the Mac: the guide ticks it off by itself and lets you go back to the screen.
         try FileManager.default.removeItem(at: missing)
         XCTAssertTrue(app.buttons["permissions.done"].waitForExistence(timeout: 15), "La guía no vio el permiso concedido")
         XCTAssertTrue(step2.label.contains("Listo"), step2.label)
@@ -491,8 +491,8 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(try waitForInput { $0.contains("sound stop") }, "El Mac siguió mandando el sonido")
     }
 
-    /// Altavoz y micrófono a la vez: la app tiene que seguir respondiendo (antes se rehacía el
-    /// audio en bucle y se ralentizaba todo). El permiso de micrófono lo concede test-all.sh.
+    /// Speaker and microphone at once: the app must stay responsive (it used to rebuild the
+    /// audio in a loop and everything slowed down). test-all.sh grants the microphone permission.
     func testHearAndTalkStayResponsive() throws {
         try launchPaired()
         let hear = app.buttons["audio.hear"]
@@ -504,13 +504,13 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(try waitForInput { $0.contains("microphone start") }, "El micrófono no llegó a encenderse")
         XCTAssertTrue(try waitForInput { $0.contains("microphone receiving") }, "Al Mac no le llega la voz")
 
-        // Unos segundos con los dos encendidos: nada se apaga solo ni da error…
+        // A few seconds with both on: nothing turns off by itself or errors…
         Thread.sleep(forTimeInterval: 6)
         XCTAssertFalse(app.staticTexts["audio.problem"].exists, "El audio dio un problema: \(app.staticTexts["audio.problem"].label)")
         XCTAssertFalse(try inputLog().contains("microphone stop"), "El micrófono se apagó solo")
         XCTAssertEqual(talk.value as? String, "Activado")
 
-        // …y la interfaz responde al momento.
+        // …and the UI responds immediately.
         let start = Date()
         talk.tap()
         XCTAssertTrue(try waitForInput { $0.contains("microphone stop") }, "No respondió al apagar el micrófono")
@@ -535,7 +535,7 @@ final class MacRemoteUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 2)
         app.activate()
-        // Al volver se bloquea y desbloquea (en el simulador sin Face ID) y reconecta.
+        // On return it locks and unlocks (no Face ID in the simulator) and reconnects.
         waitConnected()
     }
 

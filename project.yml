@@ -30,7 +30,7 @@ targets:
         product: RemoteKit
       - package: RemoteKit
         product: RemoteKitRTC
-      # El micrófono virtual va dentro de la app, para instalarlo desde Ajustes.
+      # The virtual microphone ships inside the app, so it can be installed from Settings.
       - target: MacRemoteMic
         embed: true
         copy:
@@ -56,7 +56,7 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_STYLE: Automatic
 
-  # Controlador de audio (AudioServerPlugIn) que se instala en /Library/Audio/Plug-Ins/HAL.
+  # Audio driver (AudioServerPlugIn) installed into /Library/Audio/Plug-Ins/HAL.
   MacRemoteMic:
     type: bundle
     platform: macOS

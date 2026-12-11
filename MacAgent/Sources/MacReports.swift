@@ -4,8 +4,8 @@ import IOKit
 import IOKit.ps
 import RemoteKit
 
-/// Fichas de disco, CPU, memoria y batería que calcula el propio agente. Salen como «Clave: valor» para
-/// que el iPhone las enseñe como lista de datos (los valores que acaban en % llevan barra).
+/// Disk, CPU, memory and battery cards computed by the agent itself. They come out as «Key: value» so
+/// the iPhone shows them as a data list (values ending in % get a bar).
 enum MacReports {
     static func run(_ tool: MacTool) async -> ActionResult {
         let started = Date()
@@ -26,7 +26,7 @@ enum MacReports {
     // MARK: - CPU
 
     static func cpu() async -> String {
-        // El uso se mide como diferencia entre dos lecturas separadas medio segundo.
+        // Usage is measured as the difference between two readings half a second apart.
         let first = cpuTicks()
         try? await Task.sleep(for: .milliseconds(500))
         let second = cpuTicks()
@@ -92,21 +92,21 @@ enum MacReports {
         var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
         var size = 0
         guard sysctl(&mib, 4, nil, &size, nil, 0) == 0 else { return 0 }
-        // El núcleo deja margen de sobra en el tamaño que pide; esta es la cuenta real.
+        // The kernel leaves plenty of slack in the size it asks for; this is the real count.
         var processes = [kinfo_proc](repeating: kinfo_proc(), count: size / MemoryLayout<kinfo_proc>.stride + 16)
         size = processes.count * MemoryLayout<kinfo_proc>.stride
         guard sysctl(&mib, 4, &processes, &size, nil, 0) == 0 else { return 0 }
         return size / MemoryLayout<kinfo_proc>.stride
     }
 
-    /// Solo la cifra principal lleva barra: las demás, con espacio, se quedan en texto.
+    /// Only the main figure gets a bar: the others, with a space, stay as text.
     private static func spaced(_ value: String) -> String {
         value.replacingOccurrences(of: "%", with: " %")
     }
 
-    // MARK: - Disco
+    // MARK: - Disk
 
-    /// Un bloque por volumen («## Nombre»), todos con los mismos datos, empezando por el de arranque.
+    /// One block per volume («## Name»), all with the same data, starting with the boot volume.
     static func disk() -> String {
         let sections = TrashBin.volumes().compactMap(volume)
         return sections.isEmpty ? "No se pudo leer el disco del Mac." : sections.joined(separator: "\n\n")
@@ -120,7 +120,7 @@ enum MacReports {
         guard let values = try? volume.url.resourceValues(forKeys: keys),
               let total = values.volumeTotalCapacity.map(UInt64.init), total > 0 else { return nil }
         let free = UInt64(max(values.volumeAvailableCapacity ?? 0, 0))
-        // «Libre» cuenta lo que macOS puede liberar solo (cachés, copias de iCloud…), como Finder.
+        // «Libre» (free) counts what macOS can free up on its own (caches, iCloud copies…), like Finder.
         let important = values.volumeAvailableCapacityForImportantUsage.map { UInt64(max($0, 0)) } ?? 0
         let available = max(important, free)
         let used = total > available ? total - available : 0
@@ -142,7 +142,7 @@ enum MacReports {
         return lines.joined(separator: "\n")
     }
 
-    /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»…
+    /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»… (internal SSD, external SSD, external hard disk, network)
     static func kind(info: [String: String], isLocal: Bool, isInternal: Bool?) -> String {
         guard isLocal else { return "En red" }
         let solid = info["Solid State"]
@@ -199,9 +199,9 @@ enum MacReports {
         return String(cString: buffer)
     }
 
-    // MARK: - Memoria
+    // MARK: - Memory
 
-    /// Las mismas cuentas que el Monitor de Actividad.
+    /// The same figures as Activity Monitor.
     struct Memory: Equatable {
         var total: UInt64
         var app: UInt64
@@ -254,7 +254,7 @@ enum MacReports {
         return lines.joined(separator: "\n")
     }
 
-    /// 1 normal, 2 aviso (amarilla en el Monitor de Actividad), 4 crítica (roja).
+    /// 1 normal, 2 warning (yellow in Activity Monitor), 4 critical (red).
     static func pressureName(_ level: Int) -> String {
         switch level {
         case 1: "Normal"
@@ -271,7 +271,7 @@ enum MacReports {
         return (usage.xsu_used, usage.xsu_total)
     }
 
-    // MARK: - Batería
+    // MARK: - Battery
 
     static func battery() -> String {
         guard let summary = powerSource() else { return "Este Mac no tiene batería." }
@@ -290,7 +290,7 @@ enum MacReports {
         var minutesToFull: Int?
     }
 
-    /// Junta lo que dicen IOPowerSources, el registro de la batería y system_profiler.
+    /// Combines what IOPowerSources, the battery registry and system_profiler report.
     struct BatteryFacts {
         var summary: PowerSummary
         var registry: [String: Any]
@@ -346,20 +346,20 @@ enum MacReports {
             return nil
         }
 
-        /// Si system_profiler no responde: capacidad real frente a la de fábrica.
+        /// If system_profiler doesn't respond: actual capacity versus design capacity.
         private var estimatedMaximum: String? {
             guard let full = int("NominalChargeCapacity", in: data), let design = int("DesignCapacity", in: data), design > 0 else { return nil }
             return "\(Int((Double(full) / Double(design) * 100).rounded())) %"
         }
 
-        /// Lo que gasta el Mac entero ahora mismo (sale del cargador, de la batería o de ambos).
+        /// What the whole Mac is drawing right now (from the charger, the battery or both).
         private var systemWatts: String? {
             let telemetry = registry["PowerTelemetryData"] as? [String: Any] ?? [:]
             guard let milliwatts = int("SystemLoad", in: telemetry), milliwatts > 0 else { return nil }
             return watts(Double(milliwatts) / 1000)
         }
 
-        /// Lo que entra o sale de la batería: corriente en mA y potencia.
+        /// What flows into or out of the battery: current in mA and power.
         private var batteryFlow: String? {
             guard let amperage = int("InstantAmperage") ?? int("Amperage"), let millivolts = int("Voltage") else { return nil }
             if amperage == 0 { return "Corriente: ni entra ni sale" }
@@ -372,7 +372,7 @@ enum MacReports {
         private func int(_ key: String, in dictionary: [String: Any]? = nil) -> Int? {
             let value = (dictionary ?? registry)[key]
             guard let number = value as? NSNumber else { return nil }
-            // Los valores con signo (Amperage) llegan como enteros sin signo de 64 bits.
+            // Signed values (Amperage) arrive as unsigned 64-bit integers.
             return Int(truncatingIfNeeded: number.int64Value)
         }
 
@@ -425,7 +425,7 @@ enum MacReports {
         return properties?.takeRetainedValue() as? [String: Any]
     }
 
-    /// La salud y la capacidad máxima, tal como las enseña Ajustes del Sistema.
+    /// Health and maximum capacity, as shown in System Settings.
     private static func systemProfilerHealth() -> (health: String?, maximum: String?) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/sbin/system_profiler")
@@ -444,14 +444,14 @@ enum MacReports {
         return (health["sppower_battery_health"] as? String, health["sppower_battery_health_maximum_capacity"] as? String)
     }
 
-    // MARK: - Formato
+    // MARK: - Formatting
 
     static func size(_ bytes: UInt64) -> String {
         ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .memory)
     }
 
     static func percent(_ fraction: Double) -> String {
-        // Sin espacio: así el iPhone lo reconoce como porcentaje y le pone barra.
+        // No space: that way the iPhone recognizes it as a percentage and adds a bar.
         "\(Int((fraction * 100).rounded()))%"
     }
 

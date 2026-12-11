@@ -1,19 +1,19 @@
 @preconcurrency import AVFoundation
 import Foundation
 
-/// Audio entre el Mac y el iPhone: Opus a 48 kHz en paquetes de 20 ms por un canal de datos
-/// sin reenvíos (un paquete perdido se salta: más vale un chasquido que retraso).
+/// Audio between the Mac and the iPhone: Opus at 48 kHz in 20 ms packets over a data channel
+/// without retransmissions (a lost packet is skipped: a click beats latency).
 public enum AudioStream: UInt8, Sendable {
-    /// Lo que suena en el Mac, hacia el iPhone.
+    /// What's playing on the Mac, towards the iPhone.
     case macSound = 0
-    /// El micrófono del iPhone (o de los AirPods), hacia el Mac.
+    /// The iPhone's microphone (or the AirPods'), towards the Mac.
     case phoneMicrophone = 1
 
     public var channels: Int { self == .macSound ? 2 : 1 }
     public var bitRate: Int { self == .macSound ? 96_000 : 32_000 }
 }
 
-/// Un paquete: 1 byte de flujo, 4 de número de secuencia y el Opus.
+/// A packet: 1 stream byte, 4 sequence-number bytes, then the Opus data.
 public struct AudioPacket: Equatable, Sendable {
     public var stream: AudioStream
     public var sequence: UInt32
@@ -47,7 +47,7 @@ public struct AudioPacket: Equatable, Sendable {
 
 public enum AudioFormats {
     public static let sampleRate = 48_000.0
-    /// 20 ms a 48 kHz.
+    /// 20 ms at 48 kHz.
     public static let framesPerPacket: AVAudioFrameCount = 960
 
     public static func pcm(channels: Int) -> AVAudioFormat {
@@ -64,14 +64,14 @@ public enum AudioFormats {
     }
 }
 
-/// Convierte audio de cualquier formato a paquetes Opus de 20 ms.
-/// No es seguro entre hilos: úsalo siempre desde la misma cola.
+/// Converts audio in any format into 20 ms Opus packets.
+/// Not thread-safe: always use it from the same queue.
 public final class OpusEncoder: @unchecked Sendable {
     public let stream: AudioStream
     private let pcmFormat: AVAudioFormat
     private let encoder: AVAudioConverter
     private var resampler: AVAudioConverter?
-    /// Muestras pendientes de completar un paquete, por canal.
+    /// Samples still waiting to fill a packet, per channel.
     private var pending: [[Float]]
     private var sequence: UInt32 = 0
 
@@ -84,7 +84,7 @@ public final class OpusEncoder: @unchecked Sendable {
         pending = Array(repeating: [], count: stream.channels)
     }
 
-    /// Mete audio y devuelve los paquetes completos que salgan (0, 1 o varios).
+    /// Feeds audio in and returns whatever complete packets come out (0, 1 or several).
     public func encode(_ buffer: AVAudioPCMBuffer) -> [AudioPacket] {
         guard let pcm = toPCM(buffer), let data = pcm.floatChannelData else { return [] }
         let frames = Int(pcm.frameLength)
@@ -110,13 +110,13 @@ public final class OpusEncoder: @unchecked Sendable {
         return packets
     }
 
-    /// Pasa el audio de entrada (otra frecuencia, entero, intercalado, otros canales) al formato del códec.
+    /// Converts input audio (other sample rate, integer, interleaved, other channel count) to the codec's format.
     private func toPCM(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
         if buffer.format == pcmFormat { return buffer }
         if resampler?.inputFormat != buffer.format {
             resampler = AVAudioConverter(from: buffer.format, to: pcmFormat)
             if buffer.format.channelCount > pcmFormat.channelCount {
-                // Mezclar a mono, no quedarse con el canal izquierdo.
+                // Downmix to mono rather than keeping just the left channel.
                 resampler?.downmix = true
             }
         }
@@ -156,7 +156,7 @@ public final class OpusEncoder: @unchecked Sendable {
     }
 }
 
-/// Paquetes Opus a audio PCM.
+/// Opus packets to PCM audio.
 public final class OpusDecoder: @unchecked Sendable {
     public let stream: AudioStream
     public let format: AVAudioFormat
@@ -196,9 +196,9 @@ public final class OpusDecoder: @unchecked Sendable {
     }
 }
 
-/// Reproduce lo que llega por la red con un colchón pequeño: arranca con 60 ms acumulados y,
-/// si se acumula demasiado (la red se atascó y luego llegó todo de golpe), tira lo viejo para
-/// no ir con retraso.
+/// Plays what arrives over the network with a small buffer: starts once 60 ms have built up and,
+/// if too much piles up (the network stalled and then everything arrived at once), drops the old
+/// audio so it doesn't fall behind.
 public final class AudioPlayback: @unchecked Sendable {
     public static let startBuffer = 0.06
     public static let maxBuffer = 0.25
@@ -213,8 +213,8 @@ public final class AudioPlayback: @unchecked Sendable {
     public private(set) var playedPackets = 0
 
     /// - Parameters:
-    ///   - engine: motor compartido (en el iPhone, el mismo que el micrófono, para cancelar el eco).
-    ///   - outputDevice: (macOS) dispositivo de salida; nil = el de por defecto.
+    ///   - engine: shared engine (on the iPhone, the same one as the microphone, for echo cancellation).
+    ///   - outputDevice: (macOS) output device; nil = the default one.
     public init?(stream: AudioStream, engine: AVAudioEngine = AVAudioEngine(), outputDevice: UInt32? = nil) {
         guard let decoder = OpusDecoder(stream: stream) else { return nil }
         self.decoder = decoder
@@ -236,7 +236,7 @@ public final class AudioPlayback: @unchecked Sendable {
         }
     }
 
-    /// Para y suelta el motor (si es compartido, lo para para todos).
+    /// Stops and releases the engine (if it's shared, it stops it for everyone).
     public func stop() {
         player.stop()
         engine.stop()
@@ -253,13 +253,13 @@ public final class AudioPlayback: @unchecked Sendable {
         }
     }
 
-    /// Para pruebas y para el indicador de «se oye».
+    /// For tests and for the «se oye» indicator.
     public var bufferedSeconds: Double {
         lock.withLock { Double(queuedFrames) / AudioFormats.sampleRate }
     }
 
     public func play(_ packet: AudioPacket) {
-        // Paquetes que llegan tarde (detrás de uno ya tocado) se descartan.
+        // Late packets (behind one already played) are discarded.
         let accept = lock.withLock { () -> Bool in
             if let last = lastSequence, Int32(bitPattern: packet.sequence &- last) <= 0 { return false }
             lastSequence = packet.sequence

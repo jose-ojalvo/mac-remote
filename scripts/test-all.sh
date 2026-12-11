@@ -1,24 +1,24 @@
 #!/bin/zsh
-# Ejecuta todas las pruebas automáticas, de una en una (en un Mac de 16 GB no conviene
-# solapar compilaciones y simuladores).
+# Runs all the automated tests, one layer at a time (on a 16 GB Mac you don't want builds
+# and simulators overlapping).
 #
-#   scripts/test-all.sh            # todo
-#   scripts/test-all.sh server unit e2e ui   # solo lo que digas
+#   scripts/test-all.sh            # everything
+#   scripts/test-all.sh server unit e2e ui   # only the layers you list
 #
-# Capas:
-#   server  servidor de enlace (Node, contra wrangler dev)
-#   unit    RemoteKit: protocolo, firmas, invitaciones, cliente de control y WebRTC en local
-#   e2e     agente real del Mac (modo de pruebas) + servidor local + iPhone de pruebas en Swift
-#   ui      app del iPhone en el simulador contra ese mismo agente
+# Layers:
+#   server  signaling server (Node, against wrangler dev)
+#   unit    RemoteKit: protocol, signatures, invitations, control client and local WebRTC
+#   e2e     real Mac agent (test mode) + local server + Swift test iPhone
+#   ui      iPhone app in the simulator against that same agent
 #
-# Variables: MACREMOTE_SIMULATOR (por defecto "iPhone 16"), E2E_FILTER y UI_FILTER (una sola prueba).
+# Variables: MACREMOTE_SIMULATOR (default "iPhone 16"), E2E_FILTER and UI_FILTER (a single test).
 set -euo pipefail
 
 ROOT=${0:A:h:h}
 STEPS=("$@")
 (( ${#STEPS} )) || STEPS=(server unit e2e ui)
 for step in $STEPS; do
-  [[ $step == (server|unit|e2e|ui) ]] || { print "Capa desconocida: $step (usa server, unit, e2e o ui)"; exit 2 }
+  [[ $step == (server|unit|e2e|ui) ]] || { print "Unknown layer: $step (use server, unit, e2e or ui)"; exit 2 }
 done
 RAN=0
 SIMULATOR=${MACREMOTE_SIMULATOR:-iPhone 16}
@@ -56,18 +56,18 @@ run_step() {
 
 start_backend() {
   [[ -n $AGENT_PID ]] && return 0
-  say "Compilando el agente del Mac (Debug)"
+  say "Building the Mac agent (Debug)"
   (cd "$ROOT" && xcodegen generate --quiet)
   xcodebuild -project "$ROOT/MacRemote.xcodeproj" -scheme MacRemoteAgent -configuration Debug \
     -derivedDataPath "$DERIVED" "${SIGNING[@]}" build -quiet
 
-  say "Arrancando el servidor de enlace en $SERVER"
+  say "Starting the signaling server at $SERVER"
   (cd "$ROOT/signaling" && exec npx wrangler dev --port $PORT --ip 127.0.0.1 >"$WORK/wrangler.log" 2>&1) &!
   WRANGLER_PID=$!
   for _ in {1..100}; do curl -sf "$SERVER/health" >/dev/null && break; sleep 0.3; done
   curl -sf "$SERVER/health" >/dev/null || { cat "$WORK/wrangler.log"; return 1 }
 
-  say "Arrancando el agente en modo de pruebas ($AGENT_HOME)"
+  say "Starting the agent in test mode ($AGENT_HOME)"
   mkdir -p "$AGENT_HOME"
   MACREMOTE_TEST_HOME="$AGENT_HOME" MACREMOTE_TEST_SERVER="$SERVER" \
     "$DERIVED/Build/Products/Debug/Mac Remote.app/Contents/MacOS/Mac Remote" >"$WORK/agent.log" 2>&1 &
@@ -77,15 +77,15 @@ start_backend() {
 }
 
 if wants server; then
-  say "Servidor de enlace"
+  say "Signaling server"
   run_step server zsh -c "cd '$ROOT/signaling' && npm run typecheck --silent && npm test"
 fi
 
 if wants unit; then
-  say "RemoteKit (unitarias y WebRTC en local)"
+  say "RemoteKit (unit tests and local WebRTC)"
   run_step unit zsh -c "cd '$ROOT/Packages/RemoteKit' && swift test --skip EndToEndTests"
-  # El micrófono virtual, cargado como lo haría coreaudiod pero sin instalarlo.
-  say "Micrófono virtual (controlador de audio)"
+  # The virtual microphone, loaded the way coreaudiod would but without installing it.
+  say "Virtual microphone (audio driver)"
   run_step unit zsh -c "
     set -e
     D='$WORK/MacRemoteMic.driver'
@@ -100,18 +100,18 @@ fi
 
 if wants e2e; then
   start_backend
-  say "De punta a punta contra el agente"
+  say "End-to-end against the agent"
   run_step e2e env MACREMOTE_TEST_SIGNALING="$SERVER" MACREMOTE_TEST_HOME="$AGENT_HOME" \
     zsh -c "cd '$ROOT/Packages/RemoteKit' && swift test --filter \${E2E_FILTER:-EndToEndTests}"
 fi
 
 if wants ui; then
   start_backend
-  # Por id: con solo el nombre, xcodebuild busca la última versión de iOS y puede no haberla.
+  # By id: with just the name, xcodebuild looks for the latest iOS version, which may not be installed.
   SIM_ID=$(xcrun simctl list devices available | sed -nE "s/^ +${SIMULATOR} \(([0-9A-F-]{36})\).*/\1/p" | head -1)
-  [[ -n $SIM_ID ]] || { print "No hay ningún simulador llamado «$SIMULATOR»"; exit 1 }
-  say "App del iPhone en el simulador ($SIMULATOR, $SIM_ID)"
-  # El permiso de micrófono, concedido de antemano: la alerta de iOS no forma parte de la prueba.
+  [[ -n $SIM_ID ]] || { print "No simulator named \"$SIMULATOR\""; exit 1 }
+  say "iPhone app in the simulator ($SIMULATOR, $SIM_ID)"
+  # Grant the microphone permission up front: the iOS alert isn't part of the test.
   xcrun simctl boot "$SIM_ID" 2>/dev/null || true
   xcrun simctl privacy "$SIM_ID" grant microphone com.joseojalvo.macremote.ios 2>/dev/null || true
   run_step ui env TEST_RUNNER_MACREMOTE_TEST_HOME="$AGENT_HOME" \
@@ -126,11 +126,11 @@ if [[ -n $AGENT_PID ]]; then
 fi
 
 if (( RAN == 0 )); then
-  print -P "\n%F{red}No se ha ejecutado ninguna prueba.%f"
+  print -P "\n%F{red}No tests were run.%f"
   exit 1
 fi
 if (( ${#FAILED} )); then
-  print -P "\n%F{red}Fallaron: ${FAILED[*]}%f  (registros en $WORK)"
+  print -P "\n%F{red}Failed: ${FAILED[*]}%f  (logs in $WORK)"
   exit 1
 fi
-print -P "\n%F{green}Todo en verde ($RAN capas).%f"
+print -P "\n%F{green}All green ($RAN layers).%f"

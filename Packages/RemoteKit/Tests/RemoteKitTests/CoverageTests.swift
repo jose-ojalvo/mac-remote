@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import RemoteKit
 
-// Casos que completan RemoteKitTests.swift: cada rama de validación y el cliente de control.
+// Cases that round out RemoteKitTests.swift: every validation branch and the control client.
 
 @Suite struct IdentityEdgeTests {
     @Test func signaturesVerifyOnlyWithTheRightKeyAndData() throws {
@@ -71,11 +71,11 @@ import Testing
     }
 
     @Test(arguments: [
-        ("v", 2 as Any),                                               // versión desconocida
-        ("k", Data(repeating: 1, count: 31).base64EncodedString()),    // clave corta
-        ("t", RandomBytes.make(8).base64EncodedString()),              // token corto
-        ("s", "file:///etc/passwd"),                                   // servidor que no es web
-        ("e", "mañana"),                                               // fecha ilegible
+        ("v", 2 as Any),                                               // unknown version
+        ("k", Data(repeating: 1, count: 31).base64EncodedString()),    // short key
+        ("t", RandomBytes.make(8).base64EncodedString()),              // short token
+        ("s", "file:///etc/passwd"),                                   // non-web server
+        ("e", "mañana"),                                               // unreadable date
     ])
     func rejectsInvalidFields(field: String, value: Any) throws {
         var json = validJSON()
@@ -178,7 +178,7 @@ import Testing
         let verifier = EnvelopeVerifier(myID: mac.deviceID)
         for message in messages {
             let envelope = try SignedEnvelope.seal(message, to: mac.deviceID, from: phone)
-            // Pasa por JSON como en el servidor de enlace.
+            // Goes through JSON, as on the signaling server.
             let relayed = try JSONDecoder().decode(SignedEnvelope.self, from: JSONEncoder().encode(envelope))
             #expect(try verifier.open(relayed).message == message)
         }
@@ -256,7 +256,7 @@ import Testing
     }
 }
 
-/// Un "Mac" de mentira que responde a lo que le llega por el canal.
+/// A fake "Mac" that answers whatever arrives over the channel.
 @MainActor
 private final class FakeChannel {
     var sent: [ControlFrame] = []
@@ -288,7 +288,7 @@ private final class FakeChannel {
         async let first = client.request(.status)
         async let second = client.request(.listActions)
         try await waitUntil { channel.sent.count == 2 }
-        // Respondemos primero a la segunda.
+        // Answer the second one first.
         let requests = channel.sent.map { frame -> ControlRequest? in
             if case .request(_, let request) = frame { return request } else { return nil }
         }
@@ -316,7 +316,7 @@ private final class FakeChannel {
     @Test func lateResponseAfterTimeoutIsIgnored() async throws {
         let (client, channel) = make()
         await #expect(throws: RemoteError.timeout) { try await client.request(.status, timeout: .milliseconds(50)) }
-        try channel.respond(to: 0, with: .ok) // no debe reventar
+        try channel.respond(to: 0, with: .ok) // must not blow up
         async let again = client.request(.status)
         try await waitUntil { channel.sent.count == 2 }
         try channel.respond(to: 1, with: .ok)
@@ -344,8 +344,8 @@ private final class FakeChannel {
         var received: [ControlEvent] = []
         client.onEvent = { received.append($0) }
         client.receive(Data("basura".utf8))
-        client.receive(try ControlFrame.response(id: 999, .ok).encoded()) // id desconocido
-        client.receive(try ControlFrame.request(id: 1, .restart).encoded()) // el iPhone no atiende peticiones
+        client.receive(try ControlFrame.response(id: 999, .ok).encoded()) // unknown id
+        client.receive(try ControlFrame.request(id: 1, .restart).encoded()) // the iPhone doesn't serve requests
         client.receive(try ControlFrame.event(.statusChanged(ControlProtocolCoverageTests.status)).encoded())
         #expect(received == [.statusChanged(ControlProtocolCoverageTests.status)])
     }
@@ -389,7 +389,7 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
 
     @Test func anotherPhoneWithTheSameLinkGetsAnotherCode() {
         let mine = PairingCode.make(macKey: mac.publicKey, phoneKey: phone.publicKey, token: token)
-        // Con 100 intrusos, como mucho una coincidencia por azar (1 entre un millón cada uno).
+        // With 100 intruders, at most one chance collision (one in a million each).
         let intruders = (0..<100).map { _ in
             PairingCode.make(macKey: mac.publicKey, phoneKey: DeviceIdentity().publicKey, token: token)
         }
@@ -411,7 +411,7 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
 
 @Suite struct StatusCompatibilityTests {
     @Test func aStatusFromAnOlderAgentStillDecodes() throws {
-        // Sin fileVault ni lidClosed, como lo mandaba la versión anterior del agente.
+        // No fileVault or lidClosed, as the previous agent version sent it.
         let json = #"{"hostName":"Mac","model":"Mac15,6","osVersion":"27","uptime":1,"cpuUsage":0.1,"memoryUsed":1,"memoryTotal":2,"diskFree":1,"diskTotal":2,"localAddresses":[],"keepAwake":false,"sampledAt":0}"#
         let status = try ControlCoding.decoder.decode(MacStatus.self, from: Data(json.utf8))
         #expect(status.fileVault == nil && status.lidClosed == nil)

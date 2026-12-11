@@ -1,23 +1,23 @@
 import Foundation
 
-/// Mensajes que el iPhone y el Mac se intercambian a través del servidor de enlace.
+/// Messages the iPhone and the Mac exchange through the signaling server.
 public enum SignalMessage: Codable, Equatable, Sendable {
-    /// iPhone → Mac: pide emparejarse presentando el token del QR.
+    /// iPhone → Mac: requests pairing by presenting the QR token.
     case pairRequest(token: Data, phoneName: String)
-    /// Mac → iPhone: token correcto; falta que alguien lo confirme delante del Mac.
+    /// Mac → iPhone: token is valid; someone still has to confirm in front of the Mac.
     case pairPending
-    /// Mac → iPhone: emparejamiento aceptado.
+    /// Mac → iPhone: pairing accepted.
     case pairAccepted(macName: String)
-    /// Mac → iPhone: emparejamiento rechazado.
+    /// Mac → iPhone: pairing rejected.
     case pairRejected(reason: String)
-    /// Negociación WebRTC. El SDP incluye la huella DTLS: al ir firmado, el servidor
-    /// de enlace no puede colarse en medio de la conexión.
+    /// WebRTC negotiation. The SDP includes the DTLS fingerprint: since it's signed, the
+    /// signaling server can't insert itself into the connection.
     case offer(sdp: String)
     case answer(sdp: String)
     case ice(candidate: String, sdpMid: String?, sdpMLineIndex: Int32)
-    /// Cierra la sesión WebRTC.
+    /// Closes the WebRTC session.
     case bye
-    /// iPhone → Mac: el iPhone ha olvidado este Mac; el Mac deja de confiar en él.
+    /// iPhone → Mac: the iPhone has forgotten this Mac; the Mac stops trusting it.
     case unpair
 }
 
@@ -29,8 +29,8 @@ public struct SignalBody: Codable, Equatable, Sendable {
     public var message: SignalMessage
 }
 
-/// Mensaje firmado con la clave del emisor. El servidor de enlace lo reenvía sin
-/// entenderlo ni poder alterarlo.
+/// Message signed with the sender's key. The signaling server relays it without
+/// understanding it or being able to tamper with it.
 public struct SignedEnvelope: Codable, Equatable, Sendable {
     public var body: Data
     public var signature: Data
@@ -60,10 +60,10 @@ public struct SignedEnvelope: Codable, Equatable, Sendable {
     }
 }
 
-/// Comprueba firma, destinatario, antigüedad y repeticiones de los mensajes entrantes.
+/// Checks signature, recipient, age and replays of incoming messages.
 ///
-/// Que la firma sea válida solo demuestra quién lo envía. Si ese emisor está autorizado
-/// (iPhone emparejado, Mac esperado) lo decide quien llama.
+/// A valid signature only proves who sent it. Whether that sender is authorized
+/// (paired iPhone, expected Mac) is up to the caller.
 public final class EnvelopeVerifier: @unchecked Sendable {
     public static let maxClockSkew: TimeInterval = 120
 
@@ -125,12 +125,12 @@ public enum RemoteError: LocalizedError, Equatable, Sendable {
     }
 }
 
-/// Firma con la que un dispositivo se presenta al servidor de enlace al conectar.
+/// Signature a device presents to the signaling server when connecting.
 ///
-/// El servidor comprueba que el id es el de la clave y que la firma es válida, así que
-/// nadie puede ocupar la sala de un Mac ni hacerse pasar por un iPhone conociendo su id.
+/// The server checks that the id matches the key and that the signature is valid, so
+/// nobody can take over a Mac's room or impersonate an iPhone just by knowing its id.
 public enum SignalingAuth {
-    /// Debe coincidir con AUTH_CONTEXT en signaling/src/index.ts.
+    /// Must match AUTH_CONTEXT in signaling/src/index.ts.
     public static let context = "macremote-ws1"
 
     public static func queryItems(

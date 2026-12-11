@@ -1,17 +1,17 @@
 import Foundation
 import RemoteKit
 
-/// Las papeleras del Mac, una por volumen: la del disco de arranque está en ~/.Trash y la de
-/// cada disco externo en /Volumes/<disco>/.Trashes/<uid>. Se vacían por separado.
+/// The Mac's trash folders, one per volume: the boot disk's is in ~/.Trash and each
+/// external disk's in /Volumes/<disk>/.Trashes/<uid>. They're emptied separately.
 enum TrashBin {
     struct Volume {
         var url: URL
         var isBoot: Bool
-        /// El mismo título que el bloque del volumen en el detalle del disco.
+        /// The same title as the volume's block in the disk detail view.
         var title: String
     }
 
-    /// Los volúmenes visibles, primero el de arranque.
+    /// The visible volumes, boot volume first.
     static func volumes() -> [Volume] {
         let root = URL(fileURLWithPath: "/")
         let others = (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: [.volumeIsRootFileSystemKey], options: [.skipHiddenVolumes]) ?? [])
@@ -24,7 +24,7 @@ enum TrashBin {
         }
     }
 
-    /// Dónde está la papelera de ese volumen. En pruebas, solo hay una y de mentira.
+    /// Where that volume's trash is. In tests, there's only one, and it's fake.
     static func directory(for volume: Volume) -> URL? {
         if TestMode.isActive {
             return volume.isBoot ? AgentPaths.directory.appendingPathComponent("Trash", isDirectory: true) : nil
@@ -34,7 +34,7 @@ enum TrashBin {
             : volume.url.appendingPathComponent(".Trashes/\(getuid())", isDirectory: true)
     }
 
-    /// Lo que ocupa. 0 si el disco aún no tiene papelera; nil si macOS no deja leerla.
+    /// How much space it takes. 0 if the disk has no trash yet; nil if macOS won't let us read it.
     static func size(of volume: Volume) -> UInt64? {
         guard let directory = directory(for: volume) else { return nil }
         guard FileManager.default.fileExists(atPath: directory.path) else { return volume.isBoot && !TestMode.isActive ? nil : 0 }
@@ -52,15 +52,15 @@ enum TrashBin {
         return total
     }
 
-    /// Las papeleras que se pueden leer, con lo que ocupan.
+    /// The trash folders that can be read, with their size.
     static func list() -> [Trash] {
         volumes().compactMap { volume in
             size(of: volume).map { Trash(volume: volume.url.path, title: volume.title, bytes: $0) }
         }
     }
 
-    /// Borra para siempre lo que hay en la papelera de ese volumen. Solo acepta volúmenes que
-    /// el propio Mac ve montados: la ruta que llega del iPhone no se usa para nada más.
+    /// Permanently deletes what's in that volume's trash. Only accepts volumes that
+    /// the Mac itself sees as mounted: the path coming from the iPhone isn't used for anything else.
     static func empty(volume path: String) throws -> TrashEmptied {
         guard let volume = volumes().first(where: { $0.url.path == path }), let directory = directory(for: volume) else {
             throw failure("Ese disco ya no está conectado al Mac.")

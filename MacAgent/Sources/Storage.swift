@@ -1,9 +1,9 @@
 import Foundation
 import RemoteKit
 
-/// Modo de pruebas automáticas (solo en compilaciones Debug, con MACREMOTE_TEST_HOME):
-/// carpeta de datos aparte, ajustes aparte, emparejamiento siempre abierto y bloquear,
-/// apagar la pantalla o reiniciar solo se anotan en power.log.
+/// Automated test mode (Debug builds only, with MACREMOTE_TEST_HOME):
+/// separate data folder, separate settings, pairing always open, and locking,
+/// turning off the display or restarting are only logged to power.log.
 enum TestMode {
     static let home: URL? = {
         #if DEBUG
@@ -16,8 +16,8 @@ enum TestMode {
 
     static var isActive: Bool { home != nil }
 
-    /// En pruebas, el fichero test-missing-permissions simula permisos sin conceder
-    /// («screen», «accessibility» o los dos, uno por línea).
+    /// In tests, the test-missing-permissions file simulates permissions not granted
+    /// («screen», «accessibility» or both, one per line).
     static func lacks(_ permission: String) -> Bool {
         guard let home, let text = try? String(contentsOf: home.appendingPathComponent("test-missing-permissions"), encoding: .utf8) else {
             return false
@@ -34,7 +34,7 @@ enum TestMode {
     }
 }
 
-/// Carpeta de datos del agente: ~/Library/Application Support/MacRemote
+/// The agent's data folder: ~/Library/Application Support/MacRemote
 enum AgentPaths {
     static let directory: URL = {
         let url = TestMode.home ?? FileManager.default
@@ -47,24 +47,24 @@ enum AgentPaths {
     static let identity = directory.appendingPathComponent("identity.key")
     static let trustedDevices = directory.appendingPathComponent("trusted-devices.json")
     static let actions = directory.appendingPathComponent("actions.json")
-    /// Solo en modo de pruebas.
+    /// Test mode only.
     static let pairingLink = directory.appendingPathComponent("pairing-link.txt")
     static let powerLog = directory.appendingPathComponent("power.log")
-    /// Solo en modo de pruebas: ratón, teclado y pantalla compartida.
+    /// Test mode only: mouse, keyboard and shared screen.
     static let inputLog = directory.appendingPathComponent("input.log")
     static let pairingRequest = directory.appendingPathComponent("pairing-request.json")
     static let pairingDecision = directory.appendingPathComponent("pairing-decision")
 }
 
-/// Clave privada del Mac.
+/// The Mac's private key.
 ///
-/// Se guarda en un fichero legible solo por tu usuario (0600). Mientras el agente se firme
-/// "para ejecutar en local", cada compilación cambia su firma y el llavero de macOS pediría
-/// permiso en cada arranque. Cuando se firme con Developer ID conviene moverla al llavero.
+/// Stored in a file readable only by your user (0600). While the agent is signed
+/// "to run locally", every build changes its signature and the macOS keychain would ask
+/// for permission on every launch. Once it's signed with Developer ID it should move to the keychain.
 enum IdentityStore {
     static func loadOrCreate() throws -> DeviceIdentity {
-        // Si el fichero existe pero no se puede leer, no lo sustituimos: una clave nueva
-        // cambiaría el id del Mac y todos los iPhones emparejados dejarían de encontrarlo.
+        // If the file exists but can't be read, we don't replace it: a new key
+        // would change the Mac's id and every paired iPhone would stop finding it.
         if FileManager.default.fileExists(atPath: AgentPaths.identity.path) {
             return try DeviceIdentity(rawRepresentation: Data(contentsOf: AgentPaths.identity))
         }
@@ -75,7 +75,7 @@ enum IdentityStore {
     }
 }
 
-/// iPhones emparejados con este Mac.
+/// iPhones paired with this Mac.
 struct TrustedDevice: Codable, Identifiable, Equatable {
     var id: String { DeviceIdentity.deviceID(for: publicKey) }
     var publicKey: Data
@@ -88,7 +88,7 @@ enum TrustedDeviceStore {
     static func load() -> [TrustedDevice] {
         guard let data = try? Data(contentsOf: AgentPaths.trustedDevices) else { return [] }
         if let devices = try? JSONDecoder().decode([TrustedDevice].self, from: data) { return devices }
-        // Ilegible: lo apartamos en lugar de sobrescribirlo con la lista vacía al guardar.
+        // Unreadable: we move it aside instead of overwriting it with the empty list on save.
         let backup = AgentPaths.directory.appendingPathComponent("trusted-devices.corrupt-\(Int(Date().timeIntervalSince1970)).json")
         try? FileManager.default.moveItem(at: AgentPaths.trustedDevices, to: backup)
         return []
@@ -103,8 +103,8 @@ enum TrustedDeviceStore {
 
 enum AgentSettings {
     private static let serverKey = "signalingServer"
-    /// El servidor desplegado se fija al compilar (MACREMOTE_SERVER_HOST en Config/Local.xcconfig,
-    /// lo escribe scripts/deploy.sh). Sin él, el servidor local de desarrollo.
+    /// The deployed server is fixed at build time (MACREMOTE_SERVER_HOST in Config/Local.xcconfig,
+    /// written by scripts/deploy.sh). Without it, the local development server.
     static let defaultServer: URL = {
         if let host = Bundle.main.object(forInfoDictionaryKey: "MacRemoteServerHost") as? String,
            !host.isEmpty, !host.contains("$"), let url = URL(string: "https://\(host)") {
@@ -113,7 +113,7 @@ enum AgentSettings {
         return URL(string: "http://localhost:8787")!
     }()
 
-    /// En modo de pruebas no tocamos los ajustes de verdad.
+    /// In test mode we don't touch the real settings.
     private static let defaults: UserDefaults = TestMode.isActive
         ? UserDefaults(suiteName: "com.joseojalvo.macremote.agent.tests")!
         : .standard
@@ -121,7 +121,7 @@ enum AgentSettings {
     static var server: URL {
         get {
             if let server = TestMode.server { return server }
-            // Admite también una cadena (por ejemplo, escrita con `defaults write`).
+            // Also accepts a string (for example, written with `defaults write`).
             if let text = defaults.string(forKey: serverKey), let url = URL(string: text), url.host != nil { return url }
             return defaults.url(forKey: serverKey) ?? defaultServer
         }
@@ -133,7 +133,7 @@ enum AgentSettings {
         set { defaults.set(newValue, forKey: "keepAwake") }
     }
 
-    /// Si el modo tapa cerrada estaba encendido (para recuperarlo al arrancar).
+    /// Whether closed-lid mode was on (to restore it at launch).
     static var lidClosedWanted: Bool {
         get { defaults.bool(forKey: "lidClosedWanted") }
         set { defaults.set(newValue, forKey: "lidClosedWanted") }

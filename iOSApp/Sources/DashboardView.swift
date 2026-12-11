@@ -30,7 +30,7 @@ struct DashboardView: View {
                     }
 
                     if let status = connection.status {
-                        // Sin conexión se ven los últimos datos, atenuados para no confundirlos con los actuales.
+                        // Offline, the last data is shown dimmed so it isn't mistaken for current data.
                         StatusGrid(status: status, open: connection.phase == .connected ? { toolSheet = $0 } : nil)
                             .opacity(connection.phase == .connected ? 1 : 0.45)
                     } else if connection.phase == .connected {
@@ -49,7 +49,7 @@ struct DashboardView: View {
                         .prominentButtonStyle()
                         .accessibilityIdentifier("screen.open")
                         AudioControls(connection: connection)
-                        // Solo si has añadido acciones tuyas en el Mac.
+                        // Only if you've added your own actions on the Mac.
                         if !connection.actions.isEmpty { actionsSection }
                         systemSection
                     }
@@ -91,7 +91,7 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Acciones rápidas
+    // MARK: - Quick actions
 
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -129,7 +129,7 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Sistema
+    // MARK: - System
 
     private var systemSection: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -172,8 +172,8 @@ struct DashboardView: View {
         }
     }
 
-    /// Con FileVault, tras reiniciar el Mac se queda en la pantalla de desbloqueo: nadie puede
-    /// volver a entrar en remoto hasta que se escriba la contraseña delante de él.
+    /// With FileVault, after a restart the Mac stays on the unlock screen: nobody can
+    /// get back in remotely until the password is typed in front of it.
     static func restartWarning(fileVault: Bool?) -> String {
         switch fileVault {
         case true?:
@@ -248,10 +248,10 @@ struct DashboardView: View {
     }
 }
 
-// MARK: - Componentes
+// MARK: - Components
 
 private struct PendingConfirmation {
-    /// El control que la pidió: el diálogo sale junto a él (en iOS 26 se ancla a su origen).
+    /// The control that requested it: the dialog appears next to it (on iOS 26 it's anchored to its source).
     let source: String
     let title: String
     let message: String
@@ -302,7 +302,7 @@ private struct ConnectionBanner: View {
 
 private struct StatusGrid: View {
     let status: MacStatus
-    /// Abre el detalle de una tarjeta (nil sin conexión: entonces no se pueden tocar).
+    /// Opens a card's detail (nil when offline: then they can't be tapped).
     let open: ((ToolSheet) -> Void)?
 
     var body: some View {
@@ -577,7 +577,7 @@ private struct ActionResultView: View {
     }
 }
 
-/// La salida interpretada: mensaje, lista de datos, tabla, JSON o líneas.
+/// The parsed output: message, data list, table, JSON or lines.
 private struct FormattedOutput: View {
     let output: ActionOutput
     let succeeded: Bool
@@ -638,7 +638,7 @@ private struct FormattedOutput: View {
     }
 }
 
-/// «Clave: valor» como una ficha de datos; los porcentajes llevan su barra.
+/// «Key: value» as a data sheet; percentages get their bar.
 private struct KeyValueList: View {
     let pairs: [ActionOutput.KeyValue]
 
@@ -679,7 +679,7 @@ private struct UsageBar: View {
     }
 }
 
-/// Tabla con cabecera fija, números alineados a la derecha y desplazamiento lateral si no cabe.
+/// Table with a fixed header, right-aligned numbers and horizontal scrolling if it doesn't fit.
 private struct OutputTable: View {
     let table: ActionOutput.Table
 
@@ -759,8 +759,8 @@ private extension View {
 }
 
 private extension View {
-    /// Diálogo de confirmación anclado a este control: aparece junto a lo que se ha tocado,
-    /// no arriba de la pantalla.
+    /// Confirmation dialog anchored to this control: it appears next to what was tapped,
+    /// not at the top of the screen.
     func confirmation(for source: String, pending: Binding<PendingConfirmation?>) -> some View {
         confirmationDialog(
             pending.wrappedValue?.source == source ? pending.wrappedValue?.title ?? "" : "",
@@ -778,7 +778,7 @@ private extension View {
     }
 }
 
-/// Oír el Mac y prestarle el micrófono (por ejemplo, para atender una llamada del Mac).
+/// Hear the Mac and lend it the microphone (for example, to take a call on the Mac).
 private struct AudioControls: View {
     let connection: MacConnection
     @State private var busy = false
@@ -858,7 +858,7 @@ private struct AudioToggle: View {
     }
 }
 
-// MARK: - Detalle de las tarjetas
+// MARK: - Card details
 
 enum ToolSheet: String, Identifiable {
     case disk
@@ -876,7 +876,7 @@ enum ToolSheet: String, Identifiable {
         }
     }
 
-    /// Lo que se pide al Mac, con el título de cada bloque (nil en el primero).
+    /// What's requested from the Mac, with each section's title (nil for the first).
     var parts: [(tool: MacTool, heading: String?)] {
         switch self {
         case .disk: [(.diskDetails, nil)]
@@ -896,8 +896,8 @@ enum ToolSheet: String, Identifiable {
     }
 }
 
-/// Lo que se abre al tocar una tarjeta: Disco (un bloque por volumen, cada uno con su
-/// papelera), CPU (procesos), Memoria (desglose y apps) o Batería (salud, consumo, cargador).
+/// What opens when tapping a card: Disk (one section per volume, each with its
+/// trash), CPU (processes), Memory (breakdown and apps) or Battery (health, usage, charger).
 private struct MacToolSheet: View {
     let connection: MacConnection
     let kind: ToolSheet
@@ -905,7 +905,7 @@ private struct MacToolSheet: View {
     @State private var results: [MacTool: ActionResult] = [:]
     @State private var problem: String?
     @State private var loading = false
-    /// Papeleras por título de volumen (el mismo que el bloque del disco).
+    /// Trash folders by volume title (the same as the disk section).
     @State private var trashes: [String: Trash] = [:]
     @State private var confirming: Trash?
     @State private var emptying: String?
@@ -982,7 +982,7 @@ private struct MacToolSheet: View {
         }
     }
 
-    /// Cada volumen con sus datos y, debajo, su papelera.
+    /// Each volume with its data and, below it, its trash.
     private func volumesView(_ volumes: [ActionOutput.Section]) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             ForEach(Array(volumes.enumerated()), id: \.offset) { _, volume in
@@ -1078,7 +1078,7 @@ private struct MacToolSheet: View {
         ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
-    /// «Macintosh HD (arranque)» → «Macintosh HD».
+    /// «Macintosh HD (arranque)» → «Macintosh HD» (strips the "(startup)" suffix).
     private static func volumeName(_ title: String) -> String {
         title.hasSuffix(" (arranque)") ? String(title.dropLast(" (arranque)".count)) : title
     }

@@ -2,13 +2,13 @@ import Foundation
 import RemoteKit
 import WebRTC
 
-/// Una conexión WebRTC directa entre el iPhone y el Mac.
+/// A direct WebRTC connection between the iPhone and the Mac.
 ///
-/// El iPhone hace de "offerer" y abre el canal de datos `control`; el Mac responde.
-/// La oferta lleva ya una pista de vídeo de solo recepción: cuando el iPhone pide ver la
-/// pantalla, el Mac empieza a mandar fotogramas por ella sin renegociar.
-/// Los mensajes de negociación (SDP, candidatos ICE) salen por `onSignal` para que
-/// quien la use los mande firmados por el servidor de enlace.
+/// The iPhone acts as the "offerer" and opens the `control` data channel; the Mac answers.
+/// The offer already includes a receive-only video track: when the iPhone asks to see the
+/// screen, the Mac starts sending frames over it without renegotiating.
+/// Negotiation messages (SDP, ICE candidates) go out through `onSignal` so that
+/// the caller can send them signed via the signaling server.
 @MainActor
 public final class PeerLink: NSObject {
     public enum Role: Sendable { case offerer, answerer }
@@ -40,13 +40,13 @@ public final class PeerLink: NSObject {
     private var channel: RTCDataChannel?
     private var pendingCandidates: [RTCIceCandidate] = []
     private var hasRemoteDescription = false
-    /// Offerer: la pista por la que llega la pantalla del Mac.
+    /// Offerer: the track the Mac's screen arrives on.
     public private(set) var remoteVideoTrack: RTCVideoTrack?
-    /// Answerer: la fuente donde el Mac mete los fotogramas de su pantalla (nil si el
-    /// iPhone es de una versión sin vídeo).
+    /// Answerer: the source where the Mac feeds its screen frames (nil if the
+    /// iPhone is running a version without video).
     public private(set) var screenSource: RTCVideoSource?
     private var screenSender: RTCRtpSender?
-    /// Sonido del Mac y micrófono del iPhone. Se puede usar desde cualquier hilo.
+    /// Mac audio and iPhone microphone. Usable from any thread.
     nonisolated public let audio = AudioLane()
 
     public init(role: Role, iceServers: [RTCIceServer] = PeerLink.defaultICEServers) {
@@ -82,11 +82,11 @@ public final class PeerLink: NSObject {
         }
     }
 
-    /// Vídeo de la pantalla: nitidez antes que fluidez (el texto tiene que leerse).
+    /// Screen video: sharpness over smoothness (text has to be readable).
     public static let screenMaxBitrate = 6_000_000
     public static let screenMaxFramerate = 30
 
-    /// Answerer: engancha una pista de vídeo propia a la que ofreció el iPhone.
+    /// Answerer: attaches its own video track to the one the iPhone offered.
     private func attachScreenTrack() {
         guard role == .answerer, let connection,
               let transceiver = connection.transceivers.first(where: { $0.mediaType == .video }) else { return }
@@ -98,12 +98,12 @@ public final class PeerLink: NSObject {
         screenSender = transceiver.sender
     }
 
-    /// Answerer: dónde meter los fotogramas de la pantalla (nil si el iPhone no ofreció vídeo).
+    /// Answerer: where to feed the screen frames (nil if the iPhone didn't offer video).
     public func makeScreenSink() -> ScreenFrameSink? {
         screenSource.map(ScreenFrameSink.init(source:))
     }
 
-    /// Answerer: limita bitrate y fps y prefiere bajar fps a perder resolución.
+    /// Answerer: caps bitrate and fps and prefers dropping fps over losing resolution.
     private func tuneScreenSender() {
         guard let sender = screenSender else { return }
         let parameters = sender.parameters
@@ -115,7 +115,7 @@ public final class PeerLink: NSObject {
         sender.parameters = parameters
     }
 
-    /// Solo para el offerer: genera la oferta y la emite por `onSignal`.
+    /// Offerer only: creates the offer and emits it through `onSignal`.
     public func start() async throws {
         guard role == .offerer, let connection else { return }
         state = .connecting
@@ -130,7 +130,7 @@ public final class PeerLink: NSObject {
         onSignal?(.offer(sdp: offer.sdp))
     }
 
-    /// Procesa un mensaje de negociación ya verificado.
+    /// Handles an already-verified negotiation message.
     public func handle(_ message: SignalMessage) async throws {
         guard let connection else { return }
         switch message {
@@ -173,7 +173,7 @@ public final class PeerLink: NSObject {
         channel.sendData(RTCDataBuffer(data: data, isBinary: true))
     }
 
-    /// Se puede llamar aunque ya esté cerrada (p. ej. porque cerró el otro lado): libera la conexión.
+    /// Safe to call even if already closed (e.g. because the other side closed): releases the connection.
     public func close() {
         guard connection != nil || channel != nil || state != .closed else { return }
         channel?.close()
@@ -187,7 +187,7 @@ public final class PeerLink: NSObject {
         state = .closed
     }
 
-    // MARK: - Ayudas
+    // MARK: - Helpers
 
     private func setLocal(_ description: RTCSessionDescription) async throws {
         guard let connection else { throw RemoteError.notConnected }
@@ -224,13 +224,13 @@ public final class PeerLink: NSObject {
             }
         }
         if channelOpen == true { state = .connected }
-        // El canal solo se cierra si el otro lado cerró la conexión (un corte de red deja el
-        // canal abierto y solo marca la conexión como desconectada): la sesión ha terminado.
+        // The channel only closes if the other side closed the connection (a network drop leaves the
+        // channel open and just marks the connection as disconnected): the session is over.
         if channelOpen == false { state = .closed }
     }
 }
 
-// MARK: - Delegados de WebRTC (llegan en un hilo interno; saltamos al main actor)
+// MARK: - WebRTC delegates (called on an internal thread; we hop to the main actor)
 
 extension PeerLink: RTCPeerConnectionDelegate {
     nonisolated public func peerConnection(_ peerConnection: RTCPeerConnection, didChange stateChanged: RTCSignalingState) {}
@@ -267,7 +267,7 @@ extension PeerLink: RTCPeerConnectionDelegate {
 
 extension PeerLink: RTCDataChannelDelegate {
     nonisolated public func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
-        // El canal de audio no decide si la sesión sigue viva: eso es cosa del de control.
+        // The audio channel doesn't decide whether the session is alive: that's the control channel's job.
         guard dataChannel.label != AudioLane.label else { return }
         let open = dataChannel.readyState == .open
         let closed = dataChannel.readyState == .closed

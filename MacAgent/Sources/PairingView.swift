@@ -36,8 +36,8 @@ struct PairingView: View {
 
                 HStack {
                     Button(copied ? "Enlace copiado" : "Copiar enlace") {
-                        // Solo en este Mac (sin Portapapeles universal) y marcado como dato sensible
-                        // para que los gestores de historial del portapapeles no lo guarden.
+                        // Only on this Mac (no Universal Clipboard) and marked as sensitive data
+                        // so clipboard history managers don't keep it.
                         let pasteboard = NSPasteboard.general
                         pasteboard.prepareForNewContents(with: .currentHostOnly)
                         pasteboard.setString(link.absoluteString, forType: .string)

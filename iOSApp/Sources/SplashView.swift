@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Entrada animada: continúa la pantalla de arranque del sistema (el mismo azul liso), el
-/// degradado del icono aparece, el portátil se dibuja, entra el puntero, salen las ondas y
-/// todo se abre hacia la app. No bloquea los toques. Con «Reducir movimiento», solo un fundido.
+/// Animated intro: continues the system launch screen (the same flat blue), the
+/// icon's gradient appears, the laptop draws itself, the pointer comes in, the waves go out and
+/// everything opens into the app. Doesn't block touches. With «Reducir movimiento» (Reduce Motion), just a fade.
 struct SplashView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var visible = true
@@ -91,7 +91,7 @@ struct SplashView: View {
     }
 }
 
-/// El dibujo del icono (scripts/icons/render.swift), en las mismas coordenadas de 1024.
+/// The icon drawing (scripts/icons/render.swift), in the same 1024 coordinates.
 private enum SplashGlyph {
     static func scaled(_ rect: CGRect) -> CGFloat { rect.width / 1024 }
 
@@ -122,7 +122,7 @@ private enum SplashGlyph {
         }
     }
 
-    /// Onda de señal que sale de la punta del puntero, hacia arriba a la izquierda.
+    /// Signal wave coming out of the pointer's tip, towards the upper left.
     struct Wave: Shape {
         let radius: CGFloat
 

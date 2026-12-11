@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Descarga WebRTC.xcframework (build oficial de stasel/WebRTC) y verifica su checksum.
+# Downloads WebRTC.xcframework (official stasel/WebRTC build) and verifies its checksum.
 set -euo pipefail
 VERSION="158.0.0"
 URL="https://github.com/stasel/WebRTC/releases/download/${VERSION}/WebRTC-M158.xcframework.zip"
@@ -9,8 +9,8 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL -o "$TMP/webrtc.zip" "$URL"
 ACTUAL="$(shasum -a 256 "$TMP/webrtc.zip" | cut -d' ' -f1)"
-[[ "$ACTUAL" == "$CHECKSUM" ]] || { echo "Checksum incorrecto: $ACTUAL" >&2; exit 1; }
+[[ "$ACTUAL" == "$CHECKSUM" ]] || { echo "Checksum mismatch: $ACTUAL" >&2; exit 1; }
 rm -rf "$ROOT/Vendor/WebRTC.xcframework"
 mkdir -p "$ROOT/Vendor"
 unzip -q "$TMP/webrtc.zip" -d "$ROOT/Vendor"
-echo "WebRTC ${VERSION} listo en Vendor/WebRTC.xcframework"
+echo "WebRTC ${VERSION} ready in Vendor/WebRTC.xcframework"

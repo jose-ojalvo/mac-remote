@@ -5,7 +5,7 @@ import UIKit
 import RemoteKit
 import RemoteKitRTC
 
-/// Conexión en vivo con un Mac emparejado: servidor de enlace + WebRTC + protocolo de control.
+/// Live connection to a paired Mac: signaling server + WebRTC + control protocol.
 @MainActor
 @Observable
 final class MacConnection {
@@ -33,20 +33,20 @@ final class MacConnection {
     private(set) var phase: Phase = .idle
     private(set) var status: MacStatus?
     private(set) var actions: [QuickAction] = []
-    /// Cambia con cada conexión WebRTC nueva: la vista de la pantalla se rehace con ella.
+    /// Changes with every new WebRTC connection: the screen view is rebuilt with it.
     private(set) var linkGeneration = 0
-    /// El Mac dejó de compartir la pantalla por su cuenta (y por qué).
+    /// The Mac stopped sharing the screen on its own (and why).
     private(set) var screenStoppedReason: String?
-    /// El Mac cambió las pantallas (tapa cerrada, monitor…): la que se ve ahora y por qué.
+    /// The Mac changed displays (lid closed, monitor…): the one shown now and why.
     private(set) var screenChange: (info: ScreenInfo, note: String?, serial: Int)?
-    /// Lo último que se copió en el Mac (ya está en el portapapeles del iPhone).
+    /// The last thing copied on the Mac (already in the iPhone's clipboard).
     private(set) var copiedFromMac: (text: String, serial: Int)?
 
-    /// Oír el Mac y hablarle con el micrófono del iPhone. Sigue aunque se bloquee el iPhone.
+    /// Hear the Mac and talk to it with the iPhone's microphone. Keeps going even if the iPhone locks.
     private let audio = PhoneAudio()
     private(set) var hearingMac = false
     private(set) var talkingToMac = false
-    /// Por qué se cortó o no arrancó el audio.
+    /// Why the audio dropped or didn't start.
     private(set) var audioProblem: String?
     var isUsingAudio: Bool { hearingMac || talkingToMac }
     var audioRoute: String { audio.routeName }
@@ -59,7 +59,7 @@ final class MacConnection {
     private var macOnline = false
     private var retryTask: Task<Void, Never>?
     private var watchdog: Task<Void, Never>?
-    /// El Mac ha dicho que ya no reconoce este iPhone: no seguimos insistiendo.
+    /// The Mac said it no longer recognizes this iPhone: we stop retrying.
     private(set) var isRevoked = false
 
     init(mac: PairedMac, identity: DeviceIdentity) {
@@ -94,7 +94,7 @@ final class MacConnection {
         phase = .idle
     }
 
-    // MARK: - Órdenes
+    // MARK: - Commands
 
     func refresh() async {
         guard let control else { return }
@@ -109,7 +109,7 @@ final class MacConnection {
         return result
     }
 
-    /// Pone el texto en el portapapeles del Mac y lo pega donde esté el cursor.
+    /// Puts the text on the Mac's clipboard and pastes it wherever the cursor is.
     func pasteOnMac(_ text: String) async throws {
         guard text.utf8.count <= Clipboard.maxBytes else {
             throw RemoteError.remote("Es demasiado texto para pegarlo de una vez (máximo 64 KB).")
@@ -117,7 +117,7 @@ final class MacConnection {
         try await requestOK(.setClipboard(text, paste: true))
     }
 
-    /// Detalle del disco, CPU, memoria o batería.
+    /// Details for disk, CPU, memory or battery.
     func run(_ tool: MacTool) async throws -> ActionResult {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.macTool(tool), timeout: .seconds(90))
@@ -126,7 +126,7 @@ final class MacConnection {
         return result
     }
 
-    /// Las papeleras del Mac, una por volumen.
+    /// The Mac's trash folders, one per volume.
     func trashes() async throws -> [Trash] {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.trashes, timeout: .seconds(60))
@@ -135,7 +135,7 @@ final class MacConnection {
         return trashes
     }
 
-    /// Vacía la papelera de un volumen y dice cuánto se ha liberado.
+    /// Empties a volume's trash and reports how much was freed.
     func emptyTrash(_ trash: Trash) async throws -> TrashEmptied {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.emptyTrash(volume: trash.volume), timeout: .seconds(120))
@@ -144,7 +144,7 @@ final class MacConnection {
         return result
     }
 
-    // MARK: - Pantalla
+    // MARK: - Screen
 
     func screenPermissions() async throws -> ScreenPermissions {
         guard let control else { throw RemoteError.notConnected }
@@ -160,7 +160,7 @@ final class MacConnection {
         if case .failure(let message) = response { throw RemoteError.remote(message) }
     }
 
-    /// nil: la que ya se veía, o la principal.
+    /// nil: the one already shown, or the main one.
     func startScreen(displayID: UInt32? = nil) async throws -> ScreenInfo {
         guard let control else { throw RemoteError.notConnected }
         screenStoppedReason = nil
@@ -204,7 +204,7 @@ final class MacConnection {
             talkingToMac = on
             try audio.set(hearing: hearingMac, talking: talkingToMac)
         } catch {
-            // Si el iPhone no pudo encender su audio, el Mac no debe quedarse esperando voz.
+            // If the iPhone couldn't turn on its audio, the Mac shouldn't sit waiting for voice.
             if on { try? await requestOK(.setPhoneMicrophone(false)) }
             talkingToMac = false
             try? audio.set(hearing: hearingMac, talking: false)
@@ -218,7 +218,7 @@ final class MacConnection {
         if case .failure(let message) = response { throw RemoteError.remote(message) }
     }
 
-    /// Tras reconectar, el Mac no recuerda qué se estaba oyendo: se le vuelve a pedir.
+    /// After reconnecting, the Mac doesn't remember what was being heard: ask it again.
     private func resumeAudio() async {
         guard isUsingAudio, let link else { return }
         audio.attach(link.audio)
@@ -226,12 +226,12 @@ final class MacConnection {
         if talkingToMac { try? await requestOK(.setPhoneMicrophone(true)) }
     }
 
-    /// Una vista nueva que dibuja la pantalla por la conexión actual.
+    /// A new view that draws the screen over the current connection.
     func makeScreenView() -> RemoteScreenView? {
         link?.makeRemoteScreenView()
     }
 
-    /// Ratón y teclado. Si no hay conexión se pierden, como en cualquier escritorio remoto.
+    /// Mouse and keyboard. With no connection they're lost, as in any remote desktop.
     func send(_ event: InputEvent) {
         try? control?.send(event)
     }
@@ -242,7 +242,7 @@ final class MacConnection {
         if case .status(let status) = response { self.status = status }
     }
 
-    // MARK: - Señalización
+    // MARK: - Signaling
 
     private func handle(_ inbound: SignalingClient.Inbound) {
         switch inbound {
@@ -254,19 +254,19 @@ final class MacConnection {
                 if link == nil {
                     connectPeer()
                 } else if !wasOnline, phase == .connected {
-                    // El Mac ha vuelto al servidor de enlace con la conexión directa aún abierta:
-                    // puede ser un corte suyo de red (la conexión sigue valiendo) o que el agente
-                    // se haya reiniciado (ya no vale). Lo comprobamos en lugar de esperar a WebRTC.
+                    // The Mac has come back to the signaling server with the direct connection still open:
+                    // it may be a network drop on its side (the connection is still valid) or the agent
+                    // may have restarted (no longer valid). We check instead of waiting for WebRTC.
                     Task { await self.checkLinkStillAlive() }
                 }
             } else if phase != .connected {
-                // Con la conexión directa abierta, perder el servidor de enlace no importa.
+                // With the direct connection open, losing the signaling server doesn't matter.
                 closePeer()
                 phase = .macOffline
             }
 
         case .signal(let envelope):
-            // Solo aceptamos mensajes firmados por el Mac con el que nos emparejamos.
+            // We only accept messages signed by the Mac we paired with.
             guard envelope.key == mac.publicKey, let signaling,
                   let body = try? verifier.open(envelope, now: signaling.now) else { return }
             if case .pairRejected(let reason) = body.message {
@@ -283,7 +283,7 @@ final class MacConnection {
 
         case .error(let code, _):
             if code == "not-paired" {
-                // El servidor solo deja entrar a los iPhones que el Mac tiene emparejados.
+                // The server only lets in iPhones the Mac has paired.
                 revoked("Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo.")
             } else if code == "peer-offline", phase != .connected {
                 closePeer()
@@ -292,7 +292,7 @@ final class MacConnection {
         }
     }
 
-    /// El Mac ya no confía en este iPhone: dejamos de insistir hasta que se vuelva a emparejar.
+    /// The Mac no longer trusts this iPhone: we stop retrying until it's paired again.
     private func revoked(_ reason: String) {
         isRevoked = true
         retryTask?.cancel()
@@ -303,8 +303,8 @@ final class MacConnection {
         phase = .failed(reason)
     }
 
-    /// Avisa al Mac de que este iPhone lo olvida, para que le retire el acceso.
-    /// Solo llega si el Mac está conectado al servidor de enlace en ese momento.
+    /// Tells the Mac this iPhone is forgetting it, so it revokes its access.
+    /// Only arrives if the Mac is connected to the signaling server at that moment.
     func unpair() {
         try? signaling?.send(.unpair, to: mac.id)
     }
@@ -364,11 +364,11 @@ final class MacConnection {
                     await self.resumeAudio()
                 }
             case .failed, .closed:
-                // closed solo llega si lo cerró el Mac (al cerrarlo nosotros quitamos onState).
+                // closed only arrives if the Mac closed it (when we close it we remove onState).
                 self.peerFailed()
             case .disconnected:
-                // En 4G suele ser un corte de segundos: damos margen antes de cortar
-                // (y perder la respuesta de una acción que siga en marcha en el Mac).
+                // On 4G it's usually a drop of a few seconds: we allow some slack before cutting
+                // (and losing the response to an action still running on the Mac).
                 self.startWatchdog(seconds: 5)
             default:
                 break
@@ -378,8 +378,8 @@ final class MacConnection {
         self.link = link
         self.control = control
         linkGeneration += 1
-        // Si el Mac no contesta (respuesta perdida, reloj desajustado, Mac dormido con el
-        // socket aún abierto) no nos quedamos en «Conectando…» para siempre.
+        // If the Mac doesn't reply (lost response, clock skew, Mac asleep with the
+        // socket still open) we don't stay on «Conectando…» (Connecting…) forever.
         startWatchdog(seconds: 15)
 
         Task {

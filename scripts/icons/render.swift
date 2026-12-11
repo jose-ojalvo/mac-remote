@@ -3,20 +3,20 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-// Uso: render <modo: icon|glyph|dark|tinted> <tamaño> <salida.png>
+// Usage: render <mode: icon|glyph|dark|tinted> <size> <output.png>
 let args = CommandLine.arguments
 let mode = args[1], size = Int(args[2])!, out = args[3]
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
 let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                     space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 let s = CGFloat(size) / 1024
-ctx.translateBy(x: 0, y: CGFloat(size)); ctx.scaleBy(x: s, y: -s) // origen arriba a la izquierda, unidades de 1024
+ctx.translateBy(x: 0, y: CGFloat(size)); ctx.scaleBy(x: s, y: -s) // origin at top left, 1024-unit coordinates
 
 func color(_ hex: UInt32, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: a)
 }
 
-// En macOS el icono no lo recorta el sistema: cuadrado redondeado con margen y sombra.
+// On macOS the system doesn't mask the icon: draw a rounded square with margin and shadow.
 var background = mode
 if mode == "mac" {
     background = "icon"
@@ -30,18 +30,18 @@ if mode == "mac" {
     ctx.translateBy(x: 100, y: 100); ctx.scaleBy(x: 824.0 / 1024, y: 824.0 / 1024)
 }
 
-// Fondo
+// Background
 switch background {
 case "icon":
     let g = CGGradient(colorsSpace: space, colors: [color(0x4FA3FF), color(0x1E63E9), color(0x0A2C7A)] as CFArray, locations: [0, 0.55, 1])!
     ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 1024, y: 1024), options: [])
-    // Brillo suave arriba
+    // Soft glow at the top
     let glow = CGGradient(colorsSpace: space, colors: [color(0xFFFFFF, 0.22), color(0xFFFFFF, 0)] as CFArray, locations: [0, 1])!
     ctx.drawRadialGradient(glow, startCenter: CGPoint(x: 300, y: 180), startRadius: 0, endCenter: CGPoint(x: 300, y: 180), endRadius: 700, options: [])
 case "dark":
     let g = CGGradient(colorsSpace: space, colors: [color(0x0F1F3D), color(0x050B1A)] as CFArray, locations: [0, 1])!
     ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 1024), options: [])
-default: break // glyph y tinted: fondo transparente
+default: break // glyph and tinted: transparent background
 }
 
 let ink: CGColor = switch mode {
@@ -51,7 +51,7 @@ default: color(0xFFFFFF)
 }
 ctx.setFillColor(ink); ctx.setStrokeColor(ink)
 
-// Portátil: pantalla (contorno) y base.
+// Laptop: screen (outline) and base.
 let screen = CGRect(x: 236, y: 290, width: 552, height: 368)
 ctx.setLineWidth(46)
 ctx.addPath(CGPath(roundedRect: screen, cornerWidth: 52, cornerHeight: 52, transform: nil))
@@ -59,7 +59,7 @@ ctx.strokePath()
 ctx.addPath(CGPath(roundedRect: CGRect(x: 160, y: 694, width: 704, height: 54), cornerWidth: 27, cornerHeight: 27, transform: nil))
 ctx.fillPath()
 
-// Puntero dentro de la pantalla, con dos ondas de señal saliendo de la punta.
+// Pointer inside the screen, with two signal waves coming off its tip.
 let tip = CGPoint(x: 492, y: 436)
 let arrow = CGMutablePath()
 let k: CGFloat = 0.86

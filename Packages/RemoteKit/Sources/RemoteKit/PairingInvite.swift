@@ -1,10 +1,10 @@
 import CryptoKit
 import Foundation
 
-/// Lo que viaja dentro del QR que muestra el Mac para emparejar un iPhone.
+/// What travels inside the QR code the Mac shows to pair an iPhone.
 ///
-/// Lleva la clave pública del Mac (para que el iPhone pueda comprobar después que habla
-/// con ese Mac y no con un impostor) y un token de un solo uso que caduca en minutos.
+/// It carries the Mac's public key (so the iPhone can later verify it's talking
+/// to that Mac and not an impostor) and a single-use token that expires within minutes.
 public struct PairingInvite: Codable, Equatable, Sendable {
     public static let scheme = "macremote"
     public static let currentVersion = 1
@@ -29,9 +29,9 @@ public struct PairingInvite: Codable, Equatable, Sendable {
 
     public func isExpired(now: Date = .now) -> Bool { now >= expires }
 
-    /// Lo que presenta un iPhone aún no emparejado para entrar en la sala del Mac mientras
-    /// esta invitación está abierta. Se deriva del token, pero no sirve para emparejarse:
-    /// el servidor solo ve esto, y el Mac exige el token.
+    /// What a not-yet-paired iPhone presents to enter the Mac's room while
+    /// this invite is open. It's derived from the token but can't be used to pair:
+    /// the server only sees this, and the Mac requires the token.
     public var roomPass: String {
         SHA256.hash(data: Data("macremote-room-pass|".utf8) + token).map { String(format: "%02x", $0) }.joined()
     }
@@ -40,7 +40,7 @@ public struct PairingInvite: Codable, Equatable, Sendable {
         case version = "v", server = "s", macKey = "k", macName = "n", token = "t", expires = "e"
     }
 
-    // MARK: Enlace macremote://pair?d=...
+    // MARK: Link macremote://pair?d=...
 
     public func link() throws -> URL {
         let encoder = JSONEncoder()
@@ -98,10 +98,10 @@ extension Data {
     }
 }
 
-/// Código de 6 cifras que muestran a la vez el Mac y el iPhone al emparejar.
+/// 6-digit code shown on both the Mac and the iPhone while pairing.
 ///
-/// Sale de las dos claves públicas y del token: si alguien con el enlace copiado se cuela,
-/// el Mac enseña un código distinto del que ves en tu iPhone y basta con rechazarlo.
+/// It comes from both public keys and the token: if someone with a copied link sneaks in,
+/// the Mac shows a different code from the one on your iPhone and you just reject it.
 public enum PairingCode {
     public static func make(macKey: Data, phoneKey: Data, token: Data) -> String {
         let digest = SHA256.hash(data: Data("macremote-pair-code|".utf8) + macKey + phoneKey + token)

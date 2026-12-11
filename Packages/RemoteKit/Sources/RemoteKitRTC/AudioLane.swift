@@ -2,11 +2,11 @@ import Foundation
 import RemoteKit
 import WebRTC
 
-/// El canal de audio de una conexión: sin orden ni reenvíos (un paquete que llega tarde ya
-/// no sirve). Funciona fuera del main actor: el audio no puede esperar a la interfaz.
+/// A connection's audio channel: unordered and without retransmissions (a packet that arrives late
+/// is useless). Runs off the main actor: audio can't wait on the UI.
 public final class AudioLane: @unchecked Sendable {
     public static let label = "audio"
-    /// Si hay más de esto pendiente de salir, la red no da abasto: se tira el paquete.
+    /// If more than this is waiting to go out, the network can't keep up: the packet is dropped.
     public static let maxBuffered: UInt64 = 64 * 1024
 
     private let lock = NSLock()
@@ -15,10 +15,10 @@ public final class AudioLane: @unchecked Sendable {
     private var _dropped = 0
 
     public var isOpen: Bool { lock.withLock { channel?.readyState == .open } }
-    /// Paquetes que no se mandaron porque la red iba atascada.
+    /// Packets that weren't sent because the network was congested.
     public var dropped: Int { lock.withLock { _dropped } }
 
-    /// Lo que llega del otro lado. Se llama en un hilo de WebRTC.
+    /// What arrives from the other side. Called on a WebRTC thread.
     public func onPacket(_ handler: (@Sendable (AudioPacket) -> Void)?) {
         lock.withLock { self.handler = handler }
     }

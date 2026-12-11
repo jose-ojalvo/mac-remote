@@ -3,7 +3,7 @@ import Testing
 @testable import RemoteKit
 
 @Suite struct ScreenViewportTests {
-    /// iPhone en vertical (390×844) con un Mac 16:10: bandas arriba y abajo.
+    /// Portrait iPhone (390×844) with a 16:10 Mac: bars above and below.
     @Test func fitsWithLetterboxAndMapsCorners() {
         let viewport = ScreenViewport(viewWidth: 390, viewHeight: 844, aspectRatio: 1.6)
         let rect = viewport.contentRect
@@ -45,15 +45,15 @@ import Testing
         #expect(viewport.zoom == ScreenViewport.maxZoom)
         viewport.pan(dx: 100_000, dy: -100_000)
         let rect = viewport.contentRect
-        #expect(rect.x == 0)                       // el borde izquierdo no se despega
-        #expect(abs(rect.y + rect.height - 625) < 0.001) // ni el de abajo
+        #expect(rect.x == 0)                       // the left edge doesn't come loose
+        #expect(abs(rect.y + rect.height - 625) < 0.001) // nor does the bottom one
         viewport.zoom(by: 0.0001, anchorX: 0, anchorY: 0)
         #expect(viewport.zoom == 1)
         #expect(viewport.offsetX == 0 && viewport.offsetY == 0)
     }
 
-    /// iPhone en vertical (393x852) con un Mac apaisado: la imagen ocupa una franja.
-    /// Ampliar en una esquina no debe mover lo que está bajo los dedos.
+    /// Portrait iPhone (393x852) with a landscape Mac: the image fills a strip.
+    /// Zooming in near a corner must not move what's under the fingers.
     @Test(arguments: [(20.0, 310.0), (380.0, 540.0), (196.0, 320.0), (10.0, 540.0)])
     func zoomingNearAnEdgeDoesNotDrift(anchor: (Double, Double)) {
         var viewport = ScreenViewport(viewWidth: 393, viewHeight: 852, aspectRatio: 1.6)

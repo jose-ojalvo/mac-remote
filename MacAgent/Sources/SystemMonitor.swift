@@ -3,16 +3,16 @@ import Foundation
 import IOKit.ps
 import RemoteKit
 
-/// Lee el estado del Mac: batería, CPU, memoria, disco y red.
+/// Reads the Mac's state: battery, CPU, memory, disk and network.
 @MainActor
 final class SystemMonitor {
     private var previousTicks: (busy: UInt64, total: UInt64)?
-    /// Si FileVault está activado (tras reiniciar, nadie puede volver a entrar en remoto
-    /// hasta que se escriba la contraseña delante del Mac). nil hasta saberlo.
+    /// Whether FileVault is on (after a restart, nobody can get back in remotely
+    /// until the password is typed at the Mac). nil until known.
     private(set) var fileVault: Bool?
 
     init() {
-        // Lectura de referencia: el uso de CPU se mide como diferencia con la anterior.
+        // Baseline reading: CPU usage is measured as the difference from the previous one.
         _ = cpuUsage()
         Task { [weak self] in
             let active = await Task.detached { Self.fileVaultIsActive() }.value
@@ -20,7 +20,7 @@ final class SystemMonitor {
         }
     }
 
-    /// `fdesetup isactive` sale con 0 si está activado y con 1 si no. No necesita permisos.
+    /// `fdesetup isactive` exits with 0 if it's on and 1 if not. Needs no permissions.
     private nonisolated static func fileVaultIsActive() -> Bool? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/fdesetup")
@@ -57,7 +57,7 @@ final class SystemMonitor {
         )
     }
 
-    // MARK: - Batería
+    // MARK: - Battery
 
     func battery() -> MacStatus.Battery? {
         guard
@@ -83,7 +83,7 @@ final class SystemMonitor {
         return nil
     }
 
-    // MARK: - CPU (uso medio desde la lectura anterior)
+    // MARK: - CPU (average usage since the previous reading)
 
     private func cpuUsage() -> Double {
         var info = host_cpu_load_info()
@@ -101,19 +101,19 @@ final class SystemMonitor {
         let total = busy + idle
         defer { previousTicks = (busy, total) }
 
-        // Sin lectura anterior, o si los contadores de 32 bits han dado la vuelta, no hay
-        // diferencia fiable que calcular.
+        // With no previous reading, or if the 32-bit counters have wrapped around, there's no
+        // reliable difference to compute.
         guard let previous = previousTicks, total > previous.total, busy >= previous.busy else { return 0 }
         return Double(busy - previous.busy) / Double(total - previous.total)
     }
 
-    // MARK: - Memoria (apps + fija + comprimida, como el Monitor de Actividad)
+    // MARK: - Memory (app + wired + compressed, like Activity Monitor)
 
     private func memoryUsed() -> UInt64 {
         MacReports.Memory.current()?.used ?? 0
     }
 
-    // MARK: - Disco
+    // MARK: - Disk
 
     private func diskSpace() -> (free: UInt64, total: UInt64) {
         let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [
@@ -122,7 +122,7 @@ final class SystemMonitor {
         return (UInt64(values?.volumeAvailableCapacityForImportantUsage ?? 0), UInt64(values?.volumeTotalCapacity ?? 0))
     }
 
-    // MARK: - Red
+    // MARK: - Network
 
     private func localIPv4Addresses() -> [String] {
         var addresses: [String] = []
