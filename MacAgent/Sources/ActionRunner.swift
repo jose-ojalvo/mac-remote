@@ -36,12 +36,10 @@ enum ActionRunner {
     /// actions.json). nil para las que el agente calcula él mismo (memoria, batería).
     static func tool(_ tool: MacTool) -> ActionDefinition? {
         switch tool {
-        case .memory, .battery:
+        case .memory, .battery, .diskDetails, .cpu:
             nil
         case .memoryProcesses:
             ActionDefinition(id: "tool.memory-processes", title: "Memoria por app", symbol: "memorychip", command: memoryProcessesCommand)
-        case .diskDetails:
-            ActionDefinition(id: "tool.disk", title: "Disco", symbol: "internaldrive", command: diskCommand)
         case .processes:
             ActionDefinition(id: "tool.processes", title: "Procesos", symbol: "cpu", command: processesCommand)
         case .emptyTrash:

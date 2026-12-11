@@ -4,7 +4,7 @@ import IOKit
 import IOKit.ps
 import RemoteKit
 
-/// Fichas de memoria y batería que calcula el propio agente. Salen como «Clave: valor» para
+/// Fichas de disco, CPU, memoria y batería que calcula el propio agente. Salen como «Clave: valor» para
 /// que el iPhone las enseñe como lista de datos (los valores que acaban en % llevan barra).
 enum MacReports {
     static func run(_ tool: MacTool) async -> ActionResult {
@@ -12,6 +12,8 @@ enum MacReports {
         let text: String
         switch tool {
         case .memory: text = memory()
+        case .cpu: text = await cpu()
+        case .diskDetails: text = await Task.detached { disk() }.value
         case .battery: text = await Task.detached { battery() }.value
         default: text = "Herramienta no disponible."
         }
@@ -19,6 +21,194 @@ enum MacReports {
             actionID: "tool.\(tool.rawValue)", exitCode: 0, output: text,
             truncated: false, duration: Date().timeIntervalSince(started)
         )
+    }
+
+    // MARK: - CPU
+
+    static func cpu() async -> String {
+        // El uso se mide como diferencia entre dos lecturas separadas medio segundo.
+        let first = cpuTicks()
+        try? await Task.sleep(for: .milliseconds(500))
+        let second = cpuTicks()
+        var lines: [String] = []
+        if let brand = sysctlString("machdep.cpu.brand_string") { lines.append("Procesador: \(brand)") }
+        if let first, let second {
+            let total = Double(second.total &- first.total)
+            if total > 0 {
+                let user = Double(second.user &- first.user) / total
+                let system = Double(second.system &- first.system) / total
+                lines.append("Uso: \(percent(user + system))")
+                lines.append("De apps: \(spaced(percent(user)))")
+                lines.append("Del sistema: \(spaced(percent(system)))")
+                lines.append("Sin usar: \(spaced(percent(max(0, 1 - user - system))))")
+            }
+        }
+        var loads = [Double](repeating: 0, count: 3)
+        if getloadavg(&loads, 3) == 3 {
+            let text = loads.map { String(format: "%.2f", $0).replacingOccurrences(of: ".", with: ",") }
+            lines.append("Carga media (1, 5, 15 min): \(text[0]) · \(text[1]) · \(text[2])")
+        }
+        let cores = ProcessInfo.processInfo.activeProcessorCount
+        if let performance = sysctlInt("hw.perflevel0.physicalcpu"), let efficiency = sysctlInt("hw.perflevel1.physicalcpu") {
+            lines.append("Núcleos: \(cores) (\(performance) de rendimiento y \(efficiency) de eficiencia)")
+        } else {
+            lines.append("Núcleos: \(cores)")
+        }
+        lines.append("Estado térmico: \(thermalName(ProcessInfo.processInfo.thermalState))")
+        lines.append("Procesos: \(processCount().formatted())")
+        return lines.joined(separator: "\n")
+    }
+
+    private struct CPUTicks { var user: UInt64; var system: UInt64; var total: UInt64 }
+
+    private static func cpuTicks() -> CPUTicks? {
+        var info = host_cpu_load_info()
+        var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info>.stride / MemoryLayout<integer_t>.stride)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        let user = UInt64(info.cpu_ticks.0) + UInt64(info.cpu_ticks.3)
+        let system = UInt64(info.cpu_ticks.1)
+        return CPUTicks(user: user, system: system, total: user + system + UInt64(info.cpu_ticks.2))
+    }
+
+    static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
+        switch state {
+        case .nominal: "Normal"
+        case .fair: "Templado"
+        case .serious: "Caliente (va más lento)"
+        case .critical: "Crítico"
+        @unknown default: "Desconocido"
+        }
+    }
+
+    private static func processCount() -> Int {
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
+        var size = 0
+        guard sysctl(&mib, 4, nil, &size, nil, 0) == 0 else { return 0 }
+        // El núcleo deja margen de sobra en el tamaño que pide; esta es la cuenta real.
+        var processes = [kinfo_proc](repeating: kinfo_proc(), count: size / MemoryLayout<kinfo_proc>.stride + 16)
+        size = processes.count * MemoryLayout<kinfo_proc>.stride
+        guard sysctl(&mib, 4, &processes, &size, nil, 0) == 0 else { return 0 }
+        return size / MemoryLayout<kinfo_proc>.stride
+    }
+
+    /// Solo la cifra principal lleva barra: las demás, con espacio, se quedan en texto.
+    private static func spaced(_ value: String) -> String {
+        value.replacingOccurrences(of: "%", with: " %")
+    }
+
+    // MARK: - Disco
+
+    static func disk() -> String {
+        let root = URL(fileURLWithPath: "/")
+        let keys: Set<URLResourceKey> = [
+            .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey, .volumeLocalizedFormatDescriptionKey,
+        ]
+        guard let values = try? root.resourceValues(forKeys: keys),
+              let total = values.volumeTotalCapacity.map(UInt64.init), total > 0 else {
+            return "No se pudo leer el disco del Mac."
+        }
+        // «Disponible» cuenta lo que macOS puede liberar solo (cachés, copias de iCloud…).
+        let available = UInt64(max(values.volumeAvailableCapacityForImportantUsage ?? 0, 0))
+        let free = UInt64(max(values.volumeAvailableCapacity ?? 0, 0))
+        let used = total > available ? total - available : 0
+        var lines: [String] = []
+        if let name = values.volumeLocalizedName { lines.append("Volumen: \(name)") }
+        lines.append("Capacidad: \(fileSize(total))")
+        lines.append("Usado: \(fileSize(used))")
+        lines.append("Ocupación: \(percent(Double(used) / Double(total)))")
+        lines.append("Libre: \(fileSize(available))")
+        if available > free + 1_000_000_000 {
+            lines.append("Liberable por macOS: \(fileSize(available - free))")
+        }
+        if let trash = trashSize() { lines.append("Papelera: \(trash == 0 ? "Vacía" : fileSize(trash))") }
+        let info = diskutilInfo()
+        if let format = values.volumeLocalizedFormatDescription ?? info["File System Personality"] { lines.append("Formato: \(format)") }
+        if info["Solid State"] == "Yes" { lines.append("Tipo: SSD\(info["Device Location"] == "Internal" ? " interno" : "")") }
+        if let smart = info["SMART Status"] { lines.append("Estado SMART: \(smartName(smart))") }
+        for volume in otherVolumes() { lines.append(volume) }
+        return lines.joined(separator: "\n")
+    }
+
+    static func smartName(_ status: String) -> String {
+        switch status {
+        case "Verified": "Correcto"
+        case "Failing": "Fallando: haz copia ya"
+        case "Not Supported": "No disponible"
+        default: status
+        }
+    }
+
+    /// Lo que ocupa la papelera. nil si macOS no deja leerla (falta Acceso total al disco).
+    private static func trashSize() -> UInt64? {
+        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+        guard let enumerator = FileManager.default.enumerator(
+            at: trash, includingPropertiesForKeys: [.totalFileAllocatedSizeKey], options: [], errorHandler: { _, _ in false }
+        ) else { return nil }
+        guard (try? FileManager.default.contentsOfDirectory(atPath: trash.path)) != nil else { return nil }
+        var total: UInt64 = 0
+        var files = 0
+        for case let url as URL in enumerator {
+            total += UInt64((try? url.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize) ?? 0)
+            files += 1
+            if files > 50_000 { break }
+        }
+        return total
+    }
+
+    private static func diskutilInfo() -> [String: String] {
+        let output = runTool("/usr/sbin/diskutil", ["info", "/"])
+        var info: [String: String] = [:]
+        for line in output.split(separator: "\n") {
+            let parts = line.split(separator: ":", maxSplits: 1)
+            guard parts.count == 2 else { continue }
+            info[parts[0].trimmingCharacters(in: .whitespaces)] = parts[1].trimmingCharacters(in: .whitespaces)
+        }
+        return info
+    }
+
+    /// Discos externos y otros volúmenes visibles: «Nombre: 12 GB libres de 64 GB».
+    private static func otherVolumes() -> [String] {
+        let keys: [URLResourceKey] = [.volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey, .volumeIsRootFileSystemKey]
+        let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []
+        return urls.compactMap { url in
+            guard let values = try? url.resourceValues(forKeys: Set(keys)), values.volumeIsRootFileSystem != true,
+                  let name = values.volumeLocalizedName, !name.contains(":"), !name.contains("="),
+                  let total = values.volumeTotalCapacity, total > 0 else { return nil }
+            let free = values.volumeAvailableCapacity ?? 0
+            return "\(name): \(fileSize(UInt64(free))) libres de \(fileSize(UInt64(total)))"
+        }
+    }
+
+    static func fileSize(_ bytes: UInt64) -> String {
+        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+    }
+
+    private static func runTool(_ path: String, _ arguments: [String]) -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        process.standardInput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        let output = Pipe()
+        process.standardOutput = output
+        guard (try? process.run()) != nil else { return "" }
+        let data = (try? output.fileHandleForReading.readToEnd()) ?? Data()
+        process.waitUntilExit()
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private static func sysctlString(_ name: String) -> String? {
+        var size = 0
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+        return String(cString: buffer)
     }
 
     // MARK: - Memoria

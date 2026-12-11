@@ -223,7 +223,23 @@ struct AgentEndToEndTests {
     @Test func diskProcessesAndTrashFromTheCards() async throws {
         let phone = try await pairedPhone()
         guard case .actionResult(let disk) = try await phone.request(.macTool(.diskDetails)) else { Issue.record("Sin disco"); return }
-        #expect(disk.succeeded && disk.output.contains("Libre: "))
+        guard case .keyValues(let diskFacts) = ActionOutput(disk.output) else {
+            Issue.record("El disco no sale como lista de datos: \(disk.output)"); return
+        }
+        for key in ["Capacidad", "Usado", "Ocupación", "Libre", "Formato"] {
+            #expect(diskFacts.contains { $0.key == key }, "Falta «\(key)» en el disco")
+        }
+        #expect(diskFacts.first { $0.key == "Ocupación" }.flatMap { ActionOutput.percentage($0.value) } != nil)
+
+        guard case .actionResult(let cpu) = try await phone.request(.macTool(.cpu)) else { return }
+        guard case .keyValues(let cpuFacts) = ActionOutput(cpu.output) else {
+            Issue.record("La CPU no sale como lista de datos: \(cpu.output)"); return
+        }
+        for key in ["Procesador", "Uso", "De apps", "Carga media (1, 5, 15 min)", "Núcleos", "Estado térmico", "Procesos"] {
+            #expect(cpuFacts.contains { $0.key == key }, "Falta «\(key)» en la CPU")
+        }
+        // Solo el uso total lleva barra.
+        #expect(cpuFacts.filter { ActionOutput.percentage($0.value) != nil }.map(\.key) == ["Uso"])
         guard case .actionResult(let processes) = try await phone.request(.macTool(.processes)) else { return }
         #expect(processes.succeeded)
         guard case .table(let table) = ActionOutput(processes.output) else {

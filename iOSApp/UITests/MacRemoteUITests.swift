@@ -247,6 +247,7 @@ final class MacRemoteUITests: XCTestCase {
         closeResult()
 
         app.buttons["status.cpu"].tap()
+        XCTAssertTrue(app.staticTexts["Estado térmico"].waitForExistence(timeout: 20), "No salió el detalle de la CPU")
         XCTAssertTrue(app.staticTexts["Proceso"].waitForExistence(timeout: 20), "No salió la tabla de procesos")
         closeResult()
 

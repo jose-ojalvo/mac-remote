@@ -42,7 +42,11 @@ public enum Clipboard {
 
 /// Lo que el iPhone puede consultar o hacer desde las tarjetas de estado.
 public enum MacTool: String, Codable, Equatable, Sendable, CaseIterable {
+    /// Disco al detalle (ocupación, espacio liberable, estado, papelera, otros discos).
     case diskDetails
+    /// CPU al detalle (uso, núcleos, carga media, temperatura del sistema).
+    case cpu
+    /// Los procesos que más CPU usan.
     case processes
     case emptyTrash
     /// Memoria al detalle (presión, desglose como el Monitor de Actividad, swap).

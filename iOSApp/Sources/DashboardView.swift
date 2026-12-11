@@ -320,7 +320,7 @@ private struct StatusGrid: View {
             tappable(.processes, id: "status.cpu") {
                 MetricCard(
                     title: "CPU", symbol: "cpu", value: "\(Int((status.cpuUsage * 100).rounded())) %",
-                    detail: "Ver procesos", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue,
+                    detail: "En uso", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue,
                     opensDetail: open != nil
                 )
             }
@@ -859,7 +859,7 @@ enum ToolSheet: String, Identifiable {
     var title: String {
         switch self {
         case .disk: "Disco"
-        case .processes: "Procesos"
+        case .processes: "CPU"
         case .memory: "Memoria"
         case .battery: "Batería"
         }
@@ -869,7 +869,7 @@ enum ToolSheet: String, Identifiable {
     var parts: [(tool: MacTool, heading: String?)] {
         switch self {
         case .disk: [(.diskDetails, nil)]
-        case .processes: [(.processes, nil)]
+        case .processes: [(.cpu, nil), (.processes, "Lo que más CPU usa")]
         case .memory: [(.memory, nil), (.memoryProcesses, "Lo que más memoria usa")]
         case .battery: [(.battery, nil)]
         }
@@ -877,8 +877,9 @@ enum ToolSheet: String, Identifiable {
 
     var note: String? {
         switch self {
-        case .processes: "Lo que más CPU usa ahora mismo. Más de 100 % es que usa varios núcleos."
+        case .processes: "En la lista de procesos, más de 100 % es que usa varios núcleos."
         case .memory: "La presión es lo que de verdad indica si falta memoria: que esté casi llena es normal en macOS."
+        case .disk: "«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…)."
         default: nil
         }
     }

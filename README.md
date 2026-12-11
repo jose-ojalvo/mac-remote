@@ -115,9 +115,9 @@ Solo texto, hasta 64 KB. Lo que los gestores de contraseñas marcan como oculto 
 Cada tarjeta del panel abre su detalle:
 
 - **Batería**: estado, carga, salud (capacidad frente a la original, como en Ajustes del Sistema), ciclos, capacidad en mAh, consumo del Mac en vatios, corriente que entra o sale, voltaje, temperatura y potencia del cargador.
-- **CPU**: los procesos que más gastan.
+- **CPU**: procesador, uso total (de apps y del sistema), carga media, núcleos de rendimiento y de eficiencia, estado térmico, número de procesos y los que más gastan.
 - **Memoria**: presión de memoria (lo que de verdad indica si falta), desglose como el Monitor de Actividad (apps, fija, comprimida, caché, libre), swap y las apps que más memoria usan.
-- **Disco**: el espacio y vaciar la papelera.
+- **Disco**: capacidad, usado y ocupación, libre y lo que macOS puede liberar solo, papelera, formato, tipo, estado SMART, otros discos conectados y vaciar la papelera.
 
 Las acciones rápidas son solo las tuyas: añádelas en el Mac (Editar acciones rápidas…) y aparecen en el iPhone.
 
