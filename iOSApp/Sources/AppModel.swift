@@ -17,12 +17,23 @@ final class AppModel {
     /// Invite that came in through an external link (web, message…): confirmed before pairing.
     var pendingInvite: PairingInvite?
 
+    /// App language. Changing it redraws every screen and tells the connected Mac.
+    var language: AppLanguage = .stored {
+        didSet {
+            guard language != oldValue else { return }
+            UserDefaults.standard.set(language.rawValue, forKey: AppLanguage.storageKey)
+            Localization.apply(language)
+            Task { await connection?.refresh() }
+        }
+    }
+
     private var identity: DeviceIdentity?
     private var isAuthenticating = false
     /// After Face ID is cancelled we don't ask again on our own: the user taps «Desbloquear» (Unlock).
     private var autoUnlockAllowed = true
 
     init() {
+        Localization.apply(language)
         do {
             identity = try PhoneIdentityStore.loadOrCreate()
         } catch {
@@ -49,10 +60,10 @@ final class AppModel {
         isUnlocked = true
         #else
         let context = LAContext()
-        context.localizedCancelTitle = "Cancelar"
+        context.localizedCancelTitle = L("Cancelar")
         do {
             isUnlocked = try await context.evaluatePolicy(
-                .deviceOwnerAuthentication, localizedReason: "Desbloquea el acceso a tu Mac"
+                .deviceOwnerAuthentication, localizedReason: L("Desbloquea el acceso a tu Mac")
             )
         } catch {
             isUnlocked = false
@@ -151,6 +162,7 @@ extension AppModel {
         connection = nil
         macs = []
         PairedMacStore.save([])
+        language = .system
     }
 }
 #endif

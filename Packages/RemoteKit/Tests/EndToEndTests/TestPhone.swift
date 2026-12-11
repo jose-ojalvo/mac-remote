@@ -177,6 +177,9 @@ final class TestPhone {
     var clockOffset: TimeInterval? { signaling?.clockOffset }
 
     /// Opens the WebRTC connection to the Mac. Returns false if the Mac doesn't answer.
+    /// Language the Mac answers this phone in.
+    var language = "es"
+
     @discardableResult
     func connect(timeout: Duration = .seconds(15)) async throws -> Bool {
         closeLink()
@@ -196,6 +199,8 @@ final class TestPhone {
         try await link.start()
         do {
             try await waitUntil(timeout: timeout) { link.state == .connected }
+            // Like the app: tell the Mac which language to answer in (the tests read Spanish).
+            _ = try? await control.request(.setLanguage(language))
             return true
         } catch {
             return false

@@ -109,17 +109,17 @@ public enum RemoteError: LocalizedError, Equatable, Sendable {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidInvite: "El código QR no es una invitación válida de Mac Remote."
-        case .inviteExpired: "La invitación ha caducado. Genera un QR nuevo en el Mac."
-        case .badSignature: "La firma del mensaje no es válida."
-        case .wrongRecipient: "El mensaje no iba dirigido a este dispositivo."
-        case .staleMessage: "El mensaje es demasiado antiguo. Revisa la hora de los dispositivos."
-        case .replayedMessage: "Mensaje repetido descartado."
-        case .untrustedPeer: "Este dispositivo no está emparejado."
-        case .peerOffline: "El Mac no está conectado al servidor."
-        case .pairingRejected(let reason): "El Mac rechazó el emparejamiento: \(reason)"
-        case .timeout: "El Mac no ha respondido a tiempo."
-        case .notConnected: "No hay conexión con el Mac."
+        case .invalidInvite: L("El código QR no es una invitación válida de Mac Remote.")
+        case .inviteExpired: L("La invitación ha caducado. Genera un QR nuevo en el Mac.")
+        case .badSignature: L("La firma del mensaje no es válida.")
+        case .wrongRecipient: L("El mensaje no iba dirigido a este dispositivo.")
+        case .staleMessage: L("El mensaje es demasiado antiguo. Revisa la hora de los dispositivos.")
+        case .replayedMessage: L("Mensaje repetido descartado.")
+        case .untrustedPeer: L("Este dispositivo no está emparejado.")
+        case .peerOffline: L("El Mac no está conectado al servidor.")
+        case .pairingRejected(let reason): L("El Mac rechazó el emparejamiento: \(reason)")
+        case .timeout: L("El Mac no ha respondido a tiempo.")
+        case .notConnected: L("No hay conexión con el Mac.")
         case .remote(let message): message
         }
     }

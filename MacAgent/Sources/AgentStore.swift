@@ -49,9 +49,9 @@ final class AgentStore {
 
     var sharingSummary: String {
         var parts: [String] = []
-        if !screenViewers.isEmpty { parts.append("Viendo tu pantalla") }
-        if !soundListeners.isEmpty { parts.append(parts.isEmpty ? "Oyendo el sonido" : "oyendo el sonido") }
-        if !microphoneUsers.isEmpty { parts.append(parts.isEmpty ? "Hablando por el micrófono" : "hablando por el micrófono") }
+        if !screenViewers.isEmpty { parts.append(L("Viendo tu pantalla")) }
+        if !soundListeners.isEmpty { parts.append(parts.isEmpty ? L("Oyendo el sonido") : L("oyendo el sonido")) }
+        if !microphoneUsers.isEmpty { parts.append(parts.isEmpty ? L("Hablando por el micrófono") : L("hablando por el micrófono")) }
         return parts.joined(separator: ", ")
     }
 
@@ -70,6 +70,8 @@ final class AgentStore {
     private var signaling: SignalingClient?
     private var verifier: EnvelopeVerifier?
     private var sessions: [String: PeerLink] = [:]
+    /// The language each connected iPhone shows: the Mac answers it in that language.
+    private var phoneLanguages: [String: AppLanguage] = [:]
     private var statusTimer: Task<Void, Never>?
     private var confirmationTimer: Task<Void, Never>?
     private var testDecisionWatcher: Task<Void, Never>?
@@ -81,7 +83,7 @@ final class AgentStore {
             identity = try IdentityStore.loadOrCreate()
         } catch {
             identity = nil
-            startupError = "No se pudo crear la identidad del Mac: \(error.localizedDescription)"
+            startupError = L("No se pudo crear la identidad del Mac: \(error.localizedDescription)")
         }
         if TestMode.isActive { AgentSettings.resetForTests() }
         setKeepAwake(AgentSettings.keepAwake)
@@ -176,7 +178,7 @@ final class AgentStore {
             // Only to offers: that way a revoked iPhone knows it has to pair again
             // instead of waiting forever, without every message triggering a reply.
             if case .offer = body.message {
-                reply(.pairRejected(reason: "Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo."), to: phoneID)
+                reply(.pairRejected(reason: L("Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo.")), to: phoneID)
             }
             return
         }
@@ -249,24 +251,24 @@ final class AgentStore {
             if request.phoneID == phoneID, request.token == token {
                 reply(.pairPending, to: phoneID)
             } else {
-                reply(.pairRejected(reason: "El Mac ya está confirmando otro emparejamiento. Si no es el tuyo, recházalo en el Mac y genera un código nuevo."), to: phoneID)
+                reply(.pairRejected(reason: L("El Mac ya está confirmando otro emparejamiento. Si no es el tuyo, recházalo en el Mac y genera un código nuevo.")), to: phoneID)
             }
             return
         }
         guard case .waiting(let invite, _) = pairing else {
-            reply(.pairRejected(reason: "El Mac no está esperando un emparejamiento."), to: phoneID)
+            reply(.pairRejected(reason: L("El Mac no está esperando un emparejamiento.")), to: phoneID)
             return
         }
         guard !invite.isExpired() else {
-            pairing = .failed("La invitación caducó.")
+            pairing = .failed(L("La invitación caducó."))
             // Reply first: when the room closes, the server kicks out the unpaired iPhone.
-            reply(.pairRejected(reason: "La invitación ha caducado."), to: phoneID)
+            reply(.pairRejected(reason: L("La invitación ha caducado.")), to: phoneID)
             syncRoom()
             if TestMode.isActive { startPairing() }
             return
         }
         guard token == invite.token, let identity else {
-            reply(.pairRejected(reason: "Código de emparejamiento incorrecto."), to: phoneID)
+            reply(.pairRejected(reason: L("Código de emparejamiento incorrecto.")), to: phoneID)
             return
         }
 
@@ -286,7 +288,7 @@ final class AgentStore {
         confirmationTimer = Task { [weak self] in
             try? await Task.sleep(for: Self.confirmationTimeout)
             guard !Task.isCancelled, let self, case .confirming(_, let pending) = self.pairing, pending == request else { return }
-            self.answerPairing(allow: false, reason: "No se confirmó en el Mac a tiempo.")
+            self.answerPairing(allow: false, reason: L("No se confirmó en el Mac a tiempo."))
         }
         if TestMode.isActive {
             watchTestDecision(for: request)
@@ -297,7 +299,7 @@ final class AgentStore {
     }
 
     /// Called by the pairing window (or, in tests, by the pairing-decision file).
-    func answerPairing(allow: Bool, reason: String = "Se rechazó en el Mac.") {
+    func answerPairing(allow: Bool, reason: String = L("Se rechazó en el Mac.")) {
         guard case .confirming(let invite, let request) = pairing else { return }
         confirmationTimer?.cancel()
         testDecisionWatcher?.cancel()
@@ -315,8 +317,8 @@ final class AgentStore {
             log.info("Emparejado \(request.name, privacy: .public)")
         } else {
             // The invitation is discarded: if someone had the link, it's no longer any use.
-            let message = allow ? "La invitación ha caducado." : reason
-            pairing = .failed(allow ? "La invitación caducó." : "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo.")
+            let message = allow ? L("La invitación ha caducado.") : reason
+            pairing = .failed(allow ? L("La invitación caducó.") : L("Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo."))
             // The opposite of accepting: reply first and then close the room
             // (the server kicks out the unpaired iPhone and the reason would never reach it).
             reply(.pairRejected(reason: message), to: request.phoneID)
@@ -401,6 +403,7 @@ final class AgentStore {
     private func closeSession(with phoneID: String) {
         stopMedia(for: phoneID)
         sessions.removeValue(forKey: phoneID)?.close()
+        phoneLanguages.removeValue(forKey: phoneID)
         connectedPhones.remove(phoneID)
         updateStatusTimer()
     }
@@ -410,7 +413,9 @@ final class AgentStore {
     private func handleControl(_ data: Data, from link: PeerLink, phoneID: String) async {
         switch try? ControlFrame(data: data) {
         case .request(let id, let request)?:
-            let response = await perform(request, from: phoneID, link: link)
+            let response = await Localization.$requestLanguage.withValue(phoneLanguages[phoneID]) {
+                await perform(request, from: phoneID, link: link)
+            }
             try? link.send(ControlFrame.response(id: id, response).encoded())
         case .input(let event)?:
             // Only someone viewing the screen can move the mouse or type.
@@ -429,7 +434,7 @@ final class AgentStore {
         if !PermissionsAssistant.current.allGranted { PermissionsAssistant.show() }
         guard let sink = link.makeScreenSink() else {
             throw NSError(domain: "AgentStore", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "Actualiza la app del iPhone para ver la pantalla.",
+                NSLocalizedDescriptionKey: L("Actualiza la app del iPhone para ver la pantalla."),
             ])
         }
         power.wakeDisplay()
@@ -462,10 +467,16 @@ final class AgentStore {
     }
 
     private func soundStoppedByMac(_ reason: String) {
+        soundStoppedByMac { reason }
+    }
+
+    /// `reason` is worked out once per iPhone, in that iPhone's language.
+    private func soundStoppedByMac(_ reason: () -> String) {
         let listeners = soundListeners
         soundListeners.removeAll()
         sound.stopAll()
         for phoneID in listeners {
+            let reason = inLanguage(of: phoneID, reason)
             if let frame = try? ControlFrame.event(.macSoundStopped(reason: reason)).encoded() {
                 try? sessions[phoneID]?.send(frame)
             }
@@ -493,15 +504,21 @@ final class AgentStore {
 
     /// From the Mac's menu: disconnects everyone viewing the screen.
     func stopSharingScreen() {
-        screenStoppedByMac("Se dejó de compartir la pantalla desde el Mac.", viewers: screenViewers)
+        screenStoppedByMac(viewers: screenViewers) { L("Se dejó de compartir la pantalla desde el Mac.") }
         screen.stopAll()
-        soundStoppedByMac("Se dejó de compartir el sonido desde el Mac.")
+        soundStoppedByMac { L("Se dejó de compartir el sonido desde el Mac.") }
         for phoneID in microphoneUsers { stopMicrophone(for: phoneID) }
     }
 
     private func screenStoppedByMac(_ reason: String, viewers: Set<String>) {
+        screenStoppedByMac(viewers: viewers) { reason }
+    }
+
+    /// `reason` is worked out once per iPhone, in that iPhone's language.
+    private func screenStoppedByMac(viewers: Set<String>, reason: () -> String) {
         for phoneID in viewers {
             stopScreen(for: phoneID)
+            let reason = inLanguage(of: phoneID, reason)
             if let frame = try? ControlFrame.event(.screenStopped(reason: reason)).encoded() {
                 try? sessions[phoneID]?.send(frame)
             }
@@ -518,8 +535,13 @@ final class AgentStore {
                 case .listChanged(let info):
                     event = .screenChanged(info, note: nil)
                 case .moved(let info, let from):
-                    let lidNote = lidClosed == .on ? " (con la tapa cerrada, macOS la apaga)" : ""
-                    event = .screenChanged(info, note: "\(from) se ha apagado\(lidNote). Ahora ves «\(info.display?.name ?? "otra pantalla")».")
+                    // Written in the language of the iPhone it's for.
+                    event = .screenChanged(info, note: inLanguage(of: phoneID) {
+                        let current = info.display?.name ?? L("otra pantalla")
+                        return lidClosed == .on
+                            ? L("\(from) se ha apagado (con la tapa cerrada, macOS la apaga). Ahora ves «\(current)».")
+                            : L("\(from) se ha apagado. Ahora ves «\(current)».")
+                    })
                 case .stopped(let reason):
                     screenViewers.remove(phoneID)
                     event = .screenStopped(reason: reason)
@@ -549,6 +571,11 @@ final class AgentStore {
         }
     }
 
+    /// Text for one iPhone in particular (events not tied to a request), in that iPhone's language.
+    private func inLanguage(of phoneID: String, _ text: () -> String) -> String {
+        Localization.$requestLanguage.withValue(phoneLanguages[phoneID], operation: text)
+    }
+
     func deviceName(_ phoneID: String) -> String {
         trustedDevices.first { $0.id == phoneID }?.name ?? "iPhone"
     }
@@ -568,15 +595,15 @@ final class AgentStore {
                 return .actions(ActionRunner.load().map(\.quickAction))
             case .runAction(let id):
                 guard let action = ActionRunner.load().first(where: { $0.id == id }) else {
-                    return .failure("Esa acción ya no existe en el Mac.")
+                    return .failure(L("Esa acción ya no existe en el Mac."))
                 }
                 return .actionResult(await ActionRunner.run(action))
             case .setClipboard(let text, let paste):
                 guard screenViewers.contains(phoneID), let frame = screen.displayFrame(for: phoneID) else {
-                    return .failure("Abre la pantalla del Mac para pegar en él.")
+                    return .failure(L("Abre la pantalla del Mac para pegar en él."))
                 }
                 guard text.utf8.count <= Clipboard.maxBytes else {
-                    return .failure("Es demasiado texto para pegarlo de una vez (máximo 64 KB).")
+                    return .failure(L("Es demasiado texto para pegarlo de una vez (máximo 64 KB)."))
                 }
                 clipboard.set(text)
                 InputInjector.recordForTests("clipboard from phone")
@@ -587,9 +614,18 @@ final class AgentStore {
                 }
                 return .ok
             case .trashes:
-                return .trashes(await Task.detached { TrashBin.list() }.value)
+                let language = Localization.requestLanguage
+                return .trashes(await Task.detached {
+                    Localization.$requestLanguage.withValue(language) { TrashBin.list() }
+                }.value)
             case .emptyTrash(let volume):
-                return .trashEmptied(try await Task.detached { try TrashBin.empty(volume: volume) }.value)
+                let language = Localization.requestLanguage
+                return .trashEmptied(try await Task.detached {
+                    try Localization.$requestLanguage.withValue(language) { try TrashBin.empty(volume: volume) }
+                }.value)
+            case .setLanguage(let code):
+                phoneLanguages[phoneID] = AppLanguage.peerLanguage(code)
+                return .ok
             case .macTool(let tool):
                 if let definition = ActionRunner.tool(tool) {
                     return .actionResult(await ActionRunner.run(definition))
@@ -680,7 +716,7 @@ final class AgentStore {
     func setLidClosed(_ enabled: Bool) async throws {
         if enabled, LidClosedPolicy.shouldTurnOff(battery: monitor.battery()) {
             throw NSError(domain: "AgentStore", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Con menos del \(LidClosedPolicy.minimumBattery) % de batería y sin cargador no se puede activar. Enchufa el Mac.",
+                NSLocalizedDescriptionKey: L("Con menos del \(LidClosedPolicy.minimumBattery) % de batería y sin cargador no se puede activar. Enchufa el Mac."),
             ])
         }
         defer { Task { await refreshLidClosed() } }

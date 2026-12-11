@@ -1,3 +1,4 @@
+import RemoteKit
 import SwiftUI
 
 struct MenuContentView: View {
@@ -37,17 +38,17 @@ struct MenuContentView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 if !permissions.allGranted {
-                    MenuButton(title: "Permitir ver la pantalla…", symbol: "exclamationmark.shield") {
+                    MenuButton(title: L("Permitir ver la pantalla…"), symbol: "exclamationmark.shield") {
                         PermissionsAssistant.show()
                     }
                     .foregroundStyle(.orange)
                 }
-                MenuButton(title: "Emparejar iPhone…", symbol: "qrcode") {
+                MenuButton(title: L("Emparejar iPhone…"), symbol: "qrcode") {
                     store.startPairing()
                     openWindow(id: "pairing")
                     NSApp.activate()
                 }
-                MenuButton(title: "Editar acciones rápidas…", symbol: "bolt") {
+                MenuButton(title: L("Editar acciones rápidas…"), symbol: "bolt") {
                     _ = ActionRunner.load()
                     NSWorkspace.shared.open(AgentPaths.actions)
                 }
@@ -59,7 +60,7 @@ struct MenuContentView: View {
                     closeMenu()
                     NSApp.activate()
                 })
-                MenuButton(title: "Salir de Mac Remote", symbol: "power") {
+                MenuButton(title: L("Salir de Mac Remote"), symbol: "power") {
                     NSApp.terminate(nil)
                 }
             }
@@ -127,7 +128,7 @@ struct MenuContentView: View {
                         Image(systemName: "iphone")
                         VStack(alignment: .leading, spacing: 1) {
                             Text(device.name)
-                            Text(store.connectedPhones.contains(device.id) ? "Conectado ahora" : lastSeenText(device))
+                            Text(store.connectedPhones.contains(device.id) ? L("Conectado ahora") : lastSeenText(device))
                                 .font(.caption)
                                 .foregroundStyle(store.connectedPhones.contains(device.id) ? .green : .secondary)
                         }
@@ -140,8 +141,9 @@ struct MenuContentView: View {
     }
 
     private func lastSeenText(_ device: TrustedDevice) -> String {
-        guard let lastSeen = device.lastSeen else { return "Nunca conectado" }
-        return "Última vez " + lastSeen.formatted(.relative(presentation: .named))
+        guard let lastSeen = device.lastSeen else { return L("Nunca conectado") }
+        let when = lastSeen.formatted(.relative(presentation: .named).locale(Localization.currentLocale))
+        return L("Última vez \(when)")
     }
 
     private var serverColor: Color {
@@ -154,9 +156,9 @@ struct MenuContentView: View {
 
     private var serverText: String {
         switch store.serverState {
-        case .connected: "Disponible para conexiones remotas"
-        case .connecting: "Conectando con el servidor…"
-        case .disconnected: "Sin conexión con el servidor"
+        case .connected: L("Disponible para conexiones remotas")
+        case .connecting: L("Conectando con el servidor…")
+        case .disconnected: L("Sin conexión con el servidor")
         }
     }
 }

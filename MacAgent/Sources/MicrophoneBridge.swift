@@ -13,7 +13,7 @@ private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: 
 final class MicrophoneBridge {
     static let deviceUID = "MacRemoteMic_UID"
     static let installedPath = "/Library/Audio/Plug-Ins/HAL/MacRemoteMic.driver"
-    static let notInstalled = "Falta instalar el micrófono virtual en el Mac: Ajustes de Mac Remote → Micrófono del iPhone → Instalar. Es una vez."
+    nonisolated static var notInstalled: String { L("Falta instalar el micrófono virtual en el Mac: Ajustes de Mac Remote → Micrófono del iPhone → Instalar. Es una vez.") }
 
     private var playback: AudioPlayback?
     private weak var lane: AudioLane?
@@ -97,7 +97,7 @@ final class MicrophoneBridge {
     /// macOS asks for the administrator password (the person types it, not the app).
     static func install() async throws {
         guard let bundled = Bundle.main.url(forResource: "MacRemoteMic", withExtension: "driver") else {
-            throw error("Esta copia de Mac Remote no lleva el micrófono virtual.")
+            throw error(L("Esta copia de Mac Remote no lleva el micrófono virtual."))
         }
         let script = """
         set -e
@@ -106,13 +106,13 @@ final class MicrophoneBridge {
         /usr/sbin/chown -R root:wheel '\(installedPath)'
         /usr/bin/killall coreaudiod || true
         """
-        try await runAsAdministrator(script, prompt: "Mac Remote quiere instalar el micrófono «Mac Remote (iPhone)».")
+        try await runAsAdministrator(script, prompt: L("Mac Remote quiere instalar el micrófono «Mac Remote (iPhone)»."))
         // coreaudiod takes a moment to come back and load the driver.
         for _ in 0..<20 where deviceID == nil {
             try? await Task.sleep(for: .milliseconds(500))
         }
         guard deviceID != nil else {
-            throw error("Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar.")
+            throw error(L("Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar."))
         }
     }
 
@@ -121,15 +121,17 @@ final class MicrophoneBridge {
         rm -rf '\(installedPath)'
         /usr/bin/killall coreaudiod || true
         """
-        try await runAsAdministrator(script, prompt: "Mac Remote quiere quitar el micrófono «Mac Remote (iPhone)».")
+        try await runAsAdministrator(script, prompt: L("Mac Remote quiere quitar el micrófono «Mac Remote (iPhone)»."))
     }
 
     private static func runAsAdministrator(_ script: String, prompt: String) async throws {
         let escaped = script.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-        let source = "do shell script \"\(escaped)\" with prompt \"\(prompt)\" with administrator privileges"
+        // The prompt is translated text: it goes in as an argument, never inside the script
+        // (a quote in a translation would break it).
+        let source = "on run argv\ndo shell script \"\(escaped)\" with prompt (item 1 of argv) with administrator privileges\nend run"
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", source]
+        process.arguments = ["-e", source, prompt]
         let errors = Pipe()
         process.standardError = errors
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -143,8 +145,8 @@ final class MicrophoneBridge {
         }
         guard process.terminationStatus == 0 else {
             let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-            if message.contains("-128") { throw error("Cancelado.") }
-            throw error("No se pudo: \(message.trimmingCharacters(in: .whitespacesAndNewlines))")
+            if message.contains("-128") { throw error(L("Cancelado.")) }
+            throw error(L("No se pudo: \(message.trimmingCharacters(in: .whitespacesAndNewlines))"))
         }
     }
 

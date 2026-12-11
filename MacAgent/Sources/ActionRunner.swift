@@ -38,9 +38,9 @@ enum ActionRunner {
         case .memory, .battery, .diskDetails, .cpu:
             nil
         case .memoryProcesses:
-            ActionDefinition(id: "tool.memory-processes", title: "Memoria por app", symbol: "memorychip", command: memoryProcessesCommand)
+            ActionDefinition(id: "tool.memory-processes", title: L("Memoria por app"), symbol: "memorychip", command: memoryProcessesCommand)
         case .processes:
-            ActionDefinition(id: "tool.processes", title: "Procesos", symbol: "cpu", command: processesCommand)
+            ActionDefinition(id: "tool.processes", title: L("Procesos"), symbol: "cpu", command: processesCommand)
         }
     }
 
@@ -92,11 +92,42 @@ enum ActionRunner {
 
     /// Runs the action with a login zsh (so it gets your PATH) off the main thread.
     static func run(_ action: ActionDefinition) async -> ActionResult {
-        await withCheckedContinuation { continuation in
+        // The global queue doesn't carry the language of the iPhone being answered: it goes along by hand.
+        let language = Localization.requestLanguage
+        return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                continuation.resume(returning: runBlocking(action))
+                Localization.$requestLanguage.withValue(language) {
+                    continuation.resume(returning: localizeToolOutput(runBlocking(action), command: action.command))
+                }
             }
         }
+    }
+
+    /// The built-in tools print fixed Spanish table headers («Memoria», «Proceso») and a decimal
+    /// comma: translated text never goes into a shell command, so they're adapted here, afterwards,
+    /// to the language being answered in. Everything else in the output is left as it is.
+    static func localizeToolOutput(_ result: ActionResult, command: String) -> ActionResult {
+        guard command == processesCommand || command == memoryProcessesCommand else { return result }
+        var lines = result.output.components(separatedBy: "\n")
+        guard let header = lines.first, !header.isEmpty else { return result }
+        // The iPhone splits the header on spaces: a translated header must stay one word.
+        let headers = ["Memoria": L("Memoria"), "Proceso": L("Proceso")].mapValues {
+            $0.split(whereSeparator: \.isWhitespace).joined(separator: "-")
+        }
+        lines[0] = header.components(separatedBy: " ").map { headers[$0] ?? $0 }.joined(separator: " ")
+        // «1,5GB» → «1.5GB» in languages that use a decimal point.
+        let separator = Localization.currentLocale.decimalSeparator ?? ","
+        if command == memoryProcessesCommand, separator != "," {
+            for index in lines.indices.dropFirst() {
+                guard let space = lines[index].firstIndex(of: " ") else { continue }
+                let size = lines[index][..<space]
+                guard size.hasSuffix("GB"), size.contains(",") else { continue }
+                lines[index] = size.replacingOccurrences(of: ",", with: separator) + lines[index][space...]
+            }
+        }
+        var result = result
+        result.output = lines.joined(separator: "\n")
+        return result
     }
 
     // MARK: - Execution
@@ -113,7 +144,7 @@ enum ActionRunner {
         }
 
         var fds: [Int32] = [0, 0]
-        guard pipe(&fds) == 0 else { return failure("No se pudo preparar la ejecución.") }
+        guard pipe(&fds) == 0 else { return failure(L("No se pudo preparar la ejecución.")) }
         let readFD = fds[0], writeFD = fds[1]
 
         var fileActions: posix_spawn_file_actions_t?
@@ -169,7 +200,7 @@ enum ActionRunner {
         // If the command left something in the background with the output still open, we don't wait for it.
         let (data, truncated) = reader.finish(grace: 0.5)
         var text = String(decoding: data, as: UTF8.self)
-        if timedOut { text += (text.isEmpty ? "" : "\n") + "[Cancelada: superó \(Int(timeout)) s]" }
+        if timedOut { text += (text.isEmpty ? "" : "\n") + L("[Cancelada: superó \(Int(timeout)) s]") }
 
         let exited = status & 0x7f == 0
         let exitCode = exited ? (status >> 8) & 0xff : 128 + (status & 0x7f)

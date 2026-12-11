@@ -8,6 +8,9 @@ struct MacRemoteApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
+                // A new identity redraws every screen with the chosen language's texts.
+                .id(model.language)
+                .environment(\.locale, model.language.locale)
                 .overlay { SplashView() }
                 .onOpenURL { url in model.receivedLink(url) }
                 #if DEBUG

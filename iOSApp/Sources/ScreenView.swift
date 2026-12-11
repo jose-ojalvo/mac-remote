@@ -289,7 +289,7 @@ struct ScreenView: View {
                 viewport.pan(dx: pan.width, dy: pan.height)
                 if viewport.isZoomed, !explainedZoom {
                     explainedZoom = true
-                    showNotice("Con zoom, un dedo mueve la vista. Para arrastrar en el Mac, mantén pulsado y mueve.")
+                    showNotice(L("Con zoom, un dedo mueve la vista. Para arrastrar en el Mac, mantén pulsado y mueve."))
                 }
             }
         )
@@ -370,7 +370,7 @@ struct ScreenView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "display.2")
-                        Text(info.display?.name ?? "Pantalla").lineLimit(1)
+                        Text(info.display?.name ?? L("Pantalla")).lineLimit(1)
                         if switching { ProgressView().controlSize(.mini).tint(.white) }
                     }
                 }
@@ -420,7 +420,7 @@ struct ScreenView: View {
                 Image(systemName: keyboardOn ? "keyboard.chevron.compact.down" : "keyboard")
             }
             .disabled(!canControl)
-            .accessibilityLabel(keyboardOn ? "Ocultar teclado" : "Teclado")
+            .accessibilityLabel(keyboardOn ? L("Ocultar teclado") : L("Teclado"))
             .accessibilityIdentifier("screen.keyboard")
         }
         .font(.body.weight(.semibold))

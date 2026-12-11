@@ -20,7 +20,7 @@ enum TrashBin {
             let isBoot = url == root
             let name = ((try? url.resourceValues(forKeys: [.volumeLocalizedNameKey]).volumeLocalizedName) ?? url.lastPathComponent)
                 .replacingOccurrences(of: "\n", with: " ")
-            return Volume(url: url, isBoot: isBoot, title: "\(name)\(isBoot ? " (arranque)" : "")")
+            return Volume(url: url, isBoot: isBoot, title: name + (isBoot ? L(" (arranque)") : ""))
         }
     }
 
@@ -63,10 +63,10 @@ enum TrashBin {
     /// the Mac itself sees as mounted: the path coming from the iPhone isn't used for anything else.
     static func empty(volume path: String) throws -> TrashEmptied {
         guard let volume = volumes().first(where: { $0.url.path == path }), let directory = directory(for: volume) else {
-            throw failure("Ese disco ya no está conectado al Mac.")
+            throw failure(L("Ese disco ya no está conectado al Mac."))
         }
         guard let before = size(of: volume) else {
-            throw failure("macOS no deja a Mac Remote abrir la papelera de \(volume.title). Dale Acceso total al disco en Ajustes del Sistema → Privacidad y seguridad.")
+            throw failure(L("macOS no deja a Mac Remote abrir la papelera de \(volume.title). Dale Acceso total al disco en Ajustes del Sistema → Privacidad y seguridad."))
         }
         var failures = 0
         let items = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil, options: [])) ?? []

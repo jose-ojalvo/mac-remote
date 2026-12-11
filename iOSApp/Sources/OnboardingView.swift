@@ -74,6 +74,9 @@ struct OnboardingView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { LanguageMenu(language: $model.language) }
+            }
             .sheet(isPresented: $showScanner) {
                 QRScanner { code in
                     showScanner = false

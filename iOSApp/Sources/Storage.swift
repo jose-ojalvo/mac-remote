@@ -29,7 +29,7 @@ enum PhoneIdentityStore {
         let status = SecItemAdd(attributes as CFDictionary, nil)
         guard status == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status), userInfo: [
-                NSLocalizedDescriptionKey: "No se pudo guardar la clave en el llavero (\(status)).",
+                NSLocalizedDescriptionKey: L("No se pudo guardar la clave en el llavero (\(Int(status)))."),
             ])
         }
         return identity

@@ -23,12 +23,12 @@ struct PermissionsGuide: View {
                             .font(.system(size: 40))
                             .foregroundStyle(allGranted ? .green : .accentColor)
                             .symbolEffect(.bounce, value: allGranted)
-                        Text(allGranted ? "El Mac está listo" : "Prepara el Mac")
+                        Text(allGranted ? L("El Mac está listo") : L("Prepara el Mac"))
                             .font(.title2.bold())
                             .accessibilityIdentifier("permissions.title")
                         Text(allGranted
-                             ? "Ya puedes ver la pantalla y usar ratón y teclado."
-                             : "macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando.")
+                             ? L("Ya puedes ver la pantalla y usar ratón y teclado.")
+                             : L("macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando."))
                             .foregroundStyle(.secondary)
                     }
 
@@ -60,7 +60,7 @@ struct PermissionsGuide: View {
                         Button {
                             Task { await openAssistant() }
                         } label: {
-                            Label(assistantOpened ? "Abierto en el Mac" : "Abrir el asistente en el Mac",
+                            Label(assistantOpened ? L("Abierto en el Mac") : L("Abrir el asistente en el Mac"),
                                   systemImage: assistantOpened ? "checkmark" : "macbook")
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -70,8 +70,8 @@ struct PermissionsGuide: View {
                         .sensoryFeedback(.success, trigger: assistantOpened)
 
                         Text(assistantOpened
-                             ? "Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana."
-                             : "Se abrirá en el Mac una ventana que te guía paso a paso.")
+                             ? L("Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana.")
+                             : L("Se abrirá en el Mac una ventana que te guía paso a paso."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
 
@@ -117,7 +117,7 @@ struct PermissionsGuide: View {
                 permissions = try await connection.screenPermissions()
                 error = nil
             } catch {
-                self.error = connection.phase == .connected ? error.localizedDescription : "Esperando a que vuelva la conexión con el Mac…"
+                self.error = connection.phase == .connected ? error.localizedDescription : L("Esperando a que vuelva la conexión con el Mac…")
             }
             try? await Task.sleep(for: .seconds(2))
         }
@@ -135,8 +135,8 @@ struct PermissionsGuide: View {
 
 private struct PermissionStep: View {
     let number: Int
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringKey
+    let subtitle: LocalizedStringKey
     let granted: Bool?
 
     var body: some View {

@@ -20,7 +20,7 @@ enum PermissionsAssistant {
         }
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: PermissionsAssistantView()))
-            window.title = "Permisos para ver el Mac"
+            window.title = L("Permisos para ver el Mac")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -90,8 +90,8 @@ private struct PermissionsAssistantView: View {
 
             StepCard(
                 number: 1,
-                title: "Ver la pantalla",
-                detail: "Permiso de Grabación de pantalla. Activa «Mac Remote» en la lista. Cuando macOS lo pida, elige «Salir y volver a abrir».",
+                title: L("Ver la pantalla"),
+                detail: L("Permiso de Grabación de pantalla. Activa «Mac Remote» en la lista. Cuando macOS lo pida, elige «Salir y volver a abrir»."),
                 granted: permissions.screenRecording
             ) {
                 Button("Permitir…") {
@@ -114,8 +114,8 @@ private struct PermissionsAssistantView: View {
 
             StepCard(
                 number: 2,
-                title: "Usar ratón y teclado",
-                detail: "Permiso de Accesibilidad. Activa «Mac Remote» en la lista (macOS pedirá tu contraseña o Touch ID). Si no aparece, pulsa + y elige Mac Remote en Aplicaciones.",
+                title: L("Usar ratón y teclado"),
+                detail: L("Permiso de Accesibilidad. Activa «Mac Remote» en la lista (macOS pedirá tu contraseña o Touch ID). Si no aparece, pulsa + y elige Mac Remote en Aplicaciones."),
                 granted: permissions.accessibility
             ) {
                 Button("Permitir…") {

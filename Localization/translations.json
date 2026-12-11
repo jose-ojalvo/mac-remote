@@ -1,0 +1,3109 @@
+{
+  "InfoPlist-Mac": {
+    "NSAppleEventsUsageDescription": {
+      "ca": "Mac Remote necessita controlar Esdeveniments del Sistema per reiniciar el Mac quan l'hi demanes des de l'iPhone.",
+      "de": "Mac Remote muss „System Events“ steuern, um den Mac neu zu starten, wenn du das vom iPhone aus anforderst.",
+      "en": "Mac Remote needs to control System Events to restart the Mac when you ask from your iPhone.",
+      "es": "Mac Remote necesita controlar Eventos del Sistema para reiniciar el Mac cuando se lo pides desde el iPhone.",
+      "fr": "Mac Remote doit contrôler System Events pour redémarrer le Mac quand tu le demandes depuis l'iPhone.",
+      "it": "Mac Remote deve controllare Eventi di Sistema per riavviare il Mac quando glielo chiedi dall'iPhone.",
+      "pt": "O Mac Remote precisa de controlar os Eventos do Sistema para reiniciar o Mac quando lhe pedes a partir do iPhone."
+    }
+  },
+  "InfoPlist-iOS": {
+    "NSCameraUsageDescription": {
+      "ca": "Per escanejar el codi QR que mostra el teu Mac quan l'aparelles.",
+      "de": "Um den QR-Code zu scannen, den dein Mac beim Koppeln anzeigt.",
+      "en": "To scan the QR code your Mac shows when pairing.",
+      "es": "Para escanear el código QR que muestra tu Mac al emparejarlo.",
+      "fr": "Pour scanner le code QR affiché par ton Mac lors du jumelage.",
+      "it": "Per scansionare il codice QR che il tuo Mac mostra durante l'abbinamento.",
+      "pt": "Para ler o código QR que o teu Mac mostra ao emparelhá-lo."
+    },
+    "NSFaceIDUsageDescription": {
+      "ca": "Perquè només tu puguis accedir al teu Mac des d'aquest iPhone.",
+      "de": "Damit nur du von diesem iPhone aus auf deinen Mac zugreifen kannst.",
+      "en": "So only you can access your Mac from this iPhone.",
+      "es": "Para que solo tú puedas acceder a tu Mac desde este iPhone.",
+      "fr": "Pour que toi seul puisses accéder à ton Mac depuis cet iPhone.",
+      "it": "Perché solo tu possa accedere al tuo Mac da questo iPhone.",
+      "pt": "Para que só tu possas aceder ao teu Mac a partir deste iPhone."
+    },
+    "NSLocalNetworkUsageDescription": {
+      "ca": "Per connectar directament amb el teu Mac quan sou a la mateixa xarxa.",
+      "de": "Um dich direkt mit deinem Mac zu verbinden, wenn ihr im selben Netzwerk seid.",
+      "en": "To connect directly to your Mac when you’re both on the same network.",
+      "es": "Para conectar directamente con tu Mac cuando estáis en la misma red.",
+      "fr": "Pour te connecter directement à ton Mac quand vous êtes sur le même réseau.",
+      "it": "Per connetterti direttamente al tuo Mac quando siete sulla stessa rete.",
+      "pt": "Para te conectares diretamente ao teu Mac quando estão na mesma rede."
+    },
+    "NSMicrophoneUsageDescription": {
+      "ca": "Perquè el micròfon de l'iPhone o dels teus AirPods faci de micròfon del Mac, per exemple en una trucada.",
+      "de": "Damit das Mikrofon des iPhone oder deiner AirPods als Mikrofon des Mac dient, z. B. bei einem Anruf.",
+      "en": "So your iPhone’s or AirPods’ microphone can act as the Mac’s microphone, for example on a call.",
+      "es": "Para que el micrófono del iPhone o de tus AirPods haga de micrófono del Mac, por ejemplo en una llamada.",
+      "fr": "Pour que le micro de l'iPhone ou de tes AirPods serve de micro au Mac, par exemple lors d'un appel.",
+      "it": "Perché il microfono dell'iPhone o dei tuoi AirPods faccia da microfono del Mac, per esempio in una chiamata.",
+      "pt": "Para que o microfone do iPhone ou dos teus AirPods sirva de microfone do Mac, por exemplo numa chamada."
+    }
+  },
+  "Localizable": {
+    " (arranque)": {
+      "ca": " (arrencada)",
+      "de": " (Startvolume)",
+      "en": " (startup disk)",
+      "fr": " (démarrage)",
+      "it": " (avvio)",
+      "pt": " (arranque)"
+    },
+    "%@ se ha apagado (con la tapa cerrada, macOS la apaga). Ahora ves «%@».": {
+      "ca": "%@ s'ha apagat (amb la tapa tancada, el macOS l'apaga). Ara veus «%@».",
+      "de": "%@ wurde ausgeschaltet (bei geschlossenem Deckel schaltet macOS ihn aus). Du siehst jetzt „%@“.",
+      "en": "%@ turned off (with the lid closed, macOS turns it off). Now showing “%@”.",
+      "fr": "%@ s'est éteint (écran fermé, macOS l'éteint). Tu vois maintenant « %@ ».",
+      "it": "%@ si è spento (con il coperchio chiuso, macOS lo spegne). Ora vedi «%@».",
+      "pt": "%@ desligou-se (com a tampa fechada, o macOS desliga-o). Agora estás a ver «%@»."
+    },
+    "%@ se ha apagado. Ahora ves «%@».": {
+      "ca": "%@ s'ha apagat. Ara veus «%@».",
+      "de": "%@ wurde ausgeschaltet. Du siehst jetzt „%@“.",
+      "en": "%@ turned off. Now showing “%@”.",
+      "fr": "%@ s'est éteint. Tu vois maintenant « %@ ».",
+      "it": "%@ si è spento. Ora vedi «%@».",
+      "pt": "%@ desligou-se. Agora estás a ver «%@»."
+    },
+    "%@ ya puede acceder a este Mac": {
+      "ca": "%@ ja pot accedir a aquest Mac",
+      "de": "%@ kann jetzt auf diesen Mac zugreifen",
+      "en": "%@ can now access this Mac",
+      "fr": "%@ peut maintenant accéder à ce Mac",
+      "it": "%@ ora può accedere a questo Mac",
+      "pt": "%@ já pode aceder a este Mac"
+    },
+    "%lld": {
+      "ca": "%lld",
+      "de": "%lld",
+      "en": "%lld",
+      "fr": "%lld",
+      "it": "%lld",
+      "pt": "%lld"
+    },
+    "%lld elemento no se pudo borrar (en uso o sin permiso).": {
+      "ca": "%lld element no s'ha pogut eliminar (en ús o sense permís).",
+      "de": "%lld Objekt konnte nicht gelöscht werden (in Verwendung oder keine Berechtigung).",
+      "en": "%lld item couldn’t be deleted (in use or no permission).",
+      "fr": "%lld élément n'a pas pu être supprimé (en cours d'utilisation ou sans autorisation).",
+      "it": "%lld elemento non è stato eliminato (in uso o senza permesso).",
+      "pt": "%lld elemento não pôde ser apagado (em uso ou sem permissão)."
+    },
+    "%lld elementos no se pudieron borrar (en uso o sin permiso).": {
+      "ca": "%lld elements no s'han pogut eliminar (en ús o sense permís).",
+      "de": "%lld Objekte konnten nicht gelöscht werden (in Verwendung oder keine Berechtigung).",
+      "en": "%lld items couldn’t be deleted (in use or no permission).",
+      "fr": "%lld éléments n'ont pas pu être supprimés (en cours d'utilisation ou sans autorisation).",
+      "it": "%lld elementi non sono stati eliminati (in uso o senza permesso).",
+      "pt": "%lld elementos não puderam ser apagados (em uso ou sem permissão)."
+    },
+    "%lld h %lld min": {
+      "ca": "%lld h %lld min",
+      "de": "%lld Std. %lld Min.",
+      "en": "%lld h %lld min",
+      "fr": "%lld h %lld min",
+      "it": "%lld h %lld min",
+      "pt": "%lld h %lld min"
+    },
+    "%lld min": {
+      "ca": "%lld min",
+      "de": "%lld Min.",
+      "en": "%lld min",
+      "fr": "%lld min",
+      "it": "%lld min",
+      "pt": "%lld min"
+    },
+    "1. En el Mac: Ajustes del Sistema → Privacidad y seguridad.": {
+      "ca": "1. Al Mac: Configuració del Sistema → Privadesa i seguretat.",
+      "de": "1. Auf dem Mac: Systemeinstellungen → Datenschutz & Sicherheit.",
+      "en": "1. On the Mac: System Settings → Privacy & Security.",
+      "fr": "1. Sur le Mac : Réglages Système → Confidentialité et sécurité.",
+      "it": "1. Sul Mac: Impostazioni di Sistema → Privacy e sicurezza.",
+      "pt": "1. No Mac: Definições do Sistema → Privacidade e segurança."
+    },
+    "2. En «Grabación de pantalla» y en «Accesibilidad», activa Mac Remote. Si no aparece, pulsa + y elígelo en Aplicaciones.": {
+      "ca": "2. A «Gravació de pantalla» i a «Accessibilitat», activa Mac Remote. Si no hi surt, prem + i tria'l a Aplicacions.",
+      "de": "2. Aktiviere Mac Remote unter „Bildschirmaufnahme“ und „Bedienungshilfen“. Falls es fehlt, klicke auf + und wähle es im Ordner „Programme“ aus.",
+      "en": "2. Under “Screen Recording” and “Accessibility”, turn on Mac Remote. If it’s not listed, click + and choose it in Applications.",
+      "fr": "2. Dans « Enregistrement de l'écran » et « Accessibilité », active Mac Remote. S'il n'apparaît pas, clique sur + et choisis-le dans Applications.",
+      "it": "2. In «Registrazione schermo» e in «Accessibilità», attiva Mac Remote. Se non compare, premi + e sceglilo in Applicazioni.",
+      "pt": "2. Em «Gravação de ecrã» e em «Acessibilidade», ativa o Mac Remote. Se não aparecer, clica em + e escolhe-o em Aplicações."
+    },
+    "3. Si ya estaba activado y no funciona (pasa al reinstalar), quítalo con − y vuelve a añadirlo.": {
+      "ca": "3. Si ja estava activat i no funciona (passa en reinstal·lar), treu-lo amb − i torna'l a afegir.",
+      "de": "3. Wenn es schon aktiviert war und nicht funktioniert (passiert nach einer Neuinstallation), entferne es mit − und füge es erneut hinzu.",
+      "en": "3. If it was already on and doesn’t work (this happens after reinstalling), remove it with − and add it again.",
+      "fr": "3. S'il était déjà activé et que ça ne marche pas (ça arrive après une réinstallation), retire-le avec − et ajoute-le à nouveau.",
+      "it": "3. Se era già attivo e non funziona (succede dopo una reinstallazione), rimuovilo con − e aggiungilo di nuovo.",
+      "pt": "3. Se já estava ativado e não funciona (acontece ao reinstalar), remove-o com − e volta a adicioná-lo."
+    },
+    "4. Tras Grabación de pantalla, macOS pide salir y volver a abrir Mac Remote: acepta.": {
+      "ca": "4. Després de Gravació de pantalla, el macOS demana sortir i tornar a obrir Mac Remote: accepta.",
+      "de": "4. Nach der Bildschirmaufnahme fordert macOS dich auf, Mac Remote zu beenden und erneut zu öffnen: Bestätige das.",
+      "en": "4. After Screen Recording, macOS asks to quit and reopen Mac Remote: accept.",
+      "fr": "4. Après Enregistrement de l'écran, macOS demande de quitter et de rouvrir Mac Remote : accepte.",
+      "it": "4. Dopo Registrazione schermo, macOS chiede di uscire e riaprire Mac Remote: accetta.",
+      "pt": "4. Depois da Gravação de ecrã, o macOS pede para sair e voltar a abrir o Mac Remote: aceita."
+    },
+    "Abierto en el Mac": {
+      "ca": "Obert al Mac",
+      "de": "Auf dem Mac geöffnet",
+      "en": "Open on the Mac",
+      "fr": "Ouvert sur le Mac",
+      "it": "Aperto sul Mac",
+      "pt": "Aberto no Mac"
+    },
+    "Abre la pantalla del Mac para pegar en él.": {
+      "ca": "Obre la pantalla del Mac per enganxar-hi.",
+      "de": "Öffne den Mac-Bildschirm, um dort einzusetzen.",
+      "en": "Open the Mac screen to paste into it.",
+      "fr": "Ouvre l'écran du Mac pour y coller.",
+      "it": "Apri lo schermo del Mac per incollare lì.",
+      "pt": "Abre o ecrã do Mac para colar nele."
+    },
+    "Abrir Mac Remote al iniciar sesión": {
+      "ca": "Obrir Mac Remote en iniciar la sessió",
+      "de": "Mac Remote beim Anmelden öffnen",
+      "en": "Open Mac Remote at Login",
+      "fr": "Ouvrir Mac Remote à l'ouverture de session",
+      "it": "Apri Mac Remote al login",
+      "pt": "Abrir o Mac Remote ao iniciar sessão"
+    },
+    "Abrir asistente…": {
+      "ca": "Obrir l'assistent…",
+      "de": "Assistent öffnen …",
+      "en": "Open Assistant…",
+      "fr": "Ouvrir l'assistant…",
+      "it": "Apri assistente…",
+      "pt": "Abrir assistente…"
+    },
+    "Abrir el asistente en el Mac": {
+      "ca": "Obrir l'assistent al Mac",
+      "de": "Assistent auf dem Mac öffnen",
+      "en": "Open the Assistant on the Mac",
+      "fr": "Ouvrir l'assistant sur le Mac",
+      "it": "Apri l'assistente sul Mac",
+      "pt": "Abrir o assistente no Mac"
+    },
+    "Accesibilidad": {
+      "ca": "Accessibilitat",
+      "de": "Bedienungshilfen",
+      "en": "Accessibility",
+      "fr": "Accessibilité",
+      "it": "Accessibilità",
+      "pt": "Acessibilidade"
+    },
+    "Acciones": {
+      "ca": "Accions",
+      "de": "Aktionen",
+      "en": "Actions",
+      "fr": "Actions",
+      "it": "Azioni",
+      "pt": "Ações"
+    },
+    "Acciones rápidas": {
+      "ca": "Accions ràpides",
+      "de": "Schnellaktionen",
+      "en": "Quick Actions",
+      "fr": "Actions rapides",
+      "it": "Azioni rapide",
+      "pt": "Ações rápidas"
+    },
+    "Acepta solo si tu iPhone muestra este mismo código. Si no coincide, alguien más tiene el enlace: recházalo.": {
+      "ca": "Accepta només si el teu iPhone mostra aquest mateix codi. Si no coincideix, algú altre té l'enllaç: rebutja'l.",
+      "de": "Akzeptiere nur, wenn dein iPhone genau diesen Code anzeigt. Stimmt er nicht überein, hat jemand anderes den Link: Lehne ab.",
+      "en": "Only accept if your iPhone shows this same code. If it doesn’t match, someone else has the link: decline it.",
+      "fr": "N'accepte que si ton iPhone affiche ce même code. S'il ne correspond pas, quelqu'un d'autre a le lien : refuse.",
+      "it": "Accetta solo se il tuo iPhone mostra lo stesso codice. Se non coincide, qualcun altro ha il link: rifiutalo.",
+      "pt": "Aceita só se o teu iPhone mostrar este mesmo código. Se não coincidir, outra pessoa tem o link: rejeita-o."
+    },
+    "Activado": {
+      "ca": "Activat",
+      "de": "Aktiviert",
+      "en": "On",
+      "fr": "Activé",
+      "it": "Attivo",
+      "pt": "Ativado"
+    },
+    "Activar": {
+      "ca": "Activar",
+      "de": "Aktivieren",
+      "en": "Turn On",
+      "fr": "Activer",
+      "it": "Attiva",
+      "pt": "Ativar"
+    },
+    "Actualiza Mac Remote en el Mac.": {
+      "ca": "Actualitza Mac Remote al Mac.",
+      "de": "Aktualisiere Mac Remote auf dem Mac.",
+      "en": "Update Mac Remote on the Mac.",
+      "fr": "Mets à jour Mac Remote sur le Mac.",
+      "it": "Aggiorna Mac Remote sul Mac.",
+      "pt": "Atualiza o Mac Remote no Mac."
+    },
+    "Actualiza la app del iPhone para ver la pantalla.": {
+      "ca": "Actualitza l'app de l'iPhone per veure la pantalla.",
+      "de": "Aktualisiere die iPhone-App, um den Bildschirm zu sehen.",
+      "en": "Update the iPhone app to view the screen.",
+      "fr": "Mets à jour l'app iPhone pour voir l'écran.",
+      "it": "Aggiorna l'app dell'iPhone per vedere lo schermo.",
+      "pt": "Atualiza a app do iPhone para ver o ecrã."
+    },
+    "Actualizar": {
+      "ca": "Actualitzar",
+      "de": "Aktualisieren",
+      "en": "Refresh",
+      "fr": "Actualiser",
+      "it": "Aggiorna",
+      "pt": "Atualizar"
+    },
+    "Ajustes…": {
+      "ca": "Configuració…",
+      "de": "Einstellungen …",
+      "en": "Settings…",
+      "fr": "Réglages…",
+      "it": "Impostazioni…",
+      "pt": "Definições…"
+    },
+    "Al activarlo, macOS pide tu contraseña de administrador una vez para que el agente pueda ejecutar solo «pmset -a disablesleep 1/0». Con el modo encendido el Mac no se duerme nunca, ni con la tapa cerrada: no lo guardes en una funda o mochila. Se apaga solo si la batería baja del %lld %% sin cargador. Al salir de Mac Remote también se apaga, y vuelve al abrirlo (por ejemplo, tras reiniciar). Con la tapa cerrada macOS apaga la pantalla integrada: para ver el Mac desde el iPhone hace falta un monitor o un adaptador HDMI de pantalla virtual.": {
+      "ca": "En activar-lo, el macOS et demana la contrasenya d'administrador un cop perquè l'agent pugui executar només «pmset -a disablesleep 1/0». Amb el mode activat el Mac no dorm mai, ni amb la tapa tancada: no el guardis en una funda o motxilla. S'apaga sol si la bateria baixa del %lld %% sense carregador. En sortir de Mac Remote també s'apaga, i torna quan l'obres (per exemple, després de reiniciar). Amb la tapa tancada el macOS apaga la pantalla integrada: per veure el Mac des de l'iPhone cal un monitor o un adaptador HDMI de pantalla virtual.",
+      "de": "Beim Aktivieren fragt macOS einmal nach deinem Administratorpasswort, damit der Agent nur „pmset -a disablesleep 1/0“ ausführen kann. Ist der Modus an, wechselt der Mac nie in den Ruhezustand, auch nicht bei geschlossenem Deckel: Bewahre ihn nicht in einer Hülle oder einem Rucksack auf. Der Modus schaltet sich automatisch aus, wenn die Batterie ohne Netzteil unter %lld %% fällt. Beim Beenden von Mac Remote wird er ebenfalls ausgeschaltet und beim Öffnen wieder eingeschaltet (z. B. nach einem Neustart). Bei geschlossenem Deckel schaltet macOS den integrierten Bildschirm aus: Um den Mac vom iPhone aus zu sehen, brauchst du einen Monitor oder einen HDMI-Adapter für einen virtuellen Bildschirm.",
+      "en": "When you turn it on, macOS asks for your administrator password once so the agent can run only “pmset -a disablesleep 1/0”. With this mode on, the Mac never sleeps, not even with the lid closed: don’t put it in a sleeve or backpack. It turns off automatically if the battery drops below %lld %% without a charger. It also turns off when you quit Mac Remote, and comes back when you open it (for example, after restarting). With the lid closed, macOS turns off the built-in display: to see the Mac from your iPhone you need a monitor or an HDMI dummy display adapter.",
+      "fr": "Quand tu l'actives, macOS demande une fois ton mot de passe administrateur pour que l'agent puisse exécuter uniquement « pmset -a disablesleep 1/0 ». Mode activé, le Mac ne se met jamais en veille, même écran fermé : ne le range pas dans une housse ou un sac à dos. Il se désactive tout seul si la batterie descend sous %lld %% sans chargeur. Quand tu quittes Mac Remote, il se désactive aussi, et se réactive quand tu l'ouvres (par exemple après un redémarrage). Écran fermé, macOS éteint l'écran intégré : pour voir le Mac depuis l'iPhone, il faut un moniteur ou un adaptateur HDMI d'écran virtuel.",
+      "it": "Quando lo attivi, macOS chiede una volta la password di amministratore perché l'agente possa eseguire solo «pmset -a disablesleep 1/0». Con la modalità attiva il Mac non va mai in stop, nemmeno con il coperchio chiuso: non metterlo in una custodia o in uno zaino. Si disattiva da sola se la batteria scende sotto il %lld %% senza alimentatore. Si disattiva anche quando esci da Mac Remote e si riattiva quando lo riapri (per esempio, dopo un riavvio). Con il coperchio chiuso macOS spegne lo schermo integrato: per vedere il Mac dall'iPhone serve un monitor o un adattatore HDMI per schermo virtuale.",
+      "pt": "Ao ativá-lo, o macOS pede a tua palavra-passe de administrador uma vez para que o agente possa executar apenas «pmset -a disablesleep 1/0». Com o modo ligado, o Mac nunca entra em repouso, nem com a tampa fechada: não o guardes numa capa ou mochila. Desliga-se sozinho se a bateria descer abaixo dos %lld %% sem carregador. Ao sair do Mac Remote também se desliga, e volta ao abri-lo (por exemplo, depois de reiniciar). Com a tampa fechada, o macOS desliga o ecrã integrado: para ver o Mac a partir do iPhone é preciso um monitor ou um adaptador HDMI de ecrã virtual."
+    },
+    "Alta": {
+      "ca": "Alta",
+      "de": "Hoch",
+      "en": "High",
+      "fr": "Élevée",
+      "it": "Alta",
+      "pt": "Alta"
+    },
+    "Apagar la pantalla": {
+      "ca": "Apagar la pantalla",
+      "de": "Bildschirm ausschalten",
+      "en": "Turn Off Display",
+      "fr": "Éteindre l'écran",
+      "it": "Spegni lo schermo",
+      "pt": "Desligar o ecrã"
+    },
+    "Archivos en caché: %@": {
+      "ca": "Fitxers a la memòria cau: %@",
+      "de": "Zwischengespeicherte Dateien: %@",
+      "en": "Cached files: %@",
+      "fr": "Fichiers en cache : %@",
+      "it": "File nella cache: %@",
+      "pt": "Ficheiros em cache: %@"
+    },
+    "Arranque": {
+      "ca": "Arrencada",
+      "de": "Startvolume",
+      "en": "Startup",
+      "fr": "Démarrage",
+      "it": "Avvio",
+      "pt": "Arranque"
+    },
+    "Automático": {
+      "ca": "Automàtic",
+      "de": "Automatisch",
+      "en": "Automatic",
+      "fr": "Automatique",
+      "it": "Automatico",
+      "pt": "Automático"
+    },
+    "Batería": {
+      "ca": "Bateria",
+      "de": "Batterie",
+      "en": "Battery",
+      "fr": "Batterie",
+      "it": "Batteria",
+      "pt": "Bateria"
+    },
+    "Bloquear pantalla": {
+      "ca": "Bloquejar la pantalla",
+      "de": "Bildschirm sperren",
+      "en": "Lock Screen",
+      "fr": "Verrouiller l'écran",
+      "it": "Blocca schermo",
+      "pt": "Bloquear ecrã"
+    },
+    "Buscando el servidor…": {
+      "ca": "Buscant el servidor…",
+      "de": "Server wird gesucht …",
+      "en": "Looking for the server…",
+      "fr": "Recherche du serveur…",
+      "it": "Ricerca del server…",
+      "pt": "A procurar o servidor…"
+    },
+    "CPU": {
+      "ca": "CPU",
+      "de": "CPU",
+      "en": "CPU",
+      "fr": "CPU",
+      "it": "CPU",
+      "pt": "CPU"
+    },
+    "Caduca en %lld:%@": {
+      "ca": "Caduca d'aquí a %lld:%@",
+      "de": "Läuft ab in %lld:%@",
+      "en": "Expires in %lld:%@",
+      "fr": "Expire dans %lld:%@",
+      "it": "Scade tra %lld:%@",
+      "pt": "Expira em %lld:%@"
+    },
+    "Caducado": {
+      "ca": "Caducat",
+      "de": "Abgelaufen",
+      "en": "Expired",
+      "fr": "Expiré",
+      "it": "Scaduto",
+      "pt": "Expirado"
+    },
+    "Caliente (va más lento)": {
+      "ca": "Calent (va més lent)",
+      "de": "Heiß (langsamer)",
+      "en": "Hot (running slower)",
+      "fr": "Chaud (ralenti)",
+      "it": "Caldo (rallenta)",
+      "pt": "Quente (fica mais lento)"
+    },
+    "Cancelado.": {
+      "ca": "Cancel·lat.",
+      "de": "Abgebrochen.",
+      "en": "Canceled.",
+      "fr": "Annulé.",
+      "it": "Annullato.",
+      "pt": "Cancelado."
+    },
+    "Cancelar": {
+      "ca": "Cancel·lar",
+      "de": "Abbrechen",
+      "en": "Cancel",
+      "fr": "Annuler",
+      "it": "Annulla",
+      "pt": "Cancelar"
+    },
+    "Capacidad: %@": {
+      "ca": "Capacitat: %@",
+      "de": "Kapazität: %@",
+      "en": "Capacity: %@",
+      "fr": "Capacité : %@",
+      "it": "Capacità: %@",
+      "pt": "Capacidade: %@"
+    },
+    "Capacidad: %@ mAh de %@ mAh": {
+      "ca": "Capacitat: %@ mAh de %@ mAh",
+      "de": "Kapazität: %@ mAh von %@ mAh",
+      "en": "Capacity: %@ mAh of %@ mAh",
+      "fr": "Capacité : %@ mAh sur %@ mAh",
+      "it": "Capacità: %@ mAh di %@ mAh",
+      "pt": "Capacidade: %@ mAh de %@ mAh"
+    },
+    "Carga actual: %@ mAh": {
+      "ca": "Càrrega actual: %@ mAh",
+      "de": "Aktuelle Ladung: %@ mAh",
+      "en": "Current charge: %@ mAh",
+      "fr": "Charge actuelle : %@ mAh",
+      "it": "Carica attuale: %@ mAh",
+      "pt": "Carga atual: %@ mAh"
+    },
+    "Carga media (1, 5, 15 min): %@ · %@ · %@": {
+      "ca": "Càrrega mitjana (1, 5, 15 min): %@ · %@ · %@",
+      "de": "Durchschnittliche Last (1, 5, 15 Min.): %@ · %@ · %@",
+      "en": "Load average (1, 5, 15 min): %@ · %@ · %@",
+      "fr": "Charge moyenne (1, 5, 15 min) : %@ · %@ · %@",
+      "it": "Carico medio (1, 5, 15 min): %@ · %@ · %@",
+      "pt": "Carga média (1, 5, 15 min): %@ · %@ · %@"
+    },
+    "Carga: %lld %%": {
+      "ca": "Càrrega: %lld %%",
+      "de": "Ladestand: %lld %%",
+      "en": "Charge: %lld %%",
+      "fr": "Charge : %lld %%",
+      "it": "Carica: %lld %%",
+      "pt": "Carga: %lld %%"
+    },
+    "Carga: %lld %% (completa)": {
+      "ca": "Càrrega: %lld %% (completa)",
+      "de": "Ladestand: %lld %% (voll)",
+      "en": "Charge: %lld %% (full)",
+      "fr": "Charge : %lld %% (complète)",
+      "it": "Carica: %lld %% (completa)",
+      "pt": "Carga: %lld %% (completa)"
+    },
+    "Cargador: %lld W": {
+      "ca": "Carregador: %lld W",
+      "de": "Netzteil: %lld W",
+      "en": "Charger: %lld W",
+      "fr": "Chargeur : %lld W",
+      "it": "Alimentatore: %lld W",
+      "pt": "Carregador: %lld W"
+    },
+    "Cargando": {
+      "ca": "Carregant",
+      "de": "Lädt",
+      "en": "Charging",
+      "fr": "En charge",
+      "it": "In carica",
+      "pt": "A carregar"
+    },
+    "Cargando la pantalla…": {
+      "ca": "Carregant la pantalla…",
+      "de": "Bildschirm wird geladen …",
+      "en": "Loading the screen…",
+      "fr": "Chargement de l'écran…",
+      "it": "Caricamento dello schermo…",
+      "pt": "A carregar o ecrã…"
+    },
+    "Cerrar": {
+      "ca": "Tancar",
+      "de": "Schließen",
+      "en": "Close",
+      "fr": "Fermer",
+      "it": "Chiudi",
+      "pt": "Fechar"
+    },
+    "Cerrar pantalla": {
+      "ca": "Tancar la pantalla",
+      "de": "Bildschirm schließen",
+      "en": "Close Screen",
+      "fr": "Fermer l'écran",
+      "it": "Chiudi schermo",
+      "pt": "Fechar ecrã"
+    },
+    "Ciclos: %@": {
+      "ca": "Cicles: %@",
+      "de": "Ladezyklen: %@",
+      "en": "Cycles: %@",
+      "fr": "Nombre de cycles : %@",
+      "it": "Cicli: %@",
+      "pt": "Ciclos: %@"
+    },
+    "Ciclos: %@ de %@ previstos": {
+      "ca": "Cicles: %@ de %@ previstos",
+      "de": "Ladezyklen: %@ von %@ vorgesehenen",
+      "en": "Cycles: %@ of %@ expected",
+      "fr": "Nombre de cycles : %@ sur %@ prévus",
+      "it": "Cicli: %@ di %@ previsti",
+      "pt": "Ciclos: %@ de %@ previstos"
+    },
+    "Comprimida: %@": {
+      "ca": "Comprimida: %@",
+      "de": "Komprimiert: %@",
+      "en": "Compressed: %@",
+      "fr": "Compressée : %@",
+      "it": "Compressa: %@",
+      "pt": "Comprimida: %@"
+    },
+    "Con batería": {
+      "ca": "Amb bateria",
+      "de": "Batteriebetrieb",
+      "en": "On Battery",
+      "fr": "Sur batterie",
+      "it": "A batteria",
+      "pt": "Com bateria"
+    },
+    "Con la tapa cerrada el Mac se duerme. Para evitarlo, activa el modo en el Mac: Ajustes de Mac Remote → Experimental.": {
+      "ca": "Amb la tapa tancada el Mac dorm. Per evitar-ho, activa el mode al Mac: Configuració de Mac Remote → Experimental.",
+      "de": "Bei geschlossenem Deckel wechselt der Mac in den Ruhezustand. Um das zu verhindern, aktiviere den Modus auf dem Mac: Einstellungen von Mac Remote → Experimentell.",
+      "en": "With the lid closed, the Mac goes to sleep. To prevent this, turn on the mode on the Mac: Mac Remote Settings → Experimental.",
+      "fr": "Écran fermé, le Mac se met en veille. Pour l'éviter, active le mode sur le Mac : Réglages de Mac Remote → Expérimental.",
+      "it": "Con il coperchio chiuso il Mac va in stop. Per evitarlo, attiva la modalità sul Mac: Impostazioni di Mac Remote → Sperimentale.",
+      "pt": "Com a tampa fechada, o Mac entra em repouso. Para o evitar, ativa o modo no Mac: Definições do Mac Remote → Experimental."
+    },
+    "Con menos del %lld %% de batería y sin cargador no se puede activar. Enchufa el Mac.": {
+      "ca": "Amb menys del %lld %% de bateria i sense carregador no es pot activar. Endolla el Mac.",
+      "de": "Unter %lld %% Batterie und ohne Netzteil lässt sich das nicht aktivieren. Schließ den Mac an den Strom an.",
+      "en": "Can’t turn on with less than %lld %% battery and no charger. Plug in the Mac.",
+      "fr": "Impossible de l'activer sous %lld %% de batterie sans chargeur. Branche le Mac.",
+      "it": "Con meno del %lld %% di batteria e senza alimentatore non si può attivare. Collega il Mac alla corrente.",
+      "pt": "Com menos de %lld %% de bateria e sem carregador não é possível ativar. Liga o Mac à corrente."
+    },
+    "Con zoom, un dedo mueve la vista. Para arrastrar en el Mac, mantén pulsado y mueve.": {
+      "ca": "Amb zoom, un dit mou la vista. Per arrossegar al Mac, mantén premut i mou.",
+      "de": "Beim Zoomen verschiebt ein Finger die Ansicht. Um auf dem Mac zu ziehen, halte gedrückt und bewege den Finger.",
+      "en": "When zoomed in, one finger moves the view. To drag on the Mac, touch and hold, then move.",
+      "fr": "Avec le zoom, un doigt déplace la vue. Pour faire glisser sur le Mac, maintiens le doigt et déplace-le.",
+      "it": "Con lo zoom, un dito sposta la vista. Per trascinare sul Mac, tieni premuto e sposta.",
+      "pt": "Com zoom, um dedo move a vista. Para arrastar no Mac, mantém premido e move."
+    },
+    "Conceder permiso": {
+      "ca": "Concedir permís",
+      "de": "Berechtigung erteilen",
+      "en": "Grant Permission",
+      "fr": "Accorder l'autorisation",
+      "it": "Concedi permesso",
+      "pt": "Conceder permissão"
+    },
+    "Concedido": {
+      "ca": "Concedit",
+      "de": "Erteilt",
+      "en": "Granted",
+      "fr": "Accordée",
+      "it": "Concesso",
+      "pt": "Concedida"
+    },
+    "Condición: %@": {
+      "ca": "Condició: %@",
+      "de": "Zustand: %@",
+      "en": "Condition: %@",
+      "fr": "État : %@",
+      "it": "Condizione: %@",
+      "pt": "Condição: %@"
+    },
+    "Conecta tu Mac": {
+      "ca": "Connecta el teu Mac",
+      "de": "Verbinde deinen Mac",
+      "en": "Connect Your Mac",
+      "fr": "Connecte ton Mac",
+      "it": "Collega il tuo Mac",
+      "pt": "Conecta o teu Mac"
+    },
+    "Conectado": {
+      "ca": "Connectat",
+      "de": "Verbunden",
+      "en": "Connected",
+      "fr": "Connecté",
+      "it": "Connesso",
+      "pt": "Conectado"
+    },
+    "Conectado ahora": {
+      "ca": "Connectat ara",
+      "de": "Jetzt verbunden",
+      "en": "Connected now",
+      "fr": "Connecté maintenant",
+      "it": "Connesso ora",
+      "pt": "Conectado agora"
+    },
+    "Conectando con el servidor…": {
+      "ca": "Connectant amb el servidor…",
+      "de": "Verbindung zum Server wird hergestellt …",
+      "en": "Connecting to the server…",
+      "fr": "Connexion au serveur…",
+      "it": "Connessione al server…",
+      "pt": "A conectar ao servidor…"
+    },
+    "Conectando…": {
+      "ca": "Connectant…",
+      "de": "Verbinden …",
+      "en": "Connecting…",
+      "fr": "Connexion…",
+      "it": "Connessione…",
+      "pt": "A conectar…"
+    },
+    "Configurar permisos del Mac": {
+      "ca": "Configurar els permisos del Mac",
+      "de": "Mac-Berechtigungen einrichten",
+      "en": "Set Up Mac Permissions",
+      "fr": "Configurer les autorisations du Mac",
+      "it": "Configura i permessi del Mac",
+      "pt": "Configurar permissões do Mac"
+    },
+    "Confírmalo en el Mac": {
+      "ca": "Confirma-ho al Mac",
+      "de": "Bestätige es auf dem Mac",
+      "en": "Confirm on the Mac",
+      "fr": "Confirme sur le Mac",
+      "it": "Confermalo sul Mac",
+      "pt": "Confirma no Mac"
+    },
+    "Consumo del Mac: %@": {
+      "ca": "Consum del Mac: %@",
+      "de": "Verbrauch des Mac: %@",
+      "en": "Mac power draw: %@",
+      "fr": "Consommation du Mac : %@",
+      "it": "Consumo del Mac: %@",
+      "pt": "Consumo do Mac: %@"
+    },
+    "Controlar ratón y teclado": {
+      "ca": "Controlar el ratolí i el teclat",
+      "de": "Maus und Tastatur steuern",
+      "en": "Control Mouse and Keyboard",
+      "fr": "Contrôler la souris et le clavier",
+      "it": "Controllare mouse e tastiera",
+      "pt": "Controlar rato e teclado"
+    },
+    "Copiado del Mac: %@": {
+      "ca": "Copiat del Mac: %@",
+      "de": "Vom Mac kopiert: %@",
+      "en": "Copied from Mac: %@",
+      "fr": "Copié depuis le Mac : %@",
+      "it": "Copiato dal Mac: %@",
+      "pt": "Copiado do Mac: %@"
+    },
+    "Copiar enlace": {
+      "ca": "Copiar l'enllaç",
+      "de": "Link kopieren",
+      "en": "Copy Link",
+      "fr": "Copier le lien",
+      "it": "Copia link",
+      "pt": "Copiar link"
+    },
+    "Copiar salida": {
+      "ca": "Copiar la sortida",
+      "de": "Ausgabe kopieren",
+      "en": "Copy Output",
+      "fr": "Copier la sortie",
+      "it": "Copia output",
+      "pt": "Copiar saída"
+    },
+    "Correcto": {
+      "ca": "Correcte",
+      "de": "Gut",
+      "en": "Good",
+      "fr": "Correct",
+      "it": "Corretto",
+      "pt": "Correto"
+    },
+    "Corriente: entran %@ mA (%@)": {
+      "ca": "Corrent: entren %@ mA (%@)",
+      "de": "Strom: %@ mA eingehend (%@)",
+      "en": "Current: %@ mA in (%@)",
+      "fr": "Courant : %@ mA entrants (%@)",
+      "it": "Corrente: entrano %@ mA (%@)",
+      "pt": "Corrente: entram %@ mA (%@)"
+    },
+    "Corriente: ni entra ni sale": {
+      "ca": "Corrent: ni entra ni surt",
+      "de": "Strom: weder ein- noch ausgehend",
+      "en": "Current: none in or out",
+      "fr": "Courant : ni entrant ni sortant",
+      "it": "Corrente: né in entrata né in uscita",
+      "pt": "Corrente: nem entra nem sai"
+    },
+    "Corriente: salen %@ mA (%@)": {
+      "ca": "Corrent: surten %@ mA (%@)",
+      "de": "Strom: %@ mA ausgehend (%@)",
+      "en": "Current: %@ mA out (%@)",
+      "fr": "Courant : %@ mA sortants (%@)",
+      "it": "Corrente: escono %@ mA (%@)",
+      "pt": "Corrente: saem %@ mA (%@)"
+    },
+    "Cortar": {
+      "ca": "Tallar",
+      "de": "Ausschneiden",
+      "en": "Cut",
+      "fr": "Couper",
+      "it": "Taglia",
+      "pt": "Cortar"
+    },
+    "Crítica": {
+      "ca": "Crítica",
+      "de": "Kritisch",
+      "en": "Critical",
+      "fr": "Critique",
+      "it": "Critica",
+      "pt": "Crítica"
+    },
+    "Crítico": {
+      "ca": "Crític",
+      "de": "Kritisch",
+      "en": "Critical",
+      "fr": "Critique",
+      "it": "Critico",
+      "pt": "Crítico"
+    },
+    "Código %@": {
+      "ca": "Codi %@",
+      "de": "Code %@",
+      "en": "Code %@",
+      "fr": "Code %@",
+      "it": "Codice %@",
+      "pt": "Código %@"
+    },
+    "Código de emparejamiento incorrecto.": {
+      "ca": "Codi d'aparellament incorrecte.",
+      "de": "Falscher Kopplungscode.",
+      "en": "Incorrect pairing code.",
+      "fr": "Code de jumelage incorrect.",
+      "it": "Codice di abbinamento errato.",
+      "pt": "Código de emparelhamento incorreto."
+    },
+    "De apps: %@": {
+      "ca": "D'apps: %@",
+      "de": "Von Apps: %@",
+      "en": "Apps: %@",
+      "fr": "Apps : %@",
+      "it": "Delle app: %@",
+      "pt": "De apps: %@"
+    },
+    "Del sistema: %@": {
+      "ca": "Del sistema: %@",
+      "de": "Vom System: %@",
+      "en": "System: %@",
+      "fr": "Système : %@",
+      "it": "Del sistema: %@",
+      "pt": "Do sistema: %@"
+    },
+    "Desactivado": {
+      "ca": "Desactivat",
+      "de": "Deaktiviert",
+      "en": "Off",
+      "fr": "Désactivé",
+      "it": "Disattivato",
+      "pt": "Desativado"
+    },
+    "Desactivado. El iPhone no puede usarlo.": {
+      "ca": "Desactivat. L'iPhone no el pot fer servir.",
+      "de": "Deaktiviert. Das iPhone kann das nicht nutzen.",
+      "en": "Off. The iPhone can’t use it.",
+      "fr": "Désactivé. L'iPhone ne peut pas l'utiliser.",
+      "it": "Disattivato. L'iPhone non può usarlo.",
+      "pt": "Desativado. O iPhone não o pode usar."
+    },
+    "Desbloquear": {
+      "ca": "Desbloquejar",
+      "de": "Entsperren",
+      "en": "Unlock",
+      "fr": "Déverrouiller",
+      "it": "Sblocca",
+      "pt": "Desbloquear"
+    },
+    "Desconocida": {
+      "ca": "Desconeguda",
+      "de": "Unbekannt",
+      "en": "Unknown",
+      "fr": "Inconnue",
+      "it": "Sconosciuta",
+      "pt": "Desconhecida"
+    },
+    "Desconocido": {
+      "ca": "Desconegut",
+      "de": "Unbekannt",
+      "en": "Unknown",
+      "fr": "Inconnu",
+      "it": "Sconosciuto",
+      "pt": "Desconhecido"
+    },
+    "Disco": {
+      "ca": "Disc",
+      "de": "Festplatte",
+      "en": "Disk",
+      "fr": "Disque",
+      "it": "Disco",
+      "pt": "Disco"
+    },
+    "Disco duro externo": {
+      "ca": "Disc dur extern",
+      "de": "Externe Festplatte",
+      "en": "External Hard Drive",
+      "fr": "Disque dur externe",
+      "it": "Disco rigido esterno",
+      "pt": "Disco rígido externo"
+    },
+    "Disco duro interno": {
+      "ca": "Disc dur intern",
+      "de": "Interne Festplatte",
+      "en": "Internal Hard Drive",
+      "fr": "Disque dur interne",
+      "it": "Disco rigido interno",
+      "pt": "Disco rígido interno"
+    },
+    "Disco externo": {
+      "ca": "Disc extern",
+      "de": "Externes Laufwerk",
+      "en": "External Disk",
+      "fr": "Disque externe",
+      "it": "Disco esterno",
+      "pt": "Disco externo"
+    },
+    "Disco interno": {
+      "ca": "Disc intern",
+      "de": "Internes Laufwerk",
+      "en": "Internal Disk",
+      "fr": "Disque interne",
+      "it": "Disco interno",
+      "pt": "Disco interno"
+    },
+    "Disponible para conexiones remotas": {
+      "ca": "Disponible per a connexions remotes",
+      "de": "Für Fernverbindungen verfügbar",
+      "en": "Available for remote connections",
+      "fr": "Disponible pour les connexions à distance",
+      "it": "Disponibile per connessioni remote",
+      "pt": "Disponível para conexões remotas"
+    },
+    "Déjalo enchufado y con la tapa abierta: al cerrarla, macOS lo duerme (salvo con el modo tapa cerrada, en Ajustes → Experimental).": {
+      "ca": "Deixa'l endollat i amb la tapa oberta: en tancar-la, el macOS el posa en repòs (llevat que tinguis el mode tapa tancada, a Configuració → Experimental).",
+      "de": "Lass ihn am Strom und den Deckel offen: Wenn du ihn schließt, versetzt macOS ihn in den Ruhezustand (außer im Deckel-zu-Modus, unter Einstellungen → Experimentell).",
+      "en": "Keep it plugged in with the lid open: when you close it, macOS puts it to sleep (unless closed-lid mode is on, in Settings → Experimental).",
+      "fr": "Laisse-le branché et écran ouvert : si tu le refermes, macOS le met en veille (sauf avec le mode écran fermé, dans Réglages → Expérimental).",
+      "it": "Lascialo collegato alla corrente e con il coperchio aperto: se lo chiudi, macOS lo mette in stop (tranne con la modalità coperchio chiuso, in Impostazioni → Sperimentale).",
+      "pt": "Deixa-o ligado à corrente e com a tampa aberta: ao fechá-la, o macOS põe-no em repouso (exceto com o modo tampa fechada, em Definições → Experimental)."
+    },
+    "Editar acciones rápidas…": {
+      "ca": "Editar les accions ràpides…",
+      "de": "Schnellaktionen bearbeiten …",
+      "en": "Edit Quick Actions…",
+      "fr": "Modifier les actions rapides…",
+      "it": "Modifica azioni rapide…",
+      "pt": "Editar ações rápidas…"
+    },
+    "Ejecutar": {
+      "ca": "Executar",
+      "de": "Ausführen",
+      "en": "Run",
+      "fr": "Exécuter",
+      "it": "Esegui",
+      "pt": "Executar"
+    },
+    "El Mac dejó de compartir la pantalla: %@": {
+      "ca": "El Mac ha deixat de compartir la pantalla: %@",
+      "de": "Der Mac teilt den Bildschirm nicht mehr: %@",
+      "en": "The Mac stopped sharing the screen: %@",
+      "fr": "Le Mac a arrêté de partager l'écran : %@",
+      "it": "Il Mac ha smesso di condividere lo schermo: %@",
+      "pt": "O Mac deixou de partilhar o ecrã: %@"
+    },
+    "El Mac está listo": {
+      "ca": "El Mac està a punt",
+      "de": "Der Mac ist bereit",
+      "en": "The Mac is ready",
+      "fr": "Le Mac est prêt",
+      "it": "Il Mac è pronto",
+      "pt": "O Mac está pronto"
+    },
+    "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante.": {
+      "ca": "El Mac no ha confirmat l'ordre. Si és un reinici, potser el macOS està demanant el permís d'Automatització a la pantalla: concedeix-lo a la Configuració de Mac Remote la pròxima vegada que hi siguis davant.",
+      "de": "Der Mac hat den Befehl nicht bestätigt. Bei einem Neustart fragt macOS eventuell auf dem Bildschirm nach der Automation-Berechtigung: Erteile sie in den Einstellungen von Mac Remote, wenn du das nächste Mal vor dem Mac sitzt.",
+      "en": "The Mac didn’t confirm the command. If it’s a restart, macOS may be asking for Automation permission on screen: grant it in Mac Remote Settings next time you’re at the Mac.",
+      "fr": "Le Mac n'a pas confirmé la commande. S'il s'agit d'un redémarrage, macOS demande peut-être l'autorisation Automatisation à l'écran : accorde-la dans les réglages de Mac Remote la prochaine fois que tu seras devant.",
+      "it": "Il Mac non ha confermato il comando. Se è un riavvio, forse macOS sta chiedendo il permesso di Automazione sullo schermo: concedilo nelle Impostazioni di Mac Remote la prossima volta che sei davanti al Mac.",
+      "pt": "O Mac não confirmou a ordem. Se for um reinício, o macOS pode estar a pedir a permissão de Automatização no ecrã: concede-a nas Definições do Mac Remote da próxima vez que estiveres à frente dele."
+    },
+    "El Mac no está conectado al servidor.": {
+      "ca": "El Mac no està connectat al servidor.",
+      "de": "Der Mac ist nicht mit dem Server verbunden.",
+      "en": "The Mac isn’t connected to the server.",
+      "fr": "Le Mac n'est pas connecté au serveur.",
+      "it": "Il Mac non è connesso al server.",
+      "pt": "O Mac não está conectado ao servidor."
+    },
+    "El Mac no está esperando un emparejamiento.": {
+      "ca": "El Mac no està esperant cap aparellament.",
+      "de": "Der Mac wartet gerade auf keine Kopplung.",
+      "en": "The Mac isn’t waiting to pair.",
+      "fr": "Le Mac n'attend pas de jumelage.",
+      "it": "Il Mac non è in attesa di un abbinamento.",
+      "pt": "O Mac não está à espera de um emparelhamento."
+    },
+    "El Mac no ha respondido a tiempo.": {
+      "ca": "El Mac no ha respost a temps.",
+      "de": "Der Mac hat nicht rechtzeitig geantwortet.",
+      "en": "The Mac didn’t respond in time.",
+      "fr": "Le Mac n'a pas répondu à temps.",
+      "it": "Il Mac non ha risposto in tempo.",
+      "pt": "O Mac não respondeu a tempo."
+    },
+    "El Mac no pudo completar la orden (código %lld). Puede que una app con cambios sin guardar lo haya impedido o que falte el permiso de Automatización.": {
+      "ca": "El Mac no ha pogut completar l'ordre (codi %lld). Potser una app amb canvis sense desar ho ha impedit o hi falta el permís d'Automatització.",
+      "de": "Der Mac konnte den Befehl nicht ausführen (Code %lld). Möglicherweise hat eine App mit ungesicherten Änderungen das verhindert, oder die Automation-Berechtigung fehlt.",
+      "en": "The Mac couldn’t complete the command (code %lld). An app with unsaved changes may have prevented it, or Automation permission may be missing.",
+      "fr": "Le Mac n'a pas pu terminer la commande (code %lld). Une app avec des modifications non enregistrées l'en a peut-être empêché, ou il manque l'autorisation Automatisation.",
+      "it": "Il Mac non è riuscito a completare il comando (codice %lld). Forse un'app con modifiche non salvate l'ha impedito o manca il permesso di Automazione.",
+      "pt": "O Mac não conseguiu concluir a ordem (código %lld). Pode ser que uma app com alterações por guardar o tenha impedido ou que falte a permissão de Automatização."
+    },
+    "El Mac no tiene ninguna pantalla encendida. Con la tapa cerrada, macOS apaga la pantalla integrada: para verlo así, conecta un monitor o un adaptador HDMI de pantalla virtual. Lo demás (acciones, estado, reiniciar) sigue funcionando.": {
+      "ca": "El Mac no té cap pantalla encesa. Amb la tapa tancada, el macOS apaga la pantalla integrada: per veure'l així, connecta un monitor o un adaptador HDMI de pantalla virtual. La resta (accions, estat, reiniciar) continua funcionant.",
+      "de": "Am Mac ist kein Bildschirm eingeschaltet. Bei geschlossenem Deckel schaltet macOS den integrierten Bildschirm aus: Um ihn so zu sehen, schließ einen Monitor oder einen HDMI-Adapter für einen virtuellen Bildschirm an. Alles andere (Aktionen, Status, Neustart) funktioniert weiterhin.",
+      "en": "The Mac has no display turned on. With the lid closed, macOS turns off the built-in display: to see it this way, connect a monitor or an HDMI dummy display adapter. Everything else (actions, status, restart) keeps working.",
+      "fr": "Le Mac n'a aucun écran allumé. Écran fermé, macOS éteint l'écran intégré : pour le voir ainsi, branche un moniteur ou un adaptateur HDMI d'écran virtuel. Le reste (actions, état, redémarrage) continue de fonctionner.",
+      "it": "Il Mac non ha nessuno schermo acceso. Con il coperchio chiuso, macOS spegne lo schermo integrato: per vederlo così, collega un monitor o un adattatore HDMI per schermo virtuale. Il resto (azioni, stato, riavvio) continua a funzionare.",
+      "pt": "O Mac não tem nenhum ecrã ligado. Com a tampa fechada, o macOS desliga o ecrã integrado: para o ver assim, liga um monitor ou um adaptador HDMI de ecrã virtual. O resto (ações, estado, reiniciar) continua a funcionar."
+    },
+    "El Mac rechazó el emparejamiento: %@": {
+      "ca": "El Mac ha rebutjat l'aparellament: %@",
+      "de": "Der Mac hat die Kopplung abgelehnt: %@",
+      "en": "The Mac declined pairing: %@",
+      "fr": "Le Mac a refusé le jumelage : %@",
+      "it": "Il Mac ha rifiutato l'abbinamento: %@",
+      "pt": "O Mac rejeitou o emparelhamento: %@"
+    },
+    "El Mac ya está confirmando otro emparejamiento. Si no es el tuyo, recházalo en el Mac y genera un código nuevo.": {
+      "ca": "El Mac ja està confirmant un altre aparellament. Si no és el teu, rebutja'l al Mac i genera un codi nou.",
+      "de": "Der Mac bestätigt bereits eine andere Kopplung. Wenn es nicht deine ist, lehne sie auf dem Mac ab und erzeuge einen neuen Code.",
+      "en": "The Mac is already confirming another pairing. If it’s not yours, decline it on the Mac and generate a new code.",
+      "fr": "Le Mac confirme déjà un autre jumelage. Si ce n'est pas le tien, refuse-le sur le Mac et génère un nouveau code.",
+      "it": "Il Mac sta già confermando un altro abbinamento. Se non è il tuo, rifiutalo sul Mac e genera un nuovo codice.",
+      "pt": "O Mac já está a confirmar outro emparelhamento. Se não for o teu, rejeita-o no Mac e gera um código novo."
+    },
+    "El código QR no es una invitación válida de Mac Remote.": {
+      "ca": "El codi QR no és una invitació vàlida de Mac Remote.",
+      "de": "Der QR-Code ist keine gültige Einladung von Mac Remote.",
+      "en": "The QR code isn’t a valid Mac Remote invitation.",
+      "fr": "Le code QR n'est pas une invitation Mac Remote valide.",
+      "it": "Il codice QR non è un invito valido di Mac Remote.",
+      "pt": "O código QR não é um convite válido do Mac Remote."
+    },
+    "El iPhone no tiene micrófono disponible ahora mismo.": {
+      "ca": "L'iPhone no té cap micròfon disponible ara mateix.",
+      "de": "Auf dem iPhone ist gerade kein Mikrofon verfügbar.",
+      "en": "The iPhone has no microphone available right now.",
+      "fr": "L'iPhone n'a aucun micro disponible pour le moment.",
+      "it": "L'iPhone non ha un microfono disponibile in questo momento.",
+      "pt": "O iPhone não tem microfone disponível neste momento."
+    },
+    "El mensaje es demasiado antiguo. Revisa la hora de los dispositivos.": {
+      "ca": "El missatge és massa antic. Revisa l'hora dels dispositius.",
+      "de": "Die Nachricht ist zu alt. Überprüfe die Uhrzeit der Geräte.",
+      "en": "The message is too old. Check the time on your devices.",
+      "fr": "Le message est trop ancien. Vérifie l'heure des appareils.",
+      "it": "Il messaggio è troppo vecchio. Controlla l'ora dei dispositivi.",
+      "pt": "A mensagem é demasiado antiga. Verifica a hora dos dispositivos."
+    },
+    "El mensaje no iba dirigido a este dispositivo.": {
+      "ca": "El missatge no anava adreçat a aquest dispositiu.",
+      "de": "Die Nachricht war nicht für dieses Gerät bestimmt.",
+      "en": "The message wasn’t meant for this device.",
+      "fr": "Le message n'était pas destiné à cet appareil.",
+      "it": "Il messaggio non era destinato a questo dispositivo.",
+      "pt": "A mensagem não se destinava a este dispositivo."
+    },
+    "El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental.": {
+      "ca": "El mode tapa tancada no està activat en aquest Mac. Activa'l davant del Mac a Configuració de Mac Remote → Experimental.",
+      "de": "Der Deckel-zu-Modus ist auf diesem Mac nicht aktiviert. Aktiviere ihn direkt am Mac unter Einstellungen von Mac Remote → Experimentell.",
+      "en": "Closed-lid mode isn’t turned on on this Mac. Turn it on at the Mac in Mac Remote Settings → Experimental.",
+      "fr": "Le mode écran fermé n'est pas activé sur ce Mac. Active-le devant le Mac dans Réglages de Mac Remote → Expérimental.",
+      "it": "La modalità coperchio chiuso non è attiva su questo Mac. Attivala davanti al Mac in Impostazioni di Mac Remote → Sperimentale.",
+      "pt": "O modo tampa fechada não está ativado neste Mac. Ativa-o à frente do Mac em Definições do Mac Remote → Experimental."
+    },
+    "Elegir pantalla": {
+      "ca": "Triar la pantalla",
+      "de": "Bildschirm wählen",
+      "en": "Choose Display",
+      "fr": "Choisir l'écran",
+      "it": "Scegli schermo",
+      "pt": "Escolher ecrã"
+    },
+    "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo.": {
+      "ca": "Aparellament rebutjat. Genera un codi nou si vols tornar-ho a provar.",
+      "de": "Kopplung abgelehnt. Erzeuge einen neuen Code, wenn du es noch einmal versuchen möchtest.",
+      "en": "Pairing declined. Generate a new code if you want to try again.",
+      "fr": "Jumelage refusé. Génère un nouveau code si tu veux réessayer.",
+      "it": "Abbinamento rifiutato. Genera un nuovo codice se vuoi riprovare.",
+      "pt": "Emparelhamento rejeitado. Gera um código novo se quiseres tentar outra vez."
+    },
+    "Emparejando…": {
+      "ca": "Aparellant…",
+      "de": "Koppeln …",
+      "en": "Pairing…",
+      "fr": "Jumelage…",
+      "it": "Abbinamento…",
+      "pt": "A emparelhar…"
+    },
+    "Emparejar": {
+      "ca": "Aparellar",
+      "de": "Koppeln",
+      "en": "Pair",
+      "fr": "Jumeler",
+      "it": "Abbina",
+      "pt": "Emparelhar"
+    },
+    "Emparejar iPhone": {
+      "ca": "Aparellar l'iPhone",
+      "de": "iPhone koppeln",
+      "en": "Pair iPhone",
+      "fr": "Jumeler un iPhone",
+      "it": "Abbina iPhone",
+      "pt": "Emparelhar iPhone"
+    },
+    "Emparejar iPhone…": {
+      "ca": "Aparellar l'iPhone…",
+      "de": "iPhone koppeln …",
+      "en": "Pair iPhone…",
+      "fr": "Jumeler un iPhone…",
+      "it": "Abbina iPhone…",
+      "pt": "Emparelhar iPhone…"
+    },
+    "Emparejar otro iPhone": {
+      "ca": "Aparellar un altre iPhone",
+      "de": "Weiteres iPhone koppeln",
+      "en": "Pair Another iPhone",
+      "fr": "Jumeler un autre iPhone",
+      "it": "Abbina un altro iPhone",
+      "pt": "Emparelhar outro iPhone"
+    },
+    "En %.1f s": {
+      "ca": "D'aquí a %.1f s",
+      "de": "In %.1f s",
+      "en": "In %.1f s",
+      "fr": "Dans %.1f s",
+      "it": "Tra %.1f s",
+      "pt": "Em %.1f s"
+    },
+    "En %lld min %lld s": {
+      "ca": "D'aquí a %lld min %lld s",
+      "de": "In %lld Min. %lld s",
+      "en": "In %lld min %lld s",
+      "fr": "Dans %lld min %lld s",
+      "it": "Tra %lld min %lld s",
+      "pt": "Em %lld min %lld s"
+    },
+    "En el Mac pulsa «Copiar enlace» en la ventana del código QR.": {
+      "ca": "Al Mac, prem «Copiar l'enllaç» a la finestra del codi QR.",
+      "de": "Klicke auf dem Mac im Fenster mit dem QR-Code auf „Link kopieren“.",
+      "en": "On the Mac, click “Copy Link” in the QR code window.",
+      "fr": "Sur le Mac, clique sur « Copier le lien » dans la fenêtre du code QR.",
+      "it": "Sul Mac premi «Copia link» nella finestra del codice QR.",
+      "pt": "No Mac, clica em «Copiar link» na janela do código QR."
+    },
+    "En el Mac, abre Mac Remote en la barra de menús y elige «Emparejar iPhone». Después escanea el código.": {
+      "ca": "Al Mac, obre Mac Remote a la barra de menús i tria «Aparellar l'iPhone». Després escaneja el codi.",
+      "de": "Öffne auf dem Mac Mac Remote in der Menüleiste und wähle „iPhone koppeln“. Scanne dann den Code.",
+      "en": "On the Mac, open Mac Remote in the menu bar and choose “Pair iPhone”. Then scan the code.",
+      "fr": "Sur le Mac, ouvre Mac Remote dans la barre des menus et choisis « Jumeler un iPhone ». Scanne ensuite le code.",
+      "it": "Sul Mac, apri Mac Remote nella barra dei menu e scegli «Abbina iPhone». Poi scansiona il codice.",
+      "pt": "No Mac, abre o Mac Remote na barra de menus e escolhe «Emparelhar iPhone». Depois lê o código."
+    },
+    "En el iPhone, vuelve a abrir «Ver pantalla».": {
+      "ca": "A l'iPhone, torna a obrir «Veure la pantalla».",
+      "de": "Öffne auf dem iPhone erneut „Bildschirm ansehen“.",
+      "en": "On the iPhone, open “View Screen” again.",
+      "fr": "Sur l'iPhone, rouvre « Voir l'écran ».",
+      "it": "Sull'iPhone, riapri «Vedi schermo».",
+      "pt": "No iPhone, volta a abrir «Ver ecrã»."
+    },
+    "En la lista de procesos, más de 100 % es que usa varios núcleos.": {
+      "ca": "A la llista de processos, més del 100 % vol dir que fa servir diversos nuclis.",
+      "de": "In der Prozessliste bedeutet mehr als 100 %, dass mehrere Kerne genutzt werden.",
+      "en": "In the process list, more than 100 % means it’s using multiple cores.",
+      "fr": "Dans la liste des processus, plus de 100 % signifie qu'il utilise plusieurs cœurs.",
+      "it": "Nell'elenco dei processi, oltre il 100 % significa che usa più core.",
+      "pt": "Na lista de processos, mais de 100 % significa que usa vários núcleos."
+    },
+    "En menos de un segundo": {
+      "ca": "En menys d'un segon",
+      "de": "In weniger als einer Sekunde",
+      "en": "In less than a second",
+      "fr": "En moins d'une seconde",
+      "it": "In meno di un secondo",
+      "pt": "Em menos de um segundo"
+    },
+    "En red": {
+      "ca": "En xarxa",
+      "de": "Im Netzwerk",
+      "en": "Online",
+      "fr": "Sur le réseau",
+      "it": "In rete",
+      "pt": "Na rede"
+    },
+    "En uso": {
+      "ca": "En ús",
+      "de": "In Verwendung",
+      "en": "In Use",
+      "fr": "En cours d'utilisation",
+      "it": "In uso",
+      "pt": "Em uso"
+    },
+    "Encendido hace %lld d %lld h": {
+      "ca": "Encès fa %lld d %lld h",
+      "de": "Eingeschaltet seit %lld T. %lld Std.",
+      "en": "Up for %lld d %lld h",
+      "fr": "Allumé depuis %lld j %lld h",
+      "it": "Acceso da %lld g %lld h",
+      "pt": "Ligado há %lld d %lld h"
+    },
+    "Encendido hace %lld h %lld min": {
+      "ca": "Encès fa %lld h %lld min",
+      "de": "Eingeschaltet seit %lld Std. %lld Min.",
+      "en": "Up for %lld h %lld min",
+      "fr": "Allumé depuis %lld h %lld min",
+      "it": "Acceso da %lld h %lld min",
+      "pt": "Ligado há %lld h %lld min"
+    },
+    "Encendido: el Mac no se dormirá al cerrar la tapa.": {
+      "ca": "Activat: el Mac no dormirà en tancar la tapa.",
+      "de": "Ein: Der Mac wechselt beim Schließen des Deckels nicht in den Ruhezustand.",
+      "en": "On: the Mac won’t sleep when you close the lid.",
+      "fr": "Activé : le Mac ne se mettra pas en veille quand tu fermes l'écran.",
+      "it": "Attivo: il Mac non andrà in stop quando chiudi il coperchio.",
+      "pt": "Ativado: o Mac não entrará em repouso ao fechar a tampa."
+    },
+    "Enchufado": {
+      "ca": "Endollat",
+      "de": "Am Strom",
+      "en": "Plugged In",
+      "fr": "Branché",
+      "it": "Collegato alla corrente",
+      "pt": "Ligado à corrente"
+    },
+    "Enchufado, cargada": {
+      "ca": "Endollat, carregada",
+      "de": "Am Strom, geladen",
+      "en": "Plugged in, charged",
+      "fr": "Branché, chargée",
+      "it": "Collegato, carica completa",
+      "pt": "Ligado à corrente, carregada"
+    },
+    "Enchufado, sin cargar": {
+      "ca": "Endollat, sense carregar",
+      "de": "Am Strom, lädt nicht",
+      "en": "Plugged in, not charging",
+      "fr": "Branché, pas en charge",
+      "it": "Collegato, non in carica",
+      "pt": "Ligado à corrente, sem carregar"
+    },
+    "Enlace copiado": {
+      "ca": "Enllaç copiat",
+      "de": "Link kopiert",
+      "en": "Link Copied",
+      "fr": "Lien copié",
+      "it": "Link copiato",
+      "pt": "Link copiado"
+    },
+    "Enlace de emparejamiento": {
+      "ca": "Enllaç d'aparellament",
+      "de": "Kopplungslink",
+      "en": "Pairing Link",
+      "fr": "Lien de jumelage",
+      "it": "Link di abbinamento",
+      "pt": "Link de emparelhamento"
+    },
+    "Es demasiado texto para pegarlo de una vez (máximo 64 KB).": {
+      "ca": "És massa text per enganxar-lo d'un cop (màxim 64 kB).",
+      "de": "Das ist zu viel Text, um ihn auf einmal einzusetzen (maximal 64 KB).",
+      "en": "That’s too much text to paste at once (64 KB max).",
+      "fr": "Trop de texte à coller en une fois (64 Ko maximum).",
+      "it": "Il testo è troppo lungo per incollarlo in una volta (massimo 64 KB).",
+      "pt": "É demasiado texto para colar de uma vez (máximo 64 KB)."
+    },
+    "Esa acción ya no existe en el Mac.": {
+      "ca": "Aquesta acció ja no existeix al Mac.",
+      "de": "Diese Aktion gibt es auf dem Mac nicht mehr.",
+      "en": "That action no longer exists on the Mac.",
+      "fr": "Cette action n'existe plus sur le Mac.",
+      "it": "Quell'azione non esiste più sul Mac.",
+      "pt": "Essa ação já não existe no Mac."
+    },
+    "Esa pantalla ya no está conectada al Mac.": {
+      "ca": "Aquesta pantalla ja no està connectada al Mac.",
+      "de": "Dieser Bildschirm ist nicht mehr mit dem Mac verbunden.",
+      "en": "That display is no longer connected to the Mac.",
+      "fr": "Cet écran n'est plus connecté au Mac.",
+      "it": "Quello schermo non è più collegato al Mac.",
+      "pt": "Esse ecrã já não está ligado ao Mac."
+    },
+    "Escanea este código con Mac Remote en tu iPhone": {
+      "ca": "Escaneja aquest codi amb Mac Remote al teu iPhone",
+      "de": "Scanne diesen Code mit Mac Remote auf deinem iPhone",
+      "en": "Scan this code with Mac Remote on your iPhone",
+      "fr": "Scanne ce code avec Mac Remote sur ton iPhone",
+      "it": "Scansiona questo codice con Mac Remote sul tuo iPhone",
+      "pt": "Lê este código com o Mac Remote no teu iPhone"
+    },
+    "Escanear código QR": {
+      "ca": "Escanejar el codi QR",
+      "de": "QR-Code scannen",
+      "en": "Scan QR Code",
+      "fr": "Scanner le code QR",
+      "it": "Scansiona codice QR",
+      "pt": "Ler código QR"
+    },
+    "Escribe una URL completa, por ejemplo https://mac-remote.tu-cuenta.workers.dev": {
+      "ca": "Escriu una URL completa, per exemple https://mac-remote.el-teu-compte.workers.dev",
+      "de": "Gib eine vollständige URL ein, z. B. https://mac-remote.dein-account.workers.dev",
+      "en": "Enter a full URL, for example https://mac-remote.your-account.workers.dev",
+      "fr": "Saisis une URL complète, par exemple https://mac-remote.ton-compte.workers.dev",
+      "it": "Inserisci un URL completo, per esempio https://mac-remote.tuo-account.workers.dev",
+      "pt": "Escreve um URL completo, por exemplo https://mac-remote.a-tua-conta.workers.dev"
+    },
+    "Ese disco ya no está conectado al Mac.": {
+      "ca": "Aquest disc ja no està connectat al Mac.",
+      "de": "Dieses Laufwerk ist nicht mehr mit dem Mac verbunden.",
+      "en": "That disk is no longer connected to the Mac.",
+      "fr": "Ce disque n'est plus connecté au Mac.",
+      "it": "Quel disco non è più collegato al Mac.",
+      "pt": "Esse disco já não está ligado ao Mac."
+    },
+    "Esperando a que vuelva la conexión con el Mac…": {
+      "ca": "Esperant que torni la connexió amb el Mac…",
+      "de": "Warten, bis die Verbindung zum Mac wieder steht …",
+      "en": "Waiting for the connection to the Mac to come back…",
+      "fr": "En attente du retour de la connexion avec le Mac…",
+      "it": "In attesa che torni la connessione con il Mac…",
+      "pt": "À espera de que a conexão com o Mac volte…"
+    },
+    "Esta copia de Mac Remote no lleva el micrófono virtual.": {
+      "ca": "Aquesta còpia de Mac Remote no inclou el micròfon virtual.",
+      "de": "Diese Version von Mac Remote enthält das virtuelle Mikrofon nicht.",
+      "en": "This copy of Mac Remote doesn’t include the virtual microphone.",
+      "fr": "Cette copie de Mac Remote n'inclut pas le micro virtuel.",
+      "it": "Questa copia di Mac Remote non include il microfono virtuale.",
+      "pt": "Esta cópia do Mac Remote não inclui o microfone virtual."
+    },
+    "Esta invitación ya no es válida. Genera un código nuevo en el Mac.": {
+      "ca": "Aquesta invitació ja no és vàlida. Genera un codi nou al Mac.",
+      "de": "Diese Einladung ist nicht mehr gültig. Erzeuge auf dem Mac einen neuen Code.",
+      "en": "This invitation is no longer valid. Generate a new code on the Mac.",
+      "fr": "Cette invitation n'est plus valide. Génère un nouveau code sur le Mac.",
+      "it": "Questo invito non è più valido. Genera un nuovo codice sul Mac.",
+      "pt": "Este convite já não é válido. Gera um código novo no Mac."
+    },
+    "Esta ventana se actualiza sola al conceder cada permiso.": {
+      "ca": "Aquesta finestra s'actualitza sola en concedir cada permís.",
+      "de": "Dieses Fenster aktualisiert sich automatisch, sobald du eine Berechtigung erteilst.",
+      "en": "This window updates automatically as you grant each permission.",
+      "fr": "Cette fenêtre se met à jour toute seule à chaque autorisation accordée.",
+      "it": "Questa finestra si aggiorna da sola quando concedi ogni permesso.",
+      "pt": "Esta janela atualiza-se sozinha ao conceder cada permissão."
+    },
+    "Estado SMART: %@": {
+      "ca": "Estat SMART: %@",
+      "de": "SMART-Status: %@",
+      "en": "SMART status: %@",
+      "fr": "État SMART : %@",
+      "it": "Stato SMART: %@",
+      "pt": "Estado SMART: %@"
+    },
+    "Estado térmico: %@": {
+      "ca": "Estat tèrmic: %@",
+      "de": "Thermischer Zustand: %@",
+      "en": "Thermal state: %@",
+      "fr": "État thermique : %@",
+      "it": "Stato termico: %@",
+      "pt": "Estado térmico: %@"
+    },
+    "Estado: %@": {
+      "ca": "Estat: %@",
+      "de": "Status: %@",
+      "en": "Status: %@",
+      "fr": "État : %@",
+      "it": "Stato: %@",
+      "pt": "Estado: %@"
+    },
+    "Este Mac": {
+      "ca": "Aquest Mac",
+      "de": "Dieser Mac",
+      "en": "This Mac",
+      "fr": "Ce Mac",
+      "it": "Questo Mac",
+      "pt": "Este Mac"
+    },
+    "Este Mac no tiene batería.": {
+      "ca": "Aquest Mac no té bateria.",
+      "de": "Dieser Mac hat keine Batterie.",
+      "en": "This Mac has no battery.",
+      "fr": "Ce Mac n'a pas de batterie.",
+      "it": "Questo Mac non ha una batteria.",
+      "pt": "Este Mac não tem bateria."
+    },
+    "Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo.": {
+      "ca": "Aquest Mac ja no reconeix aquest iPhone. Torna'l a aparellar.",
+      "de": "Dieser Mac erkennt dieses iPhone nicht mehr. Kopple es erneut.",
+      "en": "This Mac no longer recognizes this iPhone. Pair it again.",
+      "fr": "Ce Mac ne reconnaît plus cet iPhone. Jumelle-le à nouveau.",
+      "it": "Questo Mac non riconosce più questo iPhone. Abbinalo di nuovo.",
+      "pt": "Este Mac já não reconhece este iPhone. Volta a emparelhá-lo."
+    },
+    "Este dispositivo no está emparejado.": {
+      "ca": "Aquest dispositiu no està aparellat.",
+      "de": "Dieses Gerät ist nicht gekoppelt.",
+      "en": "This device isn’t paired.",
+      "fr": "Cet appareil n'est pas jumelé.",
+      "it": "Questo dispositivo non è abbinato.",
+      "pt": "Este dispositivo não está emparelhado."
+    },
+    "Este iPhone no puede codificar el micrófono.": {
+      "ca": "Aquest iPhone no pot codificar el micròfon.",
+      "de": "Dieses iPhone kann das Mikrofon nicht codieren.",
+      "en": "This iPhone can’t encode the microphone.",
+      "fr": "Cet iPhone ne peut pas encoder le micro.",
+      "it": "Questo iPhone non può codificare il microfono.",
+      "pt": "Este iPhone não consegue codificar o microfone."
+    },
+    "Este iPhone no puede reproducir el sonido del Mac.": {
+      "ca": "Aquest iPhone no pot reproduir el so del Mac.",
+      "de": "Dieses iPhone kann den Ton des Mac nicht wiedergeben.",
+      "en": "This iPhone can’t play the Mac’s sound.",
+      "fr": "Cet iPhone ne peut pas lire le son du Mac.",
+      "it": "Questo iPhone non può riprodurre l'audio del Mac.",
+      "pt": "Este iPhone não consegue reproduzir o som do Mac."
+    },
+    "Experimental": {
+      "ca": "Experimental",
+      "de": "Experimentell",
+      "en": "Experimental",
+      "fr": "Expérimental",
+      "it": "Sperimentale",
+      "pt": "Experimental"
+    },
+    "Experimental. El Mac no se dormirá nunca, ni con la tapa cerrada: no lo dejes en una funda o mochila, puede calentarse. Se apaga solo si la batería baja del %lld %% sin cargador. Con la tapa cerrada macOS apaga la pantalla integrada: para verla en remoto hace falta un monitor o un adaptador HDMI de pantalla virtual.": {
+      "ca": "Experimental. El Mac no dormirà mai, ni amb la tapa tancada: no el deixis en una funda o motxilla, es pot escalfar. S'apaga sol si la bateria baixa del %lld %% sense carregador. Amb la tapa tancada el macOS apaga la pantalla integrada: per veure-la en remot cal un monitor o un adaptador HDMI de pantalla virtual.",
+      "de": "Experimentell. Der Mac wechselt nie in den Ruhezustand, auch nicht bei geschlossenem Deckel: Lass ihn nicht in einer Hülle oder einem Rucksack, er kann heiß werden. Der Modus schaltet sich automatisch aus, wenn die Batterie ohne Netzteil unter %lld %% fällt. Bei geschlossenem Deckel schaltet macOS den integrierten Bildschirm aus: Um ihn aus der Ferne zu sehen, brauchst du einen Monitor oder einen HDMI-Adapter für einen virtuellen Bildschirm.",
+      "en": "Experimental. The Mac will never sleep, not even with the lid closed: don’t leave it in a sleeve or backpack, it can get hot. It turns off automatically if the battery drops below %lld %% without a charger. With the lid closed, macOS turns off the built-in display: to see it remotely you need a monitor or an HDMI dummy display adapter.",
+      "fr": "Expérimental. Le Mac ne se mettra jamais en veille, même écran fermé : ne le laisse pas dans une housse ou un sac à dos, il peut chauffer. Il se désactive tout seul si la batterie descend sous %lld %% sans chargeur. Écran fermé, macOS éteint l'écran intégré : pour le voir à distance, il faut un moniteur ou un adaptateur HDMI d'écran virtuel.",
+      "it": "Sperimentale. Il Mac non andrà mai in stop, nemmeno con il coperchio chiuso: non lasciarlo in una custodia o in uno zaino, può scaldarsi. Si disattiva da sola se la batteria scende sotto il %lld %% senza alimentatore. Con il coperchio chiuso macOS spegne lo schermo integrato: per vederlo da remoto serve un monitor o un adattatore HDMI per schermo virtuale.",
+      "pt": "Experimental. O Mac nunca entrará em repouso, nem com a tampa fechada: não o deixes numa capa ou mochila, pode aquecer. Desliga-se sozinho se a bateria descer abaixo dos %lld %% sem carregador. Com a tampa fechada, o macOS desliga o ecrã integrado: para o ver remotamente é preciso um monitor ou um adaptador HDMI de ecrã virtual."
+    },
+    "Fallando: haz copia ya": {
+      "ca": "Falla: fes una còpia ja",
+      "de": "Fehlerhaft: sofort Backup machen",
+      "en": "Failing: back up now",
+      "fr": "Défaillant : sauvegarde maintenant",
+      "it": "Guasto imminente: fai subito un backup",
+      "pt": "A falhar: faz já uma cópia"
+    },
+    "Falta": {
+      "ca": "Falta",
+      "de": "Fehlt",
+      "en": "Missing",
+      "fr": "Manquante",
+      "it": "Manca",
+      "pt": "Em falta"
+    },
+    "Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos.": {
+      "ca": "Falta el permís de Gravació de pantalla al Mac. Concedeix-lo davant del Mac a Configuració de Mac Remote → Permisos.",
+      "de": "Auf dem Mac fehlt die Berechtigung für die Bildschirmaufnahme. Erteile sie direkt am Mac unter Einstellungen von Mac Remote → Berechtigungen.",
+      "en": "Screen Recording permission is missing on the Mac. Grant it at the Mac in Mac Remote Settings → Permissions.",
+      "fr": "Il manque l'autorisation Enregistrement de l'écran sur le Mac. Accorde-la devant le Mac dans Réglages de Mac Remote → Autorisations.",
+      "it": "Manca il permesso di Registrazione schermo sul Mac. Concedilo davanti al Mac in Impostazioni di Mac Remote → Permessi.",
+      "pt": "Falta a permissão de Gravação de ecrã no Mac. Concede-a à frente do Mac em Definições do Mac Remote → Permissões."
+    },
+    "Falta instalar el micrófono virtual en el Mac: Ajustes de Mac Remote → Micrófono del iPhone → Instalar. Es una vez.": {
+      "ca": "Falta instal·lar el micròfon virtual al Mac: Configuració de Mac Remote → Micròfon de l'iPhone → Instal·lar. Només cal fer-ho un cop.",
+      "de": "Das virtuelle Mikrofon muss noch auf dem Mac installiert werden: Einstellungen von Mac Remote → iPhone-Mikrofon → Installieren. Nur einmalig.",
+      "en": "The virtual microphone isn’t installed on the Mac: Mac Remote Settings → iPhone Microphone → Install. You only need to do this once.",
+      "fr": "Le micro virtuel n'est pas encore installé sur le Mac : Réglages de Mac Remote → Micro de l'iPhone → Installer. C'est à faire une seule fois.",
+      "it": "Devi installare il microfono virtuale sul Mac: Impostazioni di Mac Remote → Microfono dell'iPhone → Installa. Basta una volta.",
+      "pt": "Falta instalar o microfone virtual no Mac: Definições do Mac Remote → Microfone do iPhone → Instalar. É só uma vez."
+    },
+    "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán.": {
+      "ca": "El FileVault està activat: després de reiniciar, el Mac es quedarà demanant la contrasenya i no t'hi podràs tornar a connectar fins que algú l'escrigui davant seu. Les apps obertes es tancaran.",
+      "de": "FileVault ist aktiviert: Nach dem Neustart wartet der Mac auf das Passwort, und du kannst dich erst wieder verbinden, wenn jemand es direkt am Mac eingibt. Geöffnete Apps werden beendet.",
+      "en": "FileVault is on: after restarting, the Mac will wait for the password and you won’t be able to reconnect until someone types it in at the Mac. Open apps will quit.",
+      "fr": "FileVault est activé : après le redémarrage, le Mac attendra le mot de passe et tu ne pourras pas te reconnecter tant que quelqu'un ne l'aura pas saisi devant lui. Les apps ouvertes seront fermées.",
+      "it": "FileVault è attivo: dopo il riavvio, il Mac resterà in attesa della password e non potrai riconnetterti finché qualcuno non la inserisce davanti al Mac. Le app aperte verranno chiuse.",
+      "pt": "O FileVault está ativado: depois de reiniciar, o Mac fica a pedir a palavra-passe e não te poderás voltar a conectar até alguém a escrever à frente dele. As apps abertas serão fechadas."
+    },
+    "Formato: %@": {
+      "ca": "Format: %@",
+      "de": "Format: %@",
+      "en": "Format: %@",
+      "fr": "Format : %@",
+      "it": "Formato: %@",
+      "pt": "Formato: %@"
+    },
+    "Generar otro": {
+      "ca": "Generar-ne un altre",
+      "de": "Neuen erzeugen",
+      "en": "Generate Another",
+      "fr": "En générer un autre",
+      "it": "Genera un altro",
+      "pt": "Gerar outro"
+    },
+    "Grabación de pantalla": {
+      "ca": "Gravació de pantalla",
+      "de": "Bildschirmaufnahme",
+      "en": "Screen Recording",
+      "fr": "Enregistrement de l'écran",
+      "it": "Registrazione schermo",
+      "pt": "Gravação de ecrã"
+    },
+    "Guardar": {
+      "ca": "Desar",
+      "de": "Sichern",
+      "en": "Save",
+      "fr": "Enregistrer",
+      "it": "Salva",
+      "pt": "Guardar"
+    },
+    "Hablando por el micrófono": {
+      "ca": "Parlant pel micròfon",
+      "de": "Spricht über das Mikrofon",
+      "en": "Talking through the microphone",
+      "fr": "Parle via le micro",
+      "it": "Stai parlando nel microfono",
+      "pt": "A falar pelo microfone"
+    },
+    "Hacerlo a mano": {
+      "ca": "Fer-ho a mà",
+      "de": "Manuell erledigen",
+      "en": "Do It Manually",
+      "fr": "Le faire manuellement",
+      "it": "Procedi manualmente",
+      "pt": "Fazer manualmente"
+    },
+    "Hasta cargarse: %@": {
+      "ca": "Fins a carregar-se: %@",
+      "de": "Bis voll geladen: %@",
+      "en": "Until charged: %@",
+      "fr": "Jusqu'à la charge complète : %@",
+      "it": "Alla carica completa: %@",
+      "pt": "Até carregar: %@"
+    },
+    "Hecho": {
+      "ca": "Fet",
+      "de": "Fertig",
+      "en": "Done",
+      "fr": "Terminé",
+      "it": "Fine",
+      "pt": "Concluído"
+    },
+    "Herramienta no disponible.": {
+      "ca": "Eina no disponible.",
+      "de": "Werkzeug nicht verfügbar.",
+      "en": "Tool not available.",
+      "fr": "Outil non disponible.",
+      "it": "Strumento non disponibile.",
+      "pt": "Ferramenta não disponível."
+    },
+    "Id": {
+      "ca": "Id",
+      "de": "ID",
+      "en": "ID",
+      "fr": "Id",
+      "it": "ID",
+      "pt": "ID"
+    },
+    "Idioma": {
+      "ca": "Idioma",
+      "de": "Sprache",
+      "en": "Language",
+      "fr": "Langue",
+      "it": "Lingua",
+      "pt": "Idioma"
+    },
+    "Idioma de Mac Remote": {
+      "ca": "Idioma de Mac Remote",
+      "de": "Sprache von Mac Remote",
+      "en": "Mac Remote Language",
+      "fr": "Langue de Mac Remote",
+      "it": "Lingua di Mac Remote",
+      "pt": "Idioma do Mac Remote"
+    },
+    "Imagen de disco externo": {
+      "ca": "Imatge de disc extern",
+      "de": "Externes Disk-Image",
+      "en": "External Disk Image",
+      "fr": "Image disque externe",
+      "it": "Immagine disco esterna",
+      "pt": "Imagem de disco externo"
+    },
+    "Imagen de disco interno": {
+      "ca": "Imatge de disc intern",
+      "de": "Internes Disk-Image",
+      "en": "Internal Disk Image",
+      "fr": "Image disque interne",
+      "it": "Immagine disco interna",
+      "pt": "Imagem de disco interno"
+    },
+    "Instalado": {
+      "ca": "Instal·lat",
+      "de": "Installiert",
+      "en": "Installed",
+      "fr": "Installé",
+      "it": "Installato",
+      "pt": "Instalado"
+    },
+    "Instalar…": {
+      "ca": "Instal·lar…",
+      "de": "Installieren …",
+      "en": "Install…",
+      "fr": "Installer…",
+      "it": "Installa…",
+      "pt": "Instalar…"
+    },
+    "La acción no devolvió nada.": {
+      "ca": "L'acció no ha retornat res.",
+      "de": "Die Aktion hat nichts zurückgegeben.",
+      "en": "The action returned nothing.",
+      "fr": "L'action n'a rien renvoyé.",
+      "it": "L'azione non ha restituito nulla.",
+      "pt": "A ação não devolveu nada."
+    },
+    "La acción no dio más detalles.": {
+      "ca": "L'acció no ha donat més detalls.",
+      "de": "Die Aktion hat keine weiteren Details geliefert.",
+      "en": "The action gave no further details.",
+      "fr": "L'action n'a pas donné plus de détails.",
+      "it": "L'azione non ha fornito altri dettagli.",
+      "pt": "A ação não deu mais detalhes."
+    },
+    "La cámara no está disponible en este dispositivo.": {
+      "ca": "La càmera no està disponible en aquest dispositiu.",
+      "de": "Die Kamera ist auf diesem Gerät nicht verfügbar.",
+      "en": "The camera isn’t available on this device.",
+      "fr": "L'appareil photo n'est pas disponible sur cet appareil.",
+      "it": "La fotocamera non è disponibile su questo dispositivo.",
+      "pt": "A câmara não está disponível neste dispositivo."
+    },
+    "La firma del mensaje no es válida.": {
+      "ca": "La signatura del missatge no és vàlida.",
+      "de": "Die Signatur der Nachricht ist ungültig.",
+      "en": "The message signature isn’t valid.",
+      "fr": "La signature du message n'est pas valide.",
+      "it": "La firma del messaggio non è valida.",
+      "pt": "A assinatura da mensagem não é válida."
+    },
+    "La invitación caducó.": {
+      "ca": "La invitació ha caducat.",
+      "de": "Die Einladung ist abgelaufen.",
+      "en": "The invitation expired.",
+      "fr": "L'invitation a expiré.",
+      "it": "L'invito è scaduto.",
+      "pt": "O convite expirou."
+    },
+    "La invitación ha caducado.": {
+      "ca": "La invitació ha caducat.",
+      "de": "Die Einladung ist abgelaufen.",
+      "en": "The invitation has expired.",
+      "fr": "L'invitation a expiré.",
+      "it": "L'invito è scaduto.",
+      "pt": "O convite expirou."
+    },
+    "La invitación ha caducado. Genera un QR nuevo en el Mac.": {
+      "ca": "La invitació ha caducat. Genera un QR nou al Mac.",
+      "de": "Die Einladung ist abgelaufen. Erzeuge auf dem Mac einen neuen QR-Code.",
+      "en": "The invitation has expired. Generate a new QR code on the Mac.",
+      "fr": "L'invitation a expiré. Génère un nouveau QR sur le Mac.",
+      "it": "L'invito è scaduto. Genera un nuovo QR sul Mac.",
+      "pt": "O convite expirou. Gera um QR novo no Mac."
+    },
+    "La pantalla": {
+      "ca": "La pantalla",
+      "de": "Der Bildschirm",
+      "en": "The Screen",
+      "fr": "L'écran",
+      "it": "Lo schermo",
+      "pt": "O ecrã"
+    },
+    "La papelera de %@ está vacía": {
+      "ca": "La paperera de %@ és buida",
+      "de": "Der Papierkorb von %@ ist leer",
+      "en": "The Trash on %@ is empty",
+      "fr": "La corbeille de %@ est vide",
+      "it": "Il Cestino di %@ è vuoto",
+      "pt": "O Lixo de %@ está vazio"
+    },
+    "La papelera está vacía": {
+      "ca": "La paperera és buida",
+      "de": "Der Papierkorb ist leer",
+      "en": "The Trash is empty",
+      "fr": "La corbeille est vide",
+      "it": "Il Cestino è vuoto",
+      "pt": "O Lixo está vazio"
+    },
+    "La presión es lo que de verdad indica si falta memoria: que esté casi llena es normal en macOS.": {
+      "ca": "La pressió és el que de debò indica si falta memòria: que estigui gairebé plena és normal al macOS.",
+      "de": "Ob wirklich Speicher fehlt, zeigt der Speicherdruck: Dass er fast voll ist, ist bei macOS normal.",
+      "en": "Memory pressure is what really tells you if memory is running low: it’s normal on macOS for memory to be nearly full.",
+      "fr": "C'est la pression qui indique vraiment si la mémoire manque : qu'elle soit presque pleine est normal sous macOS.",
+      "it": "È la pressione a indicare davvero se manca memoria: che sia quasi piena è normale in macOS.",
+      "pt": "A pressão é o que realmente indica se falta memória: estar quase cheia é normal no macOS."
+    },
+    "La salida era muy larga: se muestran los primeros 16 KB.": {
+      "ca": "La sortida era molt llarga: es mostren els primers 16 kB.",
+      "de": "Die Ausgabe war sehr lang: Es werden die ersten 16 KB angezeigt.",
+      "en": "The output was very long: showing the first 16 KB.",
+      "fr": "La sortie était très longue : seuls les 16 premiers Ko sont affichés.",
+      "it": "L'output era molto lungo: vengono mostrati i primi 16 KB.",
+      "pt": "A saída era muito longa: são mostrados os primeiros 16 KB."
+    },
+    "Liberable por macOS: %@": {
+      "ca": "Alliberable pel macOS: %@",
+      "de": "Von macOS freigebbar: %@",
+      "en": "Purgeable by macOS: %@",
+      "fr": "Libérable par macOS : %@",
+      "it": "Liberabile da macOS: %@",
+      "pt": "Libertável pelo macOS: %@"
+    },
+    "Liberable por macOS: Nada": {
+      "ca": "Alliberable pel macOS: Res",
+      "de": "Von macOS freigebbar: Nichts",
+      "en": "Purgeable by macOS: None",
+      "fr": "Libérable par macOS : Rien",
+      "it": "Liberabile da macOS: Niente",
+      "pt": "Libertável pelo macOS: Nada"
+    },
+    "Liberados %@": {
+      "ca": "S'han alliberat %@",
+      "de": "%@ freigegeben",
+      "en": "Freed %@",
+      "fr": "%@ libérés",
+      "it": "Liberati %@",
+      "pt": "Libertados %@"
+    },
+    "Liberarás %@ en %@. Lo que hay en esa papelera se borra para siempre.": {
+      "ca": "Alliberaràs %@ a %@. El que hi ha en aquesta paperera s'elimina per sempre.",
+      "de": "Du gibst %@ auf %@ frei. Der Inhalt dieses Papierkorbs wird endgültig gelöscht.",
+      "en": "You’ll free up %@ on %@. Everything in that Trash will be permanently deleted.",
+      "fr": "Tu vas libérer %@ sur %@. Le contenu de cette corbeille sera supprimé définitivement.",
+      "it": "Libererai %@ su %@. Ciò che c'è in quel Cestino viene eliminato per sempre.",
+      "pt": "Vais libertar %@ em %@. O que está nesse Lixo é apagado para sempre."
+    },
+    "Libre: %@": {
+      "ca": "Lliure: %@",
+      "de": "Frei: %@",
+      "en": "Free: %@",
+      "fr": "Libre : %@",
+      "it": "Libero: %@",
+      "pt": "Livre: %@"
+    },
+    "Listo": {
+      "ca": "Fet",
+      "de": "Bereit",
+      "en": "Ready",
+      "fr": "Prêt",
+      "it": "Pronto",
+      "pt": "Pronto"
+    },
+    "Lo que más CPU usa": {
+      "ca": "El que fa servir més CPU",
+      "de": "Höchste CPU-Nutzung",
+      "en": "Top CPU Usage",
+      "fr": "Ce qui utilise le plus de CPU",
+      "it": "Cosa usa più CPU",
+      "pt": "O que usa mais CPU"
+    },
+    "Lo que más memoria usa": {
+      "ca": "El que fa servir més memòria",
+      "de": "Höchste Speichernutzung",
+      "en": "Top Memory Usage",
+      "fr": "Ce qui utilise le plus de mémoire",
+      "it": "Cosa usa più memoria",
+      "pt": "O que usa mais memória"
+    },
+    "Los iPhones ya emparejados usan la dirección que llevaba su QR. Si la cambias, vuelve a emparejarlos.": {
+      "ca": "Els iPhones ja aparellats fan servir l'adreça que duia el seu QR. Si la canvies, torna'ls a aparellar.",
+      "de": "Bereits gekoppelte iPhones verwenden die Adresse aus ihrem QR-Code. Wenn du sie änderst, kopple sie erneut.",
+      "en": "iPhones already paired use the address from their QR code. If you change it, pair them again.",
+      "fr": "Les iPhone déjà jumelés utilisent l'adresse de leur QR. Si tu la modifies, jumelle-les à nouveau.",
+      "it": "Gli iPhone già abbinati usano l'indirizzo contenuto nel loro QR. Se lo cambi, abbinali di nuovo.",
+      "pt": "Os iPhones já emparelhados usam o endereço que vinha no QR. Se o alterares, volta a emparelhá-los."
+    },
+    "Mac Remote": {
+      "ca": "Mac Remote",
+      "de": "Mac Remote",
+      "en": "Mac Remote",
+      "fr": "Mac Remote",
+      "it": "Mac Remote",
+      "pt": "Mac Remote"
+    },
+    "Mac Remote está bloqueado": {
+      "ca": "Mac Remote està bloquejat",
+      "de": "Mac Remote ist gesperrt",
+      "en": "Mac Remote Is Locked",
+      "fr": "Mac Remote est verrouillé",
+      "it": "Mac Remote è bloccato",
+      "pt": "O Mac Remote está bloqueado"
+    },
+    "Mac Remote no tiene permiso para usar el micrófono. Actívalo en Ajustes → Mac Remote.": {
+      "ca": "Mac Remote no té permís per fer servir el micròfon. Activa'l a Configuració → Mac Remote.",
+      "de": "Mac Remote hat keine Berechtigung, das Mikrofon zu verwenden. Aktiviere sie unter Einstellungen → Mac Remote.",
+      "en": "Mac Remote doesn’t have permission to use the microphone. Turn it on in Settings → Mac Remote.",
+      "fr": "Mac Remote n'a pas l'autorisation d'utiliser le micro. Active-la dans Réglages → Mac Remote.",
+      "it": "Mac Remote non ha il permesso di usare il microfono. Attivalo in Impostazioni → Mac Remote.",
+      "pt": "O Mac Remote não tem permissão para usar o microfone. Ativa-a em Definições → Mac Remote."
+    },
+    "Mac Remote quiere instalar el micrófono «Mac Remote (iPhone)».": {
+      "ca": "Mac Remote vol instal·lar el micròfon «Mac Remote (iPhone)».",
+      "de": "Mac Remote möchte das Mikrofon „Mac Remote (iPhone)“ installieren.",
+      "en": "Mac Remote wants to install the “Mac Remote (iPhone)” microphone.",
+      "fr": "Mac Remote veut installer le micro « Mac Remote (iPhone) ».",
+      "it": "Mac Remote vuole installare il microfono «Mac Remote (iPhone)».",
+      "pt": "O Mac Remote quer instalar o microfone «Mac Remote (iPhone)»."
+    },
+    "Mac Remote quiere quitar el micrófono «Mac Remote (iPhone)».": {
+      "ca": "Mac Remote vol treure el micròfon «Mac Remote (iPhone)».",
+      "de": "Mac Remote möchte das Mikrofon „Mac Remote (iPhone)“ entfernen.",
+      "en": "Mac Remote wants to remove the “Mac Remote (iPhone)” microphone.",
+      "fr": "Mac Remote veut supprimer le micro « Mac Remote (iPhone) ».",
+      "it": "Mac Remote vuole rimuovere il microfono «Mac Remote (iPhone)».",
+      "pt": "O Mac Remote quer remover o microfone «Mac Remote (iPhone)»."
+    },
+    "Mac no disponible": {
+      "ca": "Mac no disponible",
+      "de": "Mac nicht verfügbar",
+      "en": "Mac Unavailable",
+      "fr": "Mac non disponible",
+      "it": "Mac non disponibile",
+      "pt": "Mac não disponível"
+    },
+    "Mantener despierto": {
+      "ca": "Mantenir despert",
+      "de": "Wach halten",
+      "en": "Keep Awake",
+      "fr": "Garder éveillé",
+      "it": "Mantieni attivo",
+      "pt": "Manter acordado"
+    },
+    "Mantener el Mac despierto": {
+      "ca": "Mantenir el Mac despert",
+      "de": "Mac wach halten",
+      "en": "Keep the Mac Awake",
+      "fr": "Garder le Mac éveillé",
+      "it": "Mantieni attivo il Mac",
+      "pt": "Manter o Mac acordado"
+    },
+    "Memoria": {
+      "ca": "Memòria",
+      "de": "Speicher",
+      "en": "Memory",
+      "fr": "Mémoire",
+      "it": "Memoria",
+      "pt": "Memória"
+    },
+    "Memoria de apps: %@": {
+      "ca": "Memòria d'apps: %@",
+      "de": "App-Speicher: %@",
+      "en": "App memory: %@",
+      "fr": "Mémoire des apps : %@",
+      "it": "Memoria app: %@",
+      "pt": "Memória de apps: %@"
+    },
+    "Memoria fija: %@": {
+      "ca": "Memòria fixa: %@",
+      "de": "Reservierter Speicher: %@",
+      "en": "Wired memory: %@",
+      "fr": "Mémoire résidente : %@",
+      "it": "Memoria residente: %@",
+      "pt": "Memória fixa: %@"
+    },
+    "Memoria por app": {
+      "ca": "Memòria per app",
+      "de": "Speicher pro App",
+      "en": "Memory by App",
+      "fr": "Mémoire par app",
+      "it": "Memoria per app",
+      "pt": "Memória por app"
+    },
+    "Mensaje repetido descartado.": {
+      "ca": "Missatge repetit descartat.",
+      "de": "Doppelte Nachricht verworfen.",
+      "en": "Duplicate message discarded.",
+      "fr": "Message en double ignoré.",
+      "it": "Messaggio ripetuto scartato.",
+      "pt": "Mensagem repetida descartada."
+    },
+    "Micrófono": {
+      "ca": "Micròfon",
+      "de": "Mikrofon",
+      "en": "Microphone",
+      "fr": "Micro",
+      "it": "Microfono",
+      "pt": "Microfone"
+    },
+    "Micrófono del iPhone": {
+      "ca": "Micròfon de l'iPhone",
+      "de": "iPhone-Mikrofon",
+      "en": "iPhone Microphone",
+      "fr": "Micro de l'iPhone",
+      "it": "Microfono dell'iPhone",
+      "pt": "Microfone do iPhone"
+    },
+    "Micrófono «Mac Remote (iPhone)»": {
+      "ca": "Micròfon «Mac Remote (iPhone)»",
+      "de": "Mikrofon „Mac Remote (iPhone)“",
+      "en": "“Mac Remote (iPhone)” Microphone",
+      "fr": "Micro « Mac Remote (iPhone) »",
+      "it": "Microfono «Mac Remote (iPhone)»",
+      "pt": "Microfone «Mac Remote (iPhone)»"
+    },
+    "Modo tapa cerrada activado": {
+      "ca": "Mode tapa tancada activat",
+      "de": "Deckel-zu-Modus aktiviert",
+      "en": "Closed-lid mode on",
+      "fr": "Mode écran fermé activé",
+      "it": "Modalità coperchio chiuso attiva",
+      "pt": "Modo tampa fechada ativado"
+    },
+    "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada.": {
+      "ca": "Mode tapa tancada activat: no dormirà ni amb la tapa tancada.",
+      "de": "Deckel-zu-Modus aktiviert: Der Mac schläft auch bei geschlossenem Deckel nicht ein.",
+      "en": "Closed-lid mode on: it won’t sleep even with the lid closed.",
+      "fr": "Mode écran fermé activé : il ne se mettra pas en veille, même écran fermé.",
+      "it": "Modalità coperchio chiuso attiva: non andrà in stop nemmeno con il coperchio chiuso.",
+      "pt": "Modo tampa fechada ativado: não entrará em repouso nem com a tampa fechada."
+    },
+    "Modo tapa cerrada desactivado": {
+      "ca": "Mode tapa tancada desactivat",
+      "de": "Deckel-zu-Modus deaktiviert",
+      "en": "Closed-lid mode off",
+      "fr": "Mode écran fermé désactivé",
+      "it": "Modalità coperchio chiuso disattivata",
+      "pt": "Modo tampa fechada desativado"
+    },
+    "Modo tapa cerrada desde el iPhone": {
+      "ca": "Mode tapa tancada des de l'iPhone",
+      "de": "Deckel-zu-Modus vom iPhone aus",
+      "en": "Closed-Lid Mode from iPhone",
+      "fr": "Mode écran fermé depuis l'iPhone",
+      "it": "Modalità coperchio chiuso dall'iPhone",
+      "pt": "Modo tampa fechada a partir do iPhone"
+    },
+    "Mostrar en Finder": {
+      "ca": "Mostrar al Finder",
+      "de": "Im Finder zeigen",
+      "en": "Show in Finder",
+      "fr": "Afficher dans le Finder",
+      "it": "Mostra nel Finder",
+      "pt": "Mostrar no Finder"
+    },
+    "Más opciones": {
+      "ca": "Més opcions",
+      "de": "Weitere Optionen",
+      "en": "More Options",
+      "fr": "Plus d'options",
+      "it": "Altre opzioni",
+      "pt": "Mais opções"
+    },
+    "Más tarde": {
+      "ca": "Més tard",
+      "de": "Später",
+      "en": "Later",
+      "fr": "Plus tard",
+      "it": "Più tardi",
+      "pt": "Mais tarde"
+    },
+    "Ninguno todavía. Empareja tu iPhone con el código QR.": {
+      "ca": "Encara cap. Aparella el teu iPhone amb el codi QR.",
+      "de": "Noch keine. Kopple dein iPhone mit dem QR-Code.",
+      "en": "None yet. Pair your iPhone with the QR code.",
+      "fr": "Aucun pour l'instant. Jumelle ton iPhone avec le code QR.",
+      "it": "Ancora nessuno. Abbina il tuo iPhone con il codice QR.",
+      "pt": "Nenhum ainda. Emparelha o teu iPhone com o código QR."
+    },
+    "No": {
+      "ca": "No",
+      "de": "Nein",
+      "en": "No",
+      "fr": "Non",
+      "it": "No",
+      "pt": "Não"
+    },
+    "No disponible": {
+      "ca": "No disponible",
+      "de": "Nicht verfügbar",
+      "en": "Not Available",
+      "fr": "Non disponible",
+      "it": "Non disponibile",
+      "pt": "Não disponível"
+    },
+    "No hay conexión con el Mac.": {
+      "ca": "No hi ha connexió amb el Mac.",
+      "de": "Keine Verbindung zum Mac.",
+      "en": "No connection to the Mac.",
+      "fr": "Pas de connexion avec le Mac.",
+      "it": "Nessuna connessione con il Mac.",
+      "pt": "Não há conexão com o Mac."
+    },
+    "No se confirmó en el Mac a tiempo.": {
+      "ca": "No s'ha confirmat al Mac a temps.",
+      "de": "Nicht rechtzeitig auf dem Mac bestätigt.",
+      "en": "It wasn’t confirmed on the Mac in time.",
+      "fr": "Aucune confirmation sur le Mac dans les délais.",
+      "it": "Non è stato confermato sul Mac in tempo.",
+      "pt": "Não foi confirmado no Mac a tempo."
+    },
+    "No se encontró el comando": {
+      "ca": "No s'ha trobat l'ordre",
+      "de": "Befehl nicht gefunden",
+      "en": "Command not found",
+      "fr": "Commande introuvable",
+      "it": "Comando non trovato",
+      "pt": "Comando não encontrado"
+    },
+    "No se pudo cambiar el permiso. ¿Cancelaste la contraseña de administrador?": {
+      "ca": "No s'ha pogut canviar el permís. Has cancel·lat la contrasenya d'administrador?",
+      "de": "Die Berechtigung konnte nicht geändert werden. Hast du die Eingabe des Administratorpassworts abgebrochen?",
+      "en": "Couldn’t change the setting. Did you cancel the administrator password?",
+      "fr": "Impossible de modifier l'autorisation. As-tu annulé le mot de passe administrateur ?",
+      "it": "Impossibile cambiare il permesso. Hai annullato la password di amministratore?",
+      "pt": "Não foi possível alterar a permissão. Cancelaste a palavra-passe de administrador?"
+    },
+    "No se pudo capturar el sonido del Mac: %@": {
+      "ca": "No s'ha pogut capturar el so del Mac: %@",
+      "de": "Der Ton des Mac konnte nicht aufgenommen werden: %@",
+      "en": "Couldn’t capture the Mac’s sound: %@",
+      "fr": "Impossible de capturer le son du Mac : %@",
+      "it": "Impossibile acquisire l'audio del Mac: %@",
+      "pt": "Não foi possível captar o som do Mac: %@"
+    },
+    "No se pudo completar": {
+      "ca": "No s'ha pogut completar",
+      "de": "Konnte nicht abgeschlossen werden",
+      "en": "Couldn’t complete",
+      "fr": "Impossible de terminer",
+      "it": "Impossibile completare",
+      "pt": "Não foi possível concluir"
+    },
+    "No se pudo crear la identidad del Mac: %@": {
+      "ca": "No s'ha pogut crear la identitat del Mac: %@",
+      "de": "Die Identität des Mac konnte nicht erstellt werden: %@",
+      "en": "Couldn’t create the Mac’s identity: %@",
+      "fr": "Impossible de créer l'identité du Mac : %@",
+      "it": "Impossibile creare l'identità del Mac: %@",
+      "pt": "Não foi possível criar a identidade do Mac: %@"
+    },
+    "No se pudo ejecutar": {
+      "ca": "No s'ha pogut executar",
+      "de": "Konnte nicht ausgeführt werden",
+      "en": "Couldn’t run",
+      "fr": "Impossible d'exécuter",
+      "it": "Impossibile eseguire",
+      "pt": "Não foi possível executar"
+    },
+    "No se pudo empezar a capturar la pantalla: %@": {
+      "ca": "No s'ha pogut començar a capturar la pantalla: %@",
+      "de": "Die Bildschirmaufnahme konnte nicht gestartet werden: %@",
+      "en": "Couldn’t start capturing the screen: %@",
+      "fr": "Impossible de lancer la capture de l'écran : %@",
+      "it": "Impossibile avviare l'acquisizione dello schermo: %@",
+      "pt": "Não foi possível começar a captar o ecrã: %@"
+    },
+    "No se pudo guardar la clave en el llavero (%lld).": {
+      "ca": "No s'ha pogut desar la clau al clauer (%lld).",
+      "de": "Der Schlüssel konnte nicht im Schlüsselbund gesichert werden (%lld).",
+      "en": "Couldn’t save the key to the keychain (%lld).",
+      "fr": "Impossible d'enregistrer la clé dans le trousseau (%lld).",
+      "it": "Impossibile salvare la chiave nel portachiavi (%lld).",
+      "pt": "Não foi possível guardar a chave no porta-chaves (%lld)."
+    },
+    "No se pudo leer el disco del Mac.": {
+      "ca": "No s'ha pogut llegir el disc del Mac.",
+      "de": "Das Laufwerk des Mac konnte nicht gelesen werden.",
+      "en": "Couldn’t read the Mac’s disk.",
+      "fr": "Impossible de lire le disque du Mac.",
+      "it": "Impossibile leggere il disco del Mac.",
+      "pt": "Não foi possível ler o disco do Mac."
+    },
+    "No se pudo leer la memoria del Mac.": {
+      "ca": "No s'ha pogut llegir la memòria del Mac.",
+      "de": "Der Speicher des Mac konnte nicht gelesen werden.",
+      "en": "Couldn’t read the Mac’s memory.",
+      "fr": "Impossible de lire la mémoire du Mac.",
+      "it": "Impossibile leggere la memoria del Mac.",
+      "pt": "Não foi possível ler a memória do Mac."
+    },
+    "No se pudo preparar la ejecución.": {
+      "ca": "No s'ha pogut preparar l'execució.",
+      "de": "Die Ausführung konnte nicht vorbereitet werden.",
+      "en": "Couldn’t prepare to run.",
+      "fr": "Impossible de préparer l'exécution.",
+      "it": "Impossibile preparare l'esecuzione.",
+      "pt": "Não foi possível preparar a execução."
+    },
+    "No se pudo: %@": {
+      "ca": "No s'ha pogut: %@",
+      "de": "Fehlgeschlagen: %@",
+      "en": "Couldn’t: %@",
+      "fr": "Échec : %@",
+      "it": "Impossibile: %@",
+      "pt": "Não foi possível: %@"
+    },
+    "Nombre de usuario no admitido: %@": {
+      "ca": "Nom d'usuari no admès: %@",
+      "de": "Benutzername nicht unterstützt: %@",
+      "en": "Unsupported user name: %@",
+      "fr": "Nom d'utilisateur non pris en charge : %@",
+      "it": "Nome utente non supportato: %@",
+      "pt": "Nome de utilizador não suportado: %@"
+    },
+    "Normal": {
+      "ca": "Normal",
+      "de": "Normal",
+      "en": "Normal",
+      "fr": "Normal",
+      "it": "Normale",
+      "pt": "Normal"
+    },
+    "Nunca conectado": {
+      "ca": "Mai connectat",
+      "de": "Nie verbunden",
+      "en": "Never connected",
+      "fr": "Jamais connecté",
+      "it": "Mai connesso",
+      "pt": "Nunca conectado"
+    },
+    "Núcleos: %lld": {
+      "ca": "Nuclis: %lld",
+      "de": "Kerne: %lld",
+      "en": "Cores: %lld",
+      "fr": "Cœurs : %lld",
+      "it": "Core: %lld",
+      "pt": "Núcleos: %lld"
+    },
+    "Núcleos: %lld (%lld de rendimiento y %lld de eficiencia)": {
+      "ca": "Nuclis: %lld (%lld de rendiment i %lld d'eficiència)",
+      "de": "Kerne: %lld (%lld Leistungs- und %lld Effizienzkerne)",
+      "en": "Cores: %lld (%lld performance and %lld efficiency)",
+      "fr": "Cœurs : %lld (%lld de performance et %lld d'efficacité)",
+      "it": "Core: %lld (%lld di prestazioni e %lld di efficienza)",
+      "pt": "Núcleos: %lld (%lld de desempenho e %lld de eficiência)"
+    },
+    "Ocultar teclado": {
+      "ca": "Amagar el teclat",
+      "de": "Tastatur ausblenden",
+      "en": "Hide Keyboard",
+      "fr": "Masquer le clavier",
+      "it": "Nascondi tastiera",
+      "pt": "Ocultar teclado"
+    },
+    "Ocupación: %@": {
+      "ca": "Ocupació: %@",
+      "de": "Belegung: %@",
+      "en": "Used: %@",
+      "fr": "Occupation : %@",
+      "it": "Occupazione: %@",
+      "pt": "Ocupação: %@"
+    },
+    "Olvidar": {
+      "ca": "Oblidar",
+      "de": "Vergessen",
+      "en": "Forget",
+      "fr": "Oublier",
+      "it": "Dimentica",
+      "pt": "Esquecer"
+    },
+    "Olvidar este Mac": {
+      "ca": "Oblidar aquest Mac",
+      "de": "Diesen Mac vergessen",
+      "en": "Forget This Mac",
+      "fr": "Oublier ce Mac",
+      "it": "Dimentica questo Mac",
+      "pt": "Esquecer este Mac"
+    },
+    "Opciones del resultado": {
+      "ca": "Opcions del resultat",
+      "de": "Ergebnisoptionen",
+      "en": "Result Options",
+      "fr": "Options du résultat",
+      "it": "Opzioni del risultato",
+      "pt": "Opções do resultado"
+    },
+    "Oyendo el sonido": {
+      "ca": "Escoltant el so",
+      "de": "Hört den Ton",
+      "en": "Hearing sound",
+      "fr": "Écoute le son",
+      "it": "Stai ascoltando l'audio",
+      "pt": "A ouvir o som"
+    },
+    "Oír el Mac": {
+      "ca": "Escoltar el Mac",
+      "de": "Mac hören",
+      "en": "Hear the Mac",
+      "fr": "Écouter le Mac",
+      "it": "Ascolta il Mac",
+      "pt": "Ouvir o Mac"
+    },
+    "Pantalla": {
+      "ca": "Pantalla",
+      "de": "Bildschirm",
+      "en": "Display",
+      "fr": "Écran",
+      "it": "Schermo",
+      "pt": "Ecrã"
+    },
+    "Pantalla %lld": {
+      "ca": "Pantalla %lld",
+      "de": "Bildschirm %lld",
+      "en": "Display %lld",
+      "fr": "Écran %lld",
+      "it": "Schermo %lld",
+      "pt": "Ecrã %lld"
+    },
+    "Pantalla apagada": {
+      "ca": "Pantalla apagada",
+      "de": "Bildschirm aus",
+      "en": "Display Off",
+      "fr": "Écran éteint",
+      "it": "Schermo spento",
+      "pt": "Ecrã desligado"
+    },
+    "Pantalla bloqueada": {
+      "ca": "Pantalla bloquejada",
+      "de": "Bildschirm gesperrt",
+      "en": "Screen Locked",
+      "fr": "Écran verrouillé",
+      "it": "Schermo bloccato",
+      "pt": "Ecrã bloqueado"
+    },
+    "Pantalla del Mac": {
+      "ca": "Pantalla del Mac",
+      "de": "Mac-Bildschirm",
+      "en": "Mac Screen",
+      "fr": "Écran du Mac",
+      "it": "Schermo del Mac",
+      "pt": "Ecrã do Mac"
+    },
+    "Pantalla integrada": {
+      "ca": "Pantalla integrada",
+      "de": "Integrierter Bildschirm",
+      "en": "Built-in Display",
+      "fr": "Écran intégré",
+      "it": "Schermo integrato",
+      "pt": "Ecrã integrado"
+    },
+    "Papelera: %@": {
+      "ca": "Paperera: %@",
+      "de": "Papierkorb: %@",
+      "en": "Trash: %@",
+      "fr": "Corbeille : %@",
+      "it": "Cestino: %@",
+      "pt": "Lixo: %@"
+    },
+    "Papelera: Vacía": {
+      "ca": "Paperera: Buida",
+      "de": "Papierkorb: Leer",
+      "en": "Trash: Empty",
+      "fr": "Corbeille : Vide",
+      "it": "Cestino: Vuoto",
+      "pt": "Lixo: Vazio"
+    },
+    "Para hablar en una llamada del Mac (Teams, Zoom, FaceTime…) con el micrófono del iPhone o de tus AirPods. En la app de la llamada, elige «Mac Remote (iPhone)» como micrófono.": {
+      "ca": "Per parlar en una trucada del Mac (Teams, Zoom, FaceTime…) amb el micròfon de l'iPhone o dels teus AirPods. A l'app de la trucada, tria «Mac Remote (iPhone)» com a micròfon.",
+      "de": "Um in einem Anruf auf dem Mac (Teams, Zoom, FaceTime …) mit dem Mikrofon des iPhone oder deiner AirPods zu sprechen. Wähle in der Anruf-App „Mac Remote (iPhone)“ als Mikrofon.",
+      "en": "To talk on a Mac call (Teams, Zoom, FaceTime…) using the microphone on your iPhone or AirPods. In the calling app, choose “Mac Remote (iPhone)” as the microphone.",
+      "fr": "Pour parler lors d'un appel sur le Mac (Teams, Zoom, FaceTime…) avec le micro de l'iPhone ou de tes AirPods. Dans l'app de l'appel, choisis « Mac Remote (iPhone) » comme micro.",
+      "it": "Per parlare in una chiamata sul Mac (Teams, Zoom, FaceTime…) con il microfono dell'iPhone o dei tuoi AirPods. Nell'app della chiamata, scegli «Mac Remote (iPhone)» come microfono.",
+      "pt": "Para falar numa chamada no Mac (Teams, Zoom, FaceTime…) com o microfone do iPhone ou dos teus AirPods. Na app da chamada, escolhe «Mac Remote (iPhone)» como microfone."
+    },
+    "Pegar enlace de emparejamiento": {
+      "ca": "Enganxar l'enllaç d'aparellament",
+      "de": "Kopplungslink einsetzen",
+      "en": "Paste Pairing Link",
+      "fr": "Coller le lien de jumelage",
+      "it": "Incolla link di abbinamento",
+      "pt": "Colar link de emparelhamento"
+    },
+    "Permiso de Accesibilidad. Activa «Mac Remote» en la lista (macOS pedirá tu contraseña o Touch ID). Si no aparece, pulsa + y elige Mac Remote en Aplicaciones.": {
+      "ca": "Permís d'Accessibilitat. Activa «Mac Remote» a la llista (el macOS et demanarà la contrasenya o el Touch ID). Si no hi surt, prem + i tria Mac Remote a Aplicacions.",
+      "de": "Bedienungshilfen-Berechtigung. Aktiviere „Mac Remote“ in der Liste (macOS fragt nach deinem Passwort oder Touch ID). Falls es fehlt, klicke auf + und wähle Mac Remote im Ordner „Programme“ aus.",
+      "en": "Accessibility permission. Turn on “Mac Remote” in the list (macOS will ask for your password or Touch ID). If it’s not listed, click + and choose Mac Remote in Applications.",
+      "fr": "Autorisation Accessibilité. Active « Mac Remote » dans la liste (macOS demandera ton mot de passe ou Touch ID). S'il n'apparaît pas, clique sur + et choisis Mac Remote dans Applications.",
+      "it": "Permesso di Accessibilità. Attiva «Mac Remote» nell'elenco (macOS chiederà la tua password o Touch ID). Se non compare, premi + e scegli Mac Remote in Applicazioni.",
+      "pt": "Permissão de Acessibilidade. Ativa «Mac Remote» na lista (o macOS vai pedir a tua palavra-passe ou o Touch ID). Se não aparecer, clica em + e escolhe Mac Remote em Aplicações."
+    },
+    "Permiso de Grabación de pantalla. Activa «Mac Remote» en la lista. Cuando macOS lo pida, elige «Salir y volver a abrir».": {
+      "ca": "Permís de Gravació de pantalla. Activa «Mac Remote» a la llista. Quan el macOS t'ho demani, tria «Sortir i tornar a obrir».",
+      "de": "Berechtigung für die Bildschirmaufnahme. Aktiviere „Mac Remote“ in der Liste. Wenn macOS fragt, wähle „Beenden & erneut öffnen“.",
+      "en": "Screen Recording permission. Turn on “Mac Remote” in the list. When macOS asks, choose “Quit & Reopen”.",
+      "fr": "Autorisation Enregistrement de l'écran. Active « Mac Remote » dans la liste. Quand macOS le demande, choisis « Quitter et rouvrir ».",
+      "it": "Permesso di Registrazione schermo. Attiva «Mac Remote» nell'elenco. Quando macOS lo chiede, scegli «Esci e riapri».",
+      "pt": "Permissão de Gravação de ecrã. Ativa «Mac Remote» na lista. Quando o macOS pedir, escolhe «Sair e voltar a abrir»."
+    },
+    "Permisos": {
+      "ca": "Permisos",
+      "de": "Berechtigungen",
+      "en": "Permissions",
+      "fr": "Autorisations",
+      "it": "Permessi",
+      "pt": "Permissões"
+    },
+    "Permisos del Mac": {
+      "ca": "Permisos del Mac",
+      "de": "Mac-Berechtigungen",
+      "en": "Mac Permissions",
+      "fr": "Autorisations du Mac",
+      "it": "Permessi del Mac",
+      "pt": "Permissões do Mac"
+    },
+    "Permisos para ver el Mac": {
+      "ca": "Permisos per veure el Mac",
+      "de": "Berechtigungen zum Ansehen des Mac",
+      "en": "Permissions to View the Mac",
+      "fr": "Autorisations pour voir le Mac",
+      "it": "Permessi per vedere il Mac",
+      "pt": "Permissões para ver o Mac"
+    },
+    "Permitido. Ahora mismo, apagado: enciéndelo desde el iPhone.": {
+      "ca": "Permès. Ara mateix, desactivat: activa'l des de l'iPhone.",
+      "de": "Erlaubt. Gerade aus: Schalte ihn vom iPhone aus ein.",
+      "en": "Allowed. Currently off: turn it on from the iPhone.",
+      "fr": "Autorisé. Désactivé pour le moment : active-le depuis l'iPhone.",
+      "it": "Consentito. In questo momento è disattivato: attivalo dall'iPhone.",
+      "pt": "Permitido. Neste momento, desligado: liga-o a partir do iPhone."
+    },
+    "Permitir": {
+      "ca": "Permetre",
+      "de": "Erlauben",
+      "en": "Allow",
+      "fr": "Autoriser",
+      "it": "Consenti",
+      "pt": "Permitir"
+    },
+    "Permitir ver la pantalla…": {
+      "ca": "Permetre veure la pantalla…",
+      "de": "Bildschirmansicht erlauben …",
+      "en": "Allow Screen Viewing…",
+      "fr": "Autoriser l'affichage de l'écran…",
+      "it": "Consenti di vedere lo schermo…",
+      "pt": "Permitir ver o ecrã…"
+    },
+    "Permitir…": {
+      "ca": "Permetre…",
+      "de": "Erlauben …",
+      "en": "Allow…",
+      "fr": "Autoriser…",
+      "it": "Consenti…",
+      "pt": "Permitir…"
+    },
+    "Por %@. Sigue con el iPhone bloqueado.": {
+      "ca": "Per %@. Continua amb l'iPhone bloquejat.",
+      "de": "Für %@. Läuft weiter, auch wenn das iPhone gesperrt ist.",
+      "en": "For %@. Keeps going with the iPhone locked.",
+      "fr": "Pour %@. Continue même avec l'iPhone verrouillé.",
+      "it": "Per %@. Continua anche con l'iPhone bloccato.",
+      "pt": "Durante %@. Continua com o iPhone bloqueado."
+    },
+    "Prepara el Mac": {
+      "ca": "Prepara el Mac",
+      "de": "Mac vorbereiten",
+      "en": "Set Up the Mac",
+      "fr": "Prépare le Mac",
+      "it": "Prepara il Mac",
+      "pt": "Prepara o Mac"
+    },
+    "Prepara el Mac para verlo desde el iPhone": {
+      "ca": "Prepara el Mac per veure'l des de l'iPhone",
+      "de": "Mac für die Ansicht vom iPhone vorbereiten",
+      "en": "Set up the Mac to view it from your iPhone",
+      "fr": "Prépare le Mac pour le voir depuis l'iPhone",
+      "it": "Prepara il Mac per vederlo dall'iPhone",
+      "pt": "Prepara o Mac para o veres a partir do iPhone"
+    },
+    "Presión de memoria: %@": {
+      "ca": "Pressió de memòria: %@",
+      "de": "Speicherdruck: %@",
+      "en": "Memory pressure: %@",
+      "fr": "Pression sur la mémoire : %@",
+      "it": "Pressione memoria: %@",
+      "pt": "Pressão da memória: %@"
+    },
+    "Procesador: %@": {
+      "ca": "Processador: %@",
+      "de": "Prozessor: %@",
+      "en": "Processor: %@",
+      "fr": "Processeur : %@",
+      "it": "Processore: %@",
+      "pt": "Processador: %@"
+    },
+    "Proceso": {
+      "ca": "Procés",
+      "de": "Prozess",
+      "en": "Process",
+      "fr": "Processus",
+      "it": "Processo",
+      "pt": "Processo"
+    },
+    "Procesos": {
+      "ca": "Processos",
+      "de": "Prozesse",
+      "en": "Processes",
+      "fr": "Processus",
+      "it": "Processi",
+      "pt": "Processos"
+    },
+    "Procesos: %@": {
+      "ca": "Processos: %@",
+      "de": "Prozesse: %@",
+      "en": "Processes: %@",
+      "fr": "Processus : %@",
+      "it": "Processi: %@",
+      "pt": "Processos: %@"
+    },
+    "Pulsa «Permitir» en el Mac solo si muestra este mismo código.": {
+      "ca": "Prem «Permetre» al Mac només si mostra aquest mateix codi.",
+      "de": "Klicke auf dem Mac nur auf „Erlauben“, wenn er genau diesen Code anzeigt.",
+      "en": "Click “Allow” on the Mac only if it shows this same code.",
+      "fr": "Clique sur « Autoriser » sur le Mac uniquement s'il affiche ce même code.",
+      "it": "Premi «Consenti» sul Mac solo se mostra lo stesso codice.",
+      "pt": "Clica em «Permitir» no Mac só se mostrar este mesmo código."
+    },
+    "Quedan %lld h %lld min": {
+      "ca": "Queden %lld h %lld min",
+      "de": "Noch %lld Std. %lld Min.",
+      "en": "%lld h %lld min remaining",
+      "fr": "%lld h %lld min restantes",
+      "it": "Restano %lld h %lld min",
+      "pt": "Faltam %lld h %lld min"
+    },
+    "Quita el permiso guardado (puede ser de una versión anterior de la app) y lo vuelve a pedir.": {
+      "ca": "Treu el permís desat (pot ser d'una versió anterior de l'app) i el torna a demanar.",
+      "de": "Entfernt die gespeicherte Berechtigung (sie kann von einer älteren App-Version stammen) und fragt sie erneut an.",
+      "en": "Removes the saved permission (it may be from an earlier version of the app) and asks for it again.",
+      "fr": "Supprime l'autorisation enregistrée (elle peut venir d'une ancienne version de l'app) et la redemande.",
+      "it": "Rimuove il permesso salvato (può essere di una versione precedente dell'app) e lo richiede di nuovo.",
+      "pt": "Remove a permissão guardada (pode ser de uma versão anterior da app) e volta a pedi-la."
+    },
+    "Quitar": {
+      "ca": "Treure",
+      "de": "Entfernen",
+      "en": "Remove",
+      "fr": "Supprimer",
+      "it": "Rimuovi",
+      "pt": "Remover"
+    },
+    "Quitar acceso a este iPhone": {
+      "ca": "Treure l'accés a aquest iPhone",
+      "de": "Zugriff für dieses iPhone entfernen",
+      "en": "Remove Access for This iPhone",
+      "fr": "Retirer l'accès à cet iPhone",
+      "it": "Revoca l'accesso a questo iPhone",
+      "pt": "Remover acesso a este iPhone"
+    },
+    "Quitar zoom": {
+      "ca": "Treure el zoom",
+      "de": "Zoom zurücksetzen",
+      "en": "Reset Zoom",
+      "fr": "Annuler le zoom",
+      "it": "Rimuovi zoom",
+      "pt": "Tirar zoom"
+    },
+    "Rechazar": {
+      "ca": "Rebutjar",
+      "de": "Ablehnen",
+      "en": "Decline",
+      "fr": "Refuser",
+      "it": "Rifiuta",
+      "pt": "Rejeitar"
+    },
+    "Reiniciando el Mac…": {
+      "ca": "Reiniciant el Mac…",
+      "de": "Mac wird neu gestartet …",
+      "en": "Restarting the Mac…",
+      "fr": "Redémarrage du Mac…",
+      "it": "Riavvio del Mac…",
+      "pt": "A reiniciar o Mac…"
+    },
+    "Reiniciar": {
+      "ca": "Reiniciar",
+      "de": "Neustarten",
+      "en": "Restart",
+      "fr": "Redémarrer",
+      "it": "Riavvia",
+      "pt": "Reiniciar"
+    },
+    "Reiniciar desde el iPhone": {
+      "ca": "Reiniciar des de l'iPhone",
+      "de": "Vom iPhone aus neu starten",
+      "en": "Restart from iPhone",
+      "fr": "Redémarrer depuis l'iPhone",
+      "it": "Riavvia dall'iPhone",
+      "pt": "Reiniciar a partir do iPhone"
+    },
+    "Reintentar": {
+      "ca": "Tornar-ho a provar",
+      "de": "Wiederholen",
+      "en": "Retry",
+      "fr": "Réessayer",
+      "it": "Riprova",
+      "pt": "Tentar novamente"
+    },
+    "Reparar": {
+      "ca": "Reparar",
+      "de": "Reparieren",
+      "en": "Repair",
+      "fr": "Réparer",
+      "it": "Ripara",
+      "pt": "Reparar"
+    },
+    "Respuesta inesperada del Mac.": {
+      "ca": "Resposta inesperada del Mac.",
+      "de": "Unerwartete Antwort vom Mac.",
+      "en": "Unexpected response from the Mac.",
+      "fr": "Réponse inattendue du Mac.",
+      "it": "Risposta inattesa dal Mac.",
+      "pt": "Resposta inesperada do Mac."
+    },
+    "Resultado": {
+      "ca": "Resultat",
+      "de": "Ergebnis",
+      "en": "Result",
+      "fr": "Résultat",
+      "it": "Risultato",
+      "pt": "Resultado"
+    },
+    "Revisar": {
+      "ca": "Revisar",
+      "de": "Überprüfen",
+      "en": "Review",
+      "fr": "Vérifier",
+      "it": "Controlla",
+      "pt": "Verificar"
+    },
+    "SSD externo": {
+      "ca": "SSD extern",
+      "de": "Externe SSD",
+      "en": "External SSD",
+      "fr": "SSD externe",
+      "it": "SSD esterno",
+      "pt": "SSD externo"
+    },
+    "SSD interno": {
+      "ca": "SSD intern",
+      "de": "Interne SSD",
+      "en": "Internal SSD",
+      "fr": "SSD interne",
+      "it": "SSD interno",
+      "pt": "SSD interno"
+    },
+    "Salir de Mac Remote": {
+      "ca": "Sortir de Mac Remote",
+      "de": "Mac Remote beenden",
+      "en": "Quit Mac Remote",
+      "fr": "Quitter Mac Remote",
+      "it": "Esci da Mac Remote",
+      "pt": "Sair do Mac Remote"
+    },
+    "Salud: %@ de la capacidad original": {
+      "ca": "Salut: %@ de la capacitat original",
+      "de": "Batteriezustand: %@ der ursprünglichen Kapazität",
+      "en": "Health: %@ of original capacity",
+      "fr": "Santé : %@ de la capacité d'origine",
+      "it": "Salute: %@ della capacità originale",
+      "pt": "Saúde: %@ da capacidade original"
+    },
+    "Se abrirá en el Mac una ventana que te guía paso a paso.": {
+      "ca": "S'obrirà al Mac una finestra que et guia pas a pas.",
+      "de": "Auf dem Mac öffnet sich ein Fenster, das dich Schritt für Schritt anleitet.",
+      "en": "A window will open on the Mac to guide you step by step.",
+      "fr": "Une fenêtre s'ouvrira sur le Mac pour te guider pas à pas.",
+      "it": "Sul Mac si aprirà una finestra che ti guida passo passo.",
+      "pt": "Vai abrir-se no Mac uma janela que te guia passo a passo."
+    },
+    "Se cerrarán las apps abiertas. Mac Remote volverá al iniciarse sesión: solo si el Mac tiene activado el inicio de sesión automático; si no, alguien tendrá que hacerlo delante.": {
+      "ca": "Es tancaran les apps obertes. Mac Remote tornarà en iniciar-se la sessió: només si el Mac té activat l'inici de sessió automàtic; si no, algú l'haurà d'iniciar davant seu.",
+      "de": "Geöffnete Apps werden beendet. Mac Remote startet nach der Anmeldung wieder – aber nur, wenn auf dem Mac die automatische Anmeldung aktiviert ist; andernfalls muss sich jemand direkt am Mac anmelden.",
+      "en": "Open apps will quit. Mac Remote will come back at login only if the Mac has automatic login turned on; otherwise, someone will need to log in at the Mac.",
+      "fr": "Les apps ouvertes seront fermées. Mac Remote reviendra à l'ouverture de session, mais seulement si l'ouverture de session automatique est activée sur le Mac ; sinon, quelqu'un devra la faire devant lui.",
+      "it": "Le app aperte verranno chiuse. Mac Remote tornerà al login: solo se il Mac ha il login automatico attivo; altrimenti qualcuno dovrà farlo davanti al Mac.",
+      "pt": "As apps abertas serão fechadas. O Mac Remote volta ao iniciar sessão: só se o Mac tiver o início de sessão automático ativado; caso contrário, alguém terá de o fazer à frente dele."
+    },
+    "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro).": {
+      "ca": "Es tancaran les apps obertes. Potser no t'hi podràs tornar a connectar fins que algú iniciï la sessió davant del Mac (amb el FileVault, segur).",
+      "de": "Geöffnete Apps werden beendet. Möglicherweise kannst du dich erst wieder verbinden, wenn sich jemand direkt am Mac anmeldet (mit FileVault auf jeden Fall).",
+      "en": "Open apps will quit. You may not be able to reconnect until someone logs in at the Mac (with FileVault, you definitely won’t).",
+      "fr": "Les apps ouvertes seront fermées. Tu ne pourras peut-être pas te reconnecter tant que quelqu'un n'aura pas ouvert de session devant le Mac (c'est sûr avec FileVault).",
+      "it": "Le app aperte verranno chiuse. Potresti non riuscire a riconnetterti finché qualcuno non effettua il login davanti al Mac (con FileVault, di sicuro).",
+      "pt": "As apps abertas serão fechadas. Pode ser que não te consigas voltar a conectar até alguém iniciar sessão à frente do Mac (com FileVault, de certeza)."
+    },
+    "Se dejó de compartir el sonido desde el Mac.": {
+      "ca": "S'ha deixat de compartir el so des del Mac.",
+      "de": "Die Tonfreigabe wurde am Mac beendet.",
+      "en": "Sound sharing was stopped from the Mac.",
+      "fr": "Le partage du son a été arrêté depuis le Mac.",
+      "it": "La condivisione dell'audio è stata interrotta dal Mac.",
+      "pt": "O som deixou de ser partilhado a partir do Mac."
+    },
+    "Se dejó de compartir la pantalla desde el Mac.": {
+      "ca": "S'ha deixat de compartir la pantalla des del Mac.",
+      "de": "Die Bildschirmfreigabe wurde am Mac beendet.",
+      "en": "Screen sharing was stopped from the Mac.",
+      "fr": "Le partage de l'écran a été arrêté depuis le Mac.",
+      "it": "La condivisione dello schermo è stata interrotta dal Mac.",
+      "pt": "O ecrã deixou de ser partilhado a partir do Mac."
+    },
+    "Se ejecutará en el Mac.": {
+      "ca": "S'executarà al Mac.",
+      "de": "Wird auf dem Mac ausgeführt.",
+      "en": "It will run on the Mac.",
+      "fr": "Sera exécuté sur le Mac.",
+      "it": "Verrà eseguito sul Mac.",
+      "pt": "Vai ser executado no Mac."
+    },
+    "Se instala como un controlador de audio del Mac (igual que los de Zoom o Loopback) y macOS pide tu contraseña una vez. Al instalarlo o quitarlo, el sonido del Mac se corta un segundo.": {
+      "ca": "S'instal·la com un controlador d'àudio del Mac (igual que els de Zoom o Loopback) i el macOS et demana la contrasenya un cop. En instal·lar-lo o treure'l, el so del Mac es talla un segon.",
+      "de": "Wird als Audiotreiber des Mac installiert (wie die von Zoom oder Loopback), und macOS fragt einmal nach deinem Passwort. Beim Installieren oder Entfernen setzt der Ton des Mac für eine Sekunde aus.",
+      "en": "It installs as a Mac audio driver (like the ones from Zoom or Loopback), and macOS asks for your password once. When you install or remove it, the Mac’s sound cuts out for a second.",
+      "fr": "Il s'installe comme un pilote audio du Mac (comme ceux de Zoom ou Loopback) et macOS demande ton mot de passe une fois. Pendant l'installation ou la suppression, le son du Mac se coupe une seconde.",
+      "it": "Si installa come driver audio del Mac (come quelli di Zoom o Loopback) e macOS chiede la tua password una volta. Durante l'installazione o la rimozione, l'audio del Mac si interrompe per un secondo.",
+      "pt": "É instalado como um controlador de áudio do Mac (tal como os do Zoom ou do Loopback) e o macOS pede a tua palavra-passe uma vez. Ao instalá-lo ou removê-lo, o som do Mac corta-se durante um segundo."
+    },
+    "Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar.": {
+      "ca": "S'ha instal·lat, però el macOS no ha carregat el micròfon. Reinicia el Mac i torna-ho a provar.",
+      "de": "Installiert, aber macOS hat das Mikrofon nicht geladen. Starte den Mac neu und versuche es noch einmal.",
+      "en": "It was installed, but macOS hasn’t loaded the microphone. Restart the Mac and try again.",
+      "fr": "Installé, mais macOS n'a pas chargé le micro. Redémarre le Mac et réessaie.",
+      "it": "È stato installato, ma macOS non ha caricato il microfono. Riavvia il Mac e riprova.",
+      "pt": "Foi instalado, mas o macOS não carregou o microfone. Reinicia o Mac e tenta outra vez."
+    },
+    "Se rechazó en el Mac.": {
+      "ca": "S'ha rebutjat al Mac.",
+      "de": "Auf dem Mac abgelehnt.",
+      "en": "It was declined on the Mac.",
+      "fr": "Refusé sur le Mac.",
+      "it": "Rifiutato sul Mac.",
+      "pt": "Foi rejeitado no Mac."
+    },
+    "Se recomienda revisión": {
+      "ca": "Es recomana revisió",
+      "de": "Service empfohlen",
+      "en": "Service recommended",
+      "fr": "Réparation recommandée",
+      "it": "Assistenza consigliata",
+      "pt": "Recomenda-se revisão"
+    },
+    "Servidor de enlace": {
+      "ca": "Servidor d'enllaç",
+      "de": "Verbindungsserver",
+      "en": "Signaling Server",
+      "fr": "Serveur de signalisation",
+      "it": "Server di collegamento",
+      "pt": "Servidor de ligação"
+    },
+    "Servidor: %@": {
+      "ca": "Servidor: %@",
+      "de": "Server: %@",
+      "en": "Server: %@",
+      "fr": "Serveur : %@",
+      "it": "Server: %@",
+      "pt": "Servidor: %@"
+    },
+    "Servidor: %@\n\nHas abierto un enlace de emparejamiento desde fuera de la app. Acéptalo solo si lo acabas de generar tú en tu Mac: pasará a ser el Mac que controlas.": {
+      "ca": "Servidor: %@\n\nHas obert un enllaç d'aparellament des de fora de l'app. Accepta'l només si l'acabes de generar tu al teu Mac: passarà a ser el Mac que controles.",
+      "de": "Server: %@\n\nDu hast einen Kopplungslink von außerhalb der App geöffnet. Akzeptiere ihn nur, wenn du ihn gerade selbst auf deinem Mac erzeugt hast: Er wird dann der Mac, den du steuerst.",
+      "en": "Server: %@\n\nYou opened a pairing link from outside the app. Only accept it if you just generated it on your Mac: it will become the Mac you control.",
+      "fr": "Serveur : %@\n\nTu as ouvert un lien de jumelage depuis l'extérieur de l'app. Accepte-le seulement si tu viens de le générer toi-même sur ton Mac : il deviendra le Mac que tu contrôles.",
+      "it": "Server: %@\n\nHai aperto un link di abbinamento dall'esterno dell'app. Accettalo solo se l'hai appena generato tu sul tuo Mac: diventerà il Mac che controlli.",
+      "pt": "Servidor: %@\n\nAbriste um link de emparelhamento de fora da app. Aceita-o só se o acabaste de gerar no teu Mac: passará a ser o Mac que controlas."
+    },
+    "Sin conectar": {
+      "ca": "Sense connectar",
+      "de": "Nicht verbunden",
+      "en": "Not Connected",
+      "fr": "Non connecté",
+      "it": "Non connesso",
+      "pt": "Não conectado"
+    },
+    "Sin conexión con el servidor": {
+      "ca": "Sense connexió amb el servidor",
+      "de": "Keine Verbindung zum Server",
+      "en": "No connection to the server",
+      "fr": "Pas de connexion au serveur",
+      "it": "Nessuna connessione con il server",
+      "pt": "Sem conexão com o servidor"
+    },
+    "Sin permiso para ejecutarlo": {
+      "ca": "Sense permís per executar-ho",
+      "de": "Keine Berechtigung zum Ausführen",
+      "en": "No permission to run it",
+      "fr": "Pas l'autorisation de l'exécuter",
+      "it": "Nessun permesso per eseguirlo",
+      "pt": "Sem permissão para o executar"
+    },
+    "Sin salida.": {
+      "ca": "Sense sortida.",
+      "de": "Keine Ausgabe.",
+      "en": "No output.",
+      "fr": "Aucune sortie.",
+      "it": "Nessun output.",
+      "pt": "Sem saída."
+    },
+    "Sin usar: %@": {
+      "ca": "Sense utilitzar: %@",
+      "de": "Ungenutzt: %@",
+      "en": "Unused: %@",
+      "fr": "Inutilisée : %@",
+      "it": "Inutilizzata: %@",
+      "pt": "Não usada: %@"
+    },
+    "Solo ver · Arreglar": {
+      "ca": "Només veure · Arreglar",
+      "de": "Nur ansehen · Beheben",
+      "en": "View Only · Fix",
+      "fr": "Afficher seulement · Réparer",
+      "it": "Solo visualizzazione · Risolvi",
+      "pt": "Só ver · Corrigir"
+    },
+    "Swap usado: %@ de %@": {
+      "ca": "Intercanvi utilitzat: %@ de %@",
+      "de": "Verwendeter Swap: %@ von %@",
+      "en": "Swap used: %@ of %@",
+      "fr": "Swap utilisé : %@ sur %@",
+      "it": "Swap usato: %@ di %@",
+      "pt": "Swap usado: %@ de %@"
+    },
+    "Swap usado: Nada": {
+      "ca": "Intercanvi utilitzat: Res",
+      "de": "Verwendeter Swap: Nichts",
+      "en": "Swap used: None",
+      "fr": "Swap utilisé : Rien",
+      "it": "Swap usato: Niente",
+      "pt": "Swap usado: Nada"
+    },
+    "Sí": {
+      "ca": "Sí",
+      "de": "Ja",
+      "en": "Yes",
+      "fr": "Oui",
+      "it": "Sì",
+      "pt": "Sim"
+    },
+    "Tapa cerrada": {
+      "ca": "Tapa tancada",
+      "de": "Deckel zu",
+      "en": "Lid Closed",
+      "fr": "Écran fermé",
+      "it": "Coperchio chiuso",
+      "pt": "Tampa fechada"
+    },
+    "Tapa cerrada (experimental)": {
+      "ca": "Tapa tancada (experimental)",
+      "de": "Deckel zu (experimentell)",
+      "en": "Lid Closed (Experimental)",
+      "fr": "Écran fermé (expérimental)",
+      "it": "Coperchio chiuso (sperimentale)",
+      "pt": "Tampa fechada (experimental)"
+    },
+    "Tardó demasiado y se detuvo": {
+      "ca": "Ha trigat massa i s'ha aturat",
+      "de": "Hat zu lange gedauert und wurde gestoppt",
+      "en": "Took too long and was stopped",
+      "fr": "Trop long, arrêté",
+      "it": "Ci ha messo troppo ed è stato interrotto",
+      "pt": "Demorou demasiado e foi interrompido"
+    },
+    "Teclado": {
+      "ca": "Teclat",
+      "de": "Tastatur",
+      "en": "Keyboard",
+      "fr": "Clavier",
+      "it": "Tastiera",
+      "pt": "Teclado"
+    },
+    "Temperatura: %@": {
+      "ca": "Temperatura: %@",
+      "de": "Temperatur: %@",
+      "en": "Temperature: %@",
+      "fr": "Température : %@",
+      "it": "Temperatura: %@",
+      "pt": "Temperatura: %@"
+    },
+    "Temperatura: %@ (máx. %@)": {
+      "ca": "Temperatura: %@ (màx. %@)",
+      "de": "Temperatur: %@ (max. %@)",
+      "en": "Temperature: %@ (max %@)",
+      "fr": "Température : %@ (max. %@)",
+      "it": "Temperatura: %@ (max %@)",
+      "pt": "Temperatura: %@ (máx. %@)"
+    },
+    "Temperatura: %@ °C": {
+      "ca": "Temperatura: %@ °C",
+      "de": "Temperatur: %@ °C",
+      "en": "Temperature: %@ °C",
+      "fr": "Température : %@ °C",
+      "it": "Temperatura: %@ °C",
+      "pt": "Temperatura: %@ °C"
+    },
+    "Templado": {
+      "ca": "Tebi",
+      "de": "Warm",
+      "en": "Warm",
+      "fr": "Tiède",
+      "it": "Tiepido",
+      "pt": "Morno"
+    },
+    "Tendrás que volver a escanear el código QR para conectarte. Si el Mac está encendido, también dejará de aceptar este iPhone; si no, bórralo luego desde su menú.": {
+      "ca": "Hauràs de tornar a escanejar el codi QR per connectar-te. Si el Mac està encès, també deixarà d'acceptar aquest iPhone; si no, elimina'l després des del seu menú.",
+      "de": "Du musst den QR-Code erneut scannen, um dich zu verbinden. Ist der Mac eingeschaltet, akzeptiert er dieses iPhone ebenfalls nicht mehr; andernfalls entferne es später über sein Menü.",
+      "en": "You’ll need to scan the QR code again to connect. If the Mac is on, it will also stop accepting this iPhone; if not, remove it later from its menu.",
+      "fr": "Tu devras scanner à nouveau le code QR pour te connecter. Si le Mac est allumé, il n'acceptera plus cet iPhone non plus ; sinon, supprime-le ensuite depuis son menu.",
+      "it": "Dovrai scansionare di nuovo il codice QR per connetterti. Se il Mac è acceso, smetterà anche di accettare questo iPhone; altrimenti, eliminalo poi dal suo menu.",
+      "pt": "Vais ter de voltar a ler o código QR para te conectares. Se o Mac estiver ligado, também deixará de aceitar este iPhone; caso contrário, apaga-o depois a partir do menu dele."
+    },
+    "Terminó con un error (código %lld)": {
+      "ca": "Ha acabat amb un error (codi %lld)",
+      "de": "Mit einem Fehler beendet (Code %lld)",
+      "en": "Ended with an error (code %lld)",
+      "fr": "Terminé avec une erreur (code %lld)",
+      "it": "Terminato con un errore (codice %lld)",
+      "pt": "Terminou com um erro (código %lld)"
+    },
+    "Tiempo restante: %@": {
+      "ca": "Temps restant: %@",
+      "de": "Restzeit: %@",
+      "en": "Time remaining: %@",
+      "fr": "Temps restant : %@",
+      "it": "Tempo rimanente: %@",
+      "pt": "Tempo restante: %@"
+    },
+    "Tipo: %@": {
+      "ca": "Tipus: %@",
+      "de": "Typ: %@",
+      "en": "Type: %@",
+      "fr": "Type : %@",
+      "it": "Tipo: %@",
+      "pt": "Tipo: %@"
+    },
+    "Toca: clic · Mantén: clic derecho · Mantén y mueve: arrastrar · Dos dedos: desplazar · Pellizca: zoom": {
+      "ca": "Toca: clic · Mantén: clic dret · Mantén i mou: arrossegar · Dos dits: desplaçar · Pessiga: zoom",
+      "de": "Tippen: Klick · Halten: Rechtsklick · Halten und bewegen: Ziehen · Zwei Finger: Scrollen · Auf-/Zuziehen: Zoom",
+      "en": "Tap: click · Hold: right-click · Hold and move: drag · Two fingers: scroll · Pinch: zoom",
+      "fr": "Touche : clic · Maintiens : clic droit · Maintiens et déplace : glisser · Deux doigts : défiler · Pince : zoom",
+      "it": "Tocca: clic · Tieni premuto: clic destro · Tieni premuto e sposta: trascina · Due dita: scorri · Pizzica: zoom",
+      "pt": "Toca: clique · Mantém: clique direito · Mantém e move: arrastar · Dois dedos: deslocar · Belisca: zoom"
+    },
+    "Todo listo": {
+      "ca": "Tot a punt",
+      "de": "Alles bereit",
+      "en": "All Set",
+      "fr": "Tout est prêt",
+      "it": "Tutto pronto",
+      "pt": "Tudo pronto"
+    },
+    "URL": {
+      "ca": "URL",
+      "de": "URL",
+      "en": "URL",
+      "fr": "URL",
+      "it": "URL",
+      "pt": "URL"
+    },
+    "Usada: %@ de %@": {
+      "ca": "Utilitzada: %@ de %@",
+      "de": "Belegt: %@ von %@",
+      "en": "Used: %@ of %@",
+      "fr": "Utilisée : %@ sur %@",
+      "it": "Usata: %@ di %@",
+      "pt": "Usada: %@ de %@"
+    },
+    "Usado: %@": {
+      "ca": "Utilitzat: %@",
+      "de": "Belegt: %@",
+      "en": "Used: %@",
+      "fr": "Utilisé : %@",
+      "it": "Usato: %@",
+      "pt": "Usado: %@"
+    },
+    "Usar ratón y teclado": {
+      "ca": "Fer servir el ratolí i el teclat",
+      "de": "Maus und Tastatur verwenden",
+      "en": "Use Mouse and Keyboard",
+      "fr": "Utiliser la souris et le clavier",
+      "it": "Usa mouse e tastiera",
+      "pt": "Usar rato e teclado"
+    },
+    "Uso: %@": {
+      "ca": "Ús: %@",
+      "de": "Nutzung: %@",
+      "en": "Usage: %@",
+      "fr": "Utilisation : %@",
+      "it": "Uso: %@",
+      "pt": "Uso: %@"
+    },
+    "Vaciar la papelera de %@, libera %@": {
+      "ca": "Buidar la paperera de %@, allibera %@",
+      "de": "Papierkorb von %@ leeren, gibt %@ frei",
+      "en": "Empty the Trash on %@, frees up %@",
+      "fr": "Vider la corbeille de %@, libère %@",
+      "it": "Svuota il Cestino di %@, libera %@",
+      "pt": "Esvaziar o Lixo de %@, liberta %@"
+    },
+    "Vaciar la papelera · %@": {
+      "ca": "Buidar la paperera · %@",
+      "de": "Papierkorb leeren · %@",
+      "en": "Empty Trash · %@",
+      "fr": "Vider la corbeille · %@",
+      "it": "Svuota il Cestino · %@",
+      "pt": "Esvaziar o Lixo · %@"
+    },
+    "Vaciar y liberar %@": {
+      "ca": "Buidar i alliberar %@",
+      "de": "Leeren und %@ freigeben",
+      "en": "Empty and Free Up %@",
+      "fr": "Vider et libérer %@",
+      "it": "Svuota e libera %@",
+      "pt": "Esvaziar e libertar %@"
+    },
+    "Vale": {
+      "ca": "D'acord",
+      "de": "OK",
+      "en": "OK",
+      "fr": "OK",
+      "it": "OK",
+      "pt": "OK"
+    },
+    "Ve al Mac y sigue los pasos de la ventana «Permisos para ver el Mac». Si un permiso ya está activado pero no se marca aquí, usa «Reparar» en esa ventana.": {
+      "ca": "Ves al Mac i segueix els passos de la finestra «Permisos per veure el Mac». Si un permís ja està activat però aquí no es marca, fes servir «Reparar» en aquesta finestra.",
+      "de": "Geh zum Mac und folge den Schritten im Fenster „Berechtigungen zum Ansehen des Mac“. Wenn eine Berechtigung bereits aktiviert ist, hier aber nicht abgehakt wird, verwende in diesem Fenster „Reparieren“.",
+      "en": "Go to the Mac and follow the steps in the “Permissions to View the Mac” window. If a permission is already on but isn’t checked here, use “Repair” in that window.",
+      "fr": "Va sur le Mac et suis les étapes de la fenêtre « Autorisations pour voir le Mac ». Si une autorisation est déjà activée mais n'est pas cochée ici, utilise « Réparer » dans cette fenêtre.",
+      "it": "Vai al Mac e segui i passaggi della finestra «Permessi per vedere il Mac». Se un permesso è già attivo ma qui non risulta, usa «Ripara» in quella finestra.",
+      "pt": "Vai ao Mac e segue os passos da janela «Permissões para ver o Mac». Se uma permissão já estiver ativada mas não aparecer marcada aqui, usa «Reparar» nessa janela."
+    },
+    "Ver formateado": {
+      "ca": "Veure amb format",
+      "de": "Formatiert anzeigen",
+      "en": "View Formatted",
+      "fr": "Voir formaté",
+      "it": "Vedi formattato",
+      "pt": "Ver formatado"
+    },
+    "Ver la pantalla": {
+      "ca": "Veure la pantalla",
+      "de": "Bildschirm ansehen",
+      "en": "View the Screen",
+      "fr": "Voir l'écran",
+      "it": "Vedi lo schermo",
+      "pt": "Ver o ecrã"
+    },
+    "Ver la pantalla desde el iPhone": {
+      "ca": "Veure la pantalla des de l'iPhone",
+      "de": "Bildschirm vom iPhone aus ansehen",
+      "en": "View the Screen from iPhone",
+      "fr": "Voir l'écran depuis l'iPhone",
+      "it": "Vedi lo schermo dall'iPhone",
+      "pt": "Ver o ecrã a partir do iPhone"
+    },
+    "Ver pantalla": {
+      "ca": "Veure la pantalla",
+      "de": "Bildschirm ansehen",
+      "en": "View Screen",
+      "fr": "Voir l'écran",
+      "it": "Vedi schermo",
+      "pt": "Ver ecrã"
+    },
+    "Ver texto original": {
+      "ca": "Veure el text original",
+      "de": "Originaltext anzeigen",
+      "en": "View Original Text",
+      "fr": "Voir le texte d'origine",
+      "it": "Vedi testo originale",
+      "pt": "Ver texto original"
+    },
+    "Viendo tu pantalla": {
+      "ca": "Veient la teva pantalla",
+      "de": "Sieht deinen Bildschirm",
+      "en": "Viewing your screen",
+      "fr": "Voit ton écran",
+      "it": "Sta vedendo il tuo schermo",
+      "pt": "A ver o teu ecrã"
+    },
+    "Voltaje: %@ V": {
+      "ca": "Voltatge: %@ V",
+      "de": "Spannung: %@ V",
+      "en": "Voltage: %@ V",
+      "fr": "Tension : %@ V",
+      "it": "Tensione: %@ V",
+      "pt": "Tensão: %@ V"
+    },
+    "Volver a intentarlo": {
+      "ca": "Tornar-ho a provar",
+      "de": "Erneut versuchen",
+      "en": "Try Again",
+      "fr": "Réessayer",
+      "it": "Prova di nuovo",
+      "pt": "Tentar outra vez"
+    },
+    "Ya lo activé: reabrir Mac Remote": {
+      "ca": "Ja l'he activat: tornar a obrir Mac Remote",
+      "de": "Erledigt: Mac Remote neu öffnen",
+      "en": "I Turned It On: Reopen Mac Remote",
+      "fr": "C'est activé : rouvrir Mac Remote",
+      "it": "L'ho attivato: riapri Mac Remote",
+      "pt": "Já a ativei: reabrir o Mac Remote"
+    },
+    "Ya puedes ver la pantalla y usar ratón y teclado.": {
+      "ca": "Ja pots veure la pantalla i fer servir el ratolí i el teclat.",
+      "de": "Du kannst jetzt den Bildschirm sehen und Maus und Tastatur verwenden.",
+      "en": "You can now view the screen and use the mouse and keyboard.",
+      "fr": "Tu peux maintenant voir l'écran et utiliser la souris et le clavier.",
+      "it": "Ora puoi vedere lo schermo e usare mouse e tastiera.",
+      "pt": "Já podes ver o ecrã e usar o rato e o teclado."
+    },
+    "Ya puedes ver y controlar este Mac desde el iPhone.": {
+      "ca": "Ja pots veure i controlar aquest Mac des de l'iPhone.",
+      "de": "Du kannst diesen Mac jetzt vom iPhone aus sehen und steuern.",
+      "en": "You can now view and control this Mac from your iPhone.",
+      "fr": "Tu peux maintenant voir et contrôler ce Mac depuis l'iPhone.",
+      "it": "Ora puoi vedere e controllare questo Mac dall'iPhone.",
+      "pt": "Já podes ver e controlar este Mac a partir do iPhone."
+    },
+    "[Cancelada: superó %lld s]": {
+      "ca": "[Cancel·lada: ha superat %lld s]",
+      "de": "[Abgebrochen: %lld s überschritten]",
+      "en": "[Canceled: exceeded %lld s]",
+      "fr": "[Annulée : plus de %lld s]",
+      "it": "[Annullato: superati %lld s]",
+      "pt": "[Cancelada: excedeu %lld s]"
+    },
+    "de %@": {
+      "ca": "de %@",
+      "de": "von %@",
+      "en": "of %@",
+      "fr": "sur %@",
+      "it": "di %@",
+      "pt": "de %@"
+    },
+    "hablando por el micrófono": {
+      "ca": "parlant pel micròfon",
+      "de": "spricht über das Mikrofon",
+      "en": "talking through the microphone",
+      "fr": "parle via le micro",
+      "it": "stai parlando nel microfono",
+      "pt": "a falar pelo microfone"
+    },
+    "https://tu-servidor.workers.dev": {
+      "ca": "https://el-teu-servidor.workers.dev",
+      "de": "https://dein-server.workers.dev",
+      "en": "https://your-server.workers.dev",
+      "fr": "https://ton-serveur.workers.dev",
+      "it": "https://tuo-server.workers.dev",
+      "pt": "https://o-teu-servidor.workers.dev"
+    },
+    "iPhones emparejados": {
+      "ca": "iPhones aparellats",
+      "de": "Gekoppelte iPhones",
+      "en": "Paired iPhones",
+      "fr": "iPhone jumelés",
+      "it": "iPhone abbinati",
+      "pt": "iPhones emparelhados"
+    },
+    "libres de %@": {
+      "ca": "lliures de %@",
+      "de": "frei von %@",
+      "en": "free of %@",
+      "fr": "libres sur %@",
+      "it": "liberi su %@",
+      "pt": "livres de %@"
+    },
+    "macOS no deja a Mac Remote abrir la papelera de %@. Dale Acceso total al disco en Ajustes del Sistema → Privacidad y seguridad.": {
+      "ca": "El macOS no deixa que Mac Remote obri la paperera de %@. Dona-li Accés total al disc a Configuració del Sistema → Privadesa i seguretat.",
+      "de": "macOS lässt Mac Remote den Papierkorb von %@ nicht öffnen. Gib der App Festplattenvollzugriff unter Systemeinstellungen → Datenschutz & Sicherheit.",
+      "en": "macOS won’t let Mac Remote open the Trash on %@. Give it Full Disk Access in System Settings → Privacy & Security.",
+      "fr": "macOS ne permet pas à Mac Remote d'ouvrir la corbeille de %@. Donne-lui l'Accès complet au disque dans Réglages Système → Confidentialité et sécurité.",
+      "it": "macOS non permette a Mac Remote di aprire il Cestino di %@. Concedigli Accesso completo al disco in Impostazioni di Sistema → Privacy e sicurezza.",
+      "pt": "O macOS não deixa o Mac Remote abrir o Lixo de %@. Dá-lhe Acesso total ao disco em Definições do Sistema → Privacidade e segurança."
+    },
+    "macOS pide estos permisos delante del Mac. El asistente te guía paso a paso y repara un permiso que se haya quedado viejo.": {
+      "ca": "El macOS demana aquests permisos davant del Mac. L'assistent et guia pas a pas i repara un permís que s'hagi quedat antic.",
+      "de": "macOS fragt diese Berechtigungen direkt am Mac ab. Der Assistent führt dich Schritt für Schritt und repariert eine veraltete Berechtigung.",
+      "en": "macOS asks for these permissions at the Mac. The Assistant guides you step by step and repairs a permission that’s gone stale.",
+      "fr": "macOS demande ces autorisations devant le Mac. L'assistant te guide pas à pas et répare une autorisation devenue obsolète.",
+      "it": "macOS chiede questi permessi davanti al Mac. L'assistente ti guida passo passo e ripara un permesso rimasto obsoleto.",
+      "pt": "O macOS pede estas permissões à frente do Mac. O assistente guia-te passo a passo e repara uma permissão que tenha ficado desatualizada."
+    },
+    "macOS solo deja dar estos permisos aquí, delante del Mac. Es una vez.": {
+      "ca": "El macOS només deixa donar aquests permisos aquí, davant del Mac. Només cal fer-ho un cop.",
+      "de": "macOS erlaubt diese Berechtigungen nur hier, direkt am Mac. Nur einmalig.",
+      "en": "macOS only lets you grant these permissions here, at the Mac. You only need to do this once.",
+      "fr": "macOS ne permet d'accorder ces autorisations qu'ici, devant le Mac. C'est à faire une seule fois.",
+      "it": "macOS consente di dare questi permessi solo qui, davanti al Mac. Basta una volta.",
+      "pt": "O macOS só deixa dar estas permissões aqui, à frente do Mac. É só uma vez."
+    },
+    "macOS solo deja dar estos permisos delante del Mac. Es una sola vez; aquí verás cómo se van marcando.": {
+      "ca": "El macOS només deixa donar aquests permisos davant del Mac. Només cal fer-ho un cop; aquí veuràs com es van marcant.",
+      "de": "macOS erlaubt diese Berechtigungen nur direkt am Mac. Das ist nur einmal nötig; hier siehst du, wie sie nach und nach abgehakt werden.",
+      "en": "macOS only lets you grant these permissions at the Mac. You only need to do this once; you’ll see them get checked off here.",
+      "fr": "macOS ne permet d'accorder ces autorisations que devant le Mac. C'est à faire une seule fois ; tu verras ici les cases se cocher au fur et à mesure.",
+      "it": "macOS consente di dare questi permessi solo davanti al Mac. Basta una volta; qui vedrai come vengono spuntati.",
+      "pt": "O macOS só deixa dar estas permissões à frente do Mac. É só uma vez; aqui vais ver como vão ficando marcadas."
+    },
+    "macremote://pair?d=…": {
+      "ca": "macremote://pair?d=…",
+      "de": "macremote://pair?d=…",
+      "en": "macremote://pair?d=…",
+      "fr": "macremote://pair?d=…",
+      "it": "macremote://pair?d=…",
+      "pt": "macremote://pair?d=…"
+    },
+    "otra pantalla": {
+      "ca": "una altra pantalla",
+      "de": "anderer Bildschirm",
+      "en": "another display",
+      "fr": "un autre écran",
+      "it": "un altro schermo",
+      "pt": "outro ecrã"
+    },
+    "oyendo el sonido": {
+      "ca": "escoltant el so",
+      "de": "hört den Ton",
+      "en": "hearing sound",
+      "fr": "écoute le son",
+      "it": "stai ascoltando l'audio",
+      "pt": "a ouvir o som"
+    },
+    "«Automático» usa el idioma del Mac, o inglés si no es uno de estos. Cada iPhone ve los datos del Mac en su propio idioma.": {
+      "ca": "«Automàtic» fa servir l'idioma del Mac, o l'anglès si no és un d'aquests. Cada iPhone veu les dades del Mac en el seu propi idioma.",
+      "de": "„Automatisch“ verwendet die Sprache des Mac oder Englisch, wenn sie nicht dabei ist. Jedes iPhone sieht die Daten des Mac in seiner eigenen Sprache.",
+      "en": "“Automatic” uses the Mac’s language, or English if it isn’t one of these. Each iPhone sees the Mac’s data in its own language.",
+      "fr": "« Automatique » utilise la langue du Mac, ou l'anglais si elle ne fait pas partie de cette liste. Chaque iPhone voit les données du Mac dans sa propre langue.",
+      "it": "«Automatico» usa la lingua del Mac, o l'inglese se non è una di queste. Ogni iPhone vede i dati del Mac nella propria lingua.",
+      "pt": "«Automático» usa o idioma do Mac, ou inglês se não for um destes. Cada iPhone vê os dados do Mac no seu próprio idioma."
+    },
+    "«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…).": {
+      "ca": "«Lliure» inclou el que el macOS pot alliberar sol (memòries cau, còpies d'iCloud…).",
+      "de": "„Frei“ umfasst, was macOS selbst freigeben kann (Caches, iCloud-Kopien …).",
+      "en": "“Free” includes what macOS can free up on its own (caches, iCloud copies…).",
+      "fr": "« Libre » inclut ce que macOS peut libérer tout seul (caches, copies iCloud…).",
+      "it": "«Libero» include ciò che macOS può liberare da solo (cache, copie di iCloud…).",
+      "pt": "«Livre» inclui o que o macOS pode libertar sozinho (caches, cópias do iCloud…)."
+    },
+    "¿Activar el modo tapa cerrada?": {
+      "ca": "Activar el mode tapa tancada?",
+      "de": "Deckel-zu-Modus aktivieren?",
+      "en": "Turn On Closed-Lid Mode?",
+      "fr": "Activer le mode écran fermé ?",
+      "it": "Attivare la modalità coperchio chiuso?",
+      "pt": "Ativar o modo tampa fechada?"
+    },
+    "¿Emparejar con «%@»?": {
+      "ca": "Aparellar amb «%@»?",
+      "de": "Mit „%@“ koppeln?",
+      "en": "Pair with “%@”?",
+      "fr": "Jumeler avec « %@ » ?",
+      "it": "Abbinare con «%@»?",
+      "pt": "Emparelhar com «%@»?"
+    },
+    "¿Olvidar %@?": {
+      "ca": "Oblidar %@?",
+      "de": "%@ vergessen?",
+      "en": "Forget %@?",
+      "fr": "Oublier %@ ?",
+      "it": "Dimenticare %@?",
+      "pt": "Esquecer %@?"
+    },
+    "¿Permitir que «%@» controle este Mac?": {
+      "ca": "Permetre que «%@» controli aquest Mac?",
+      "de": "Erlauben, dass „%@“ diesen Mac steuert?",
+      "en": "Allow “%@” to control this Mac?",
+      "fr": "Autoriser « %@ » à contrôler ce Mac ?",
+      "it": "Consentire a «%@» di controllare questo Mac?",
+      "pt": "Permitir que «%@» controle este Mac?"
+    },
+    "¿Reiniciar el Mac?": {
+      "ca": "Reiniciar el Mac?",
+      "de": "Mac neu starten?",
+      "en": "Restart the Mac?",
+      "fr": "Redémarrer le Mac ?",
+      "it": "Riavviare il Mac?",
+      "pt": "Reiniciar o Mac?"
+    },
+    "¿Vaciar la papelera de %@?": {
+      "ca": "Buidar la paperera de %@?",
+      "de": "Papierkorb von %@ leeren?",
+      "en": "Empty the Trash on %@?",
+      "fr": "Vider la corbeille de %@ ?",
+      "it": "Svuotare il Cestino di %@?",
+      "pt": "Esvaziar o Lixo de %@?"
+    },
+    "¿Ya está activado y no funciona?": {
+      "ca": "Ja està activat i no funciona?",
+      "de": "Schon aktiviert und funktioniert nicht?",
+      "en": "Already On and Not Working?",
+      "fr": "C'est déjà activé et ça ne marche pas ?",
+      "it": "È già attivo e non funziona?",
+      "pt": "Já está ativado e não funciona?"
+    },
+    "Última vez %@": {
+      "ca": "Última vegada %@",
+      "de": "Zuletzt %@",
+      "en": "Last seen %@",
+      "fr": "Dernière connexion %@",
+      "it": "Ultima volta %@",
+      "pt": "Última vez %@"
+    }
+  }
+}

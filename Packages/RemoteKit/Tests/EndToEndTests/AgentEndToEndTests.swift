@@ -290,6 +290,25 @@ struct AgentEndToEndTests {
         phone.leave()
     }
 
+    @Test("The Mac answers each iPhone in that iPhone's language")
+    func reportsComeInThePhonesLanguage() async throws {
+        let phone = try await pairedPhone()
+        #expect(try await phone.request(.setLanguage("en")) == .ok)
+        guard case .actionResult(let memory) = try await phone.request(.macTool(.memory)),
+              case .keyValues(let pairs) = ActionOutput(memory.output) else { Issue.record("No memory list"); return }
+        #expect(pairs.map(\.key).contains("Memory pressure"), "Not in English: \(memory.output)")
+        guard case .actionResult(let apps) = try await phone.request(.macTool(.memoryProcesses)),
+              case .table(let table) = ActionOutput(apps.output) else { Issue.record("No table"); return }
+        #expect(table.headers == ["Memory", "Process"])
+        // English decimals use a point.
+        #expect(!table.rows.contains { $0[0].contains(",") }, "\(table.rows)")
+
+        // Back to Spanish on the same connection.
+        #expect(try await phone.request(.setLanguage("es")) == .ok)
+        guard case .actionResult(let again) = try await phone.request(.macTool(.memory)) else { return }
+        #expect(again.output.contains("Presión de memoria"))
+    }
+
     @Test func memoryAndBatteryFromTheCards() async throws {
         let phone = try await pairedPhone()
         guard case .actionResult(let memory) = try await phone.request(.macTool(.memory)) else { Issue.record("No memory"); return }

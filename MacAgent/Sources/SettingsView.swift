@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var store: AgentStore
+    @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
     @State private var serverText = ""
     @State private var serverError: String?
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -18,6 +19,18 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section("Idioma") {
+                Picker("Idioma de Mac Remote", selection: $language) {
+                    Text("Automático").tag(AppLanguage.system)
+                    ForEach(AppLanguage.allCases.filter { $0 != .system }) { option in
+                        Text(verbatim: option.nativeName).tag(option)
+                    }
+                }
+                Text("«Automático» usa el idioma del Mac, o inglés si no es uno de estos. Cada iPhone ve los datos del Mac en su propio idioma.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Servidor de enlace") {
                 TextField("URL", text: $serverText, prompt: Text("https://tu-servidor.workers.dev"))
                     .onSubmit(saveServer)
@@ -45,18 +58,18 @@ struct SettingsView: View {
             }
 
             Section("Permisos") {
-                PermissionRow(title: "Reiniciar desde el iPhone", granted: canAutomate == true) {
+                PermissionRow(title: L("Reiniciar desde el iPhone"), granted: canAutomate == true) {
                     if canAutomate == false {
                         openPrivacyPane("Privacy_Automation")
                     } else {
                         store.requestAutomationPermission()
                     }
                 }
-                PermissionRow(title: "Ver la pantalla desde el iPhone", granted: canCapture) {
+                PermissionRow(title: L("Ver la pantalla desde el iPhone"), granted: canCapture) {
                     CGRequestScreenCaptureAccess()
                     openPrivacyPane("Privacy_ScreenCapture")
                 }
-                PermissionRow(title: "Controlar ratón y teclado", granted: canControl) {
+                PermissionRow(title: L("Controlar ratón y teclado"), granted: canControl) {
                     InputInjector.requestControlPermission()
                     openPrivacyPane("Privacy_Accessibility")
                 }
@@ -152,9 +165,9 @@ struct SettingsView: View {
 
     private var lidClosedDetail: String {
         switch store.lidClosed {
-        case .unavailable: "Desactivado. El iPhone no puede usarlo."
-        case .off: "Permitido. Ahora mismo, apagado: enciéndelo desde el iPhone."
-        case .on: "Encendido: el Mac no se dormirá al cerrar la tapa."
+        case .unavailable: L("Desactivado. El iPhone no puede usarlo.")
+        case .off: L("Permitido. Ahora mismo, apagado: enciéndelo desde el iPhone.")
+        case .on: L("Encendido: el Mac no se dormirá al cerrar la tapa.")
         }
     }
 
@@ -165,7 +178,7 @@ struct SettingsView: View {
             do {
                 if install { try await MicrophoneBridge.install() } else { try await MicrophoneBridge.uninstall() }
             } catch {
-                if error.localizedDescription != "Cancelado." { micError = error.localizedDescription }
+                if error.localizedDescription != L("Cancelado.") { micError = error.localizedDescription }
             }
             micInstalled = MicrophoneBridge.isInstalled
             changingMic = false
@@ -188,7 +201,7 @@ struct SettingsView: View {
     private func saveServer() {
         let trimmed = serverText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let url = URL(string: trimmed), let scheme = url.scheme, ["http", "https"].contains(scheme), url.host != nil else {
-            serverError = "Escribe una URL completa, por ejemplo https://mac-remote.tu-cuenta.workers.dev"
+            serverError = L("Escribe una URL completa, por ejemplo https://mac-remote.tu-cuenta.workers.dev")
             return
         }
         serverError = nil

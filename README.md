@@ -170,6 +170,18 @@ Changes apply without restarting the agent.
 - Turn on «Abrir Mac Remote al iniciar sesión» (Open Mac Remote at login) in Settings.
 - Click «Conceder permiso» (Grant permission) in Ajustes → Permisos (Settings → Permissions) so you can restart from the iPhone: macOS asks once, and you need to be at the Mac.
 
+## Languages
+
+Both apps come in Spanish, English, French, German, Italian, Catalan and Portuguese. On the iPhone the language is in the **…** menu (and behind the globe button before pairing); on the Mac, in Settings. **Automatic** follows the device and falls back to English when the device language isn't one of these. The Mac answers each iPhone in that iPhone's language, so the status cards and messages match the app.
+
+Spanish is the source language: the texts in the code are the translation keys. All translations live in `Localization/translations.json`. After changing texts in the code:
+
+```bash
+scripts/localization/update.py --extract
+```
+
+It builds both apps, picks up every localizable text, lists the ones still missing a translation and writes the `.strings` files the apps read. Text outside SwiftUI views goes through `L("…")` (see `Localization.swift`). To add a language, add it to `AppLanguage` and `LANGUAGES` in the script, and fill in its column.
+
 ## Tests
 
 All of them, one layer at a time (takes about 8 minutes):

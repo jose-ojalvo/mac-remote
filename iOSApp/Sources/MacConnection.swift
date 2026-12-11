@@ -19,11 +19,11 @@ final class MacConnection {
 
         var label: String {
             switch self {
-            case .idle: "Sin conectar"
-            case .reachingServer: "Buscando el servidor…"
-            case .macOffline: "Mac no disponible"
-            case .connecting: "Conectando…"
-            case .connected: "Conectado"
+            case .idle: L("Sin conectar")
+            case .reachingServer: L("Buscando el servidor…")
+            case .macOffline: L("Mac no disponible")
+            case .connecting: L("Conectando…")
+            case .connected: L("Conectado")
             case .failed(let message): message
             }
         }
@@ -98,6 +98,7 @@ final class MacConnection {
 
     func refresh() async {
         guard let control else { return }
+        _ = try? await control.request(.setLanguage(Localization.language.resolvedCode))
         if case .status(let status)? = try? await control.request(.status) { self.status = status }
         if case .actions(let actions)? = try? await control.request(.listActions) { self.actions = actions }
     }
@@ -105,14 +106,14 @@ final class MacConnection {
     func run(_ action: QuickAction) async throws -> ActionResult {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.runAction(id: action.id), timeout: .seconds(90))
-        guard case .actionResult(let result) = response else { throw RemoteError.remote("Respuesta inesperada del Mac.") }
+        guard case .actionResult(let result) = response else { throw RemoteError.remote(L("Respuesta inesperada del Mac.")) }
         return result
     }
 
     /// Puts the text on the Mac's clipboard and pastes it wherever the cursor is.
     func pasteOnMac(_ text: String) async throws {
         guard text.utf8.count <= Clipboard.maxBytes else {
-            throw RemoteError.remote("Es demasiado texto para pegarlo de una vez (máximo 64 KB).")
+            throw RemoteError.remote(L("Es demasiado texto para pegarlo de una vez (máximo 64 KB)."))
         }
         try await requestOK(.setClipboard(text, paste: true))
     }
@@ -122,7 +123,7 @@ final class MacConnection {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.macTool(tool), timeout: .seconds(90))
         if case .failure(let message) = response { throw RemoteError.remote(message) }
-        guard case .actionResult(let result) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        guard case .actionResult(let result) = response else { throw RemoteError.remote(L("Actualiza Mac Remote en el Mac.")) }
         return result
     }
 
@@ -131,7 +132,7 @@ final class MacConnection {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.trashes, timeout: .seconds(60))
         if case .failure(let message) = response { throw RemoteError.remote(message) }
-        guard case .trashes(let trashes) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        guard case .trashes(let trashes) = response else { throw RemoteError.remote(L("Actualiza Mac Remote en el Mac.")) }
         return trashes
     }
 
@@ -140,7 +141,7 @@ final class MacConnection {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(.emptyTrash(volume: trash.volume), timeout: .seconds(120))
         if case .failure(let message) = response { throw RemoteError.remote(message) }
-        guard case .trashEmptied(let result) = response else { throw RemoteError.remote("Actualiza Mac Remote en el Mac.") }
+        guard case .trashEmptied(let result) = response else { throw RemoteError.remote(L("Actualiza Mac Remote en el Mac.")) }
         return result
     }
 
@@ -149,7 +150,7 @@ final class MacConnection {
     func screenPermissions() async throws -> ScreenPermissions {
         guard let control else { throw RemoteError.notConnected }
         guard case .permissions(let permissions) = try await control.request(.screenPermissions) else {
-            throw RemoteError.remote("Actualiza Mac Remote en el Mac.")
+            throw RemoteError.remote(L("Actualiza Mac Remote en el Mac."))
         }
         return permissions
     }
@@ -165,7 +166,7 @@ final class MacConnection {
         guard let control else { throw RemoteError.notConnected }
         screenStoppedReason = nil
         let response = try await control.request(.startScreen(displayID: displayID), timeout: .seconds(20))
-        guard case .screen(let info) = response else { throw RemoteError.remote("Respuesta inesperada del Mac.") }
+        guard case .screen(let info) = response else { throw RemoteError.remote(L("Respuesta inesperada del Mac.")) }
         return info
     }
 
@@ -194,7 +195,7 @@ final class MacConnection {
         audioProblem = nil
         if on {
             guard await AVAudioApplication.requestRecordPermission() else {
-                audioProblem = "Mac Remote no tiene permiso para usar el micrófono. Actívalo en Ajustes → Mac Remote."
+                audioProblem = L("Mac Remote no tiene permiso para usar el micrófono. Actívalo en Ajustes → Mac Remote.")
                 return
             }
         }
@@ -284,7 +285,7 @@ final class MacConnection {
         case .error(let code, _):
             if code == "not-paired" {
                 // The server only lets in iPhones the Mac has paired.
-                revoked("Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo.")
+                revoked(L("Este Mac ya no reconoce este iPhone. Vuelve a emparejarlo."))
             } else if code == "peer-offline", phase != .connected {
                 closePeer()
                 phase = .macOffline

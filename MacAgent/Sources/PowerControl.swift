@@ -124,15 +124,18 @@ final class PowerControl {
         process.waitUntilExit()
     }
 
-    static let lidClosedUnavailable = NSError(domain: "PowerControl", code: 1, userInfo: [
-        NSLocalizedDescriptionKey: "El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental.",
-    ])
+    /// Computed each time: it's written in the language of whoever reads it.
+    nonisolated static var lidClosedUnavailable: NSError {
+        NSError(domain: "PowerControl", code: 1, userInfo: [
+            NSLocalizedDescriptionKey: L("El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental."),
+        ])
+    }
 
     /// Installs the sudo rule. macOS asks for the administrator password on screen.
     func installLidClosedPermission() async throws {
         let user = NSUserName()
         guard user.range(of: #"^[A-Za-z0-9._-]+$"#, options: .regularExpression) != nil else {
-            throw NSError(domain: "PowerControl", code: 2, userInfo: [NSLocalizedDescriptionKey: "Nombre de usuario no admitido: \(user)"])
+            throw NSError(domain: "PowerControl", code: 2, userInfo: [NSLocalizedDescriptionKey: L("Nombre de usuario no admitido: \(user)")])
         }
         let rule = "# Mac Remote: modo tapa cerrada (experimental). Se quita desde Ajustes de Mac Remote.\n"
             + "\(user) ALL=(root) NOPASSWD: \(Self.pmsetOn.joined(separator: " ")), \(Self.pmsetOff.joined(separator: " "))\n"
@@ -153,7 +156,7 @@ final class PowerControl {
         guard !command.contains("\""), !command.contains("\\") else { throw lidClosedUnavailable }
         let script = "do shell script \"\(command)\" with administrator privileges"
         try await run("/usr/bin/osascript", ["-e", script], timeout: 120,
-                      failure: "No se pudo cambiar el permiso. ¿Cancelaste la contraseña de administrador?")
+                      failure: L("No se pudo cambiar el permiso. ¿Cancelaste la contraseña de administrador?"))
     }
 
     /// Whether macOS allows controlling «Eventos del Sistema» (System Events, to restart). nil if not asked yet.
@@ -238,12 +241,12 @@ final class PowerControl {
         }
         guard let status else {
             throw NSError(domain: "PowerControl", code: -1, userInfo: [
-                NSLocalizedDescriptionKey: "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante.",
+                NSLocalizedDescriptionKey: L("El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante."),
             ])
         }
         guard status == 0 else {
             throw NSError(domain: "PowerControl", code: Int(status), userInfo: [
-                NSLocalizedDescriptionKey: failure ?? "El Mac no pudo completar la orden (código \(status)). Puede que una app con cambios sin guardar lo haya impedido o que falte el permiso de Automatización.",
+                NSLocalizedDescriptionKey: failure ?? L("El Mac no pudo completar la orden (código \(Int(status))). Puede que una app con cambios sin guardar lo haya impedido o que falte el permiso de Automatización."),
             ])
         }
         let data = (try? output.fileHandleForReading.readToEnd()) ?? Data()

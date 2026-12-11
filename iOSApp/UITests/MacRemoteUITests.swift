@@ -14,13 +14,16 @@ final class MacRemoteUITests: XCTestCase {
         }
     }
 
+    /// The tests read the Spanish texts, whatever the simulator's language is.
+    private let spanish = ["-AppleLanguages", "(es)", "-AppleLocale", "es_ES"]
+
     /// Acts as the person in front of the Mac: taps «Permitir» (Allow) as soon as a request appears.
     private var approver: Thread?
 
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-uiTestReset"]
+        app.launchArguments = ["-uiTestReset"] + spanish
         try startApprover()
     }
 
@@ -349,7 +352,7 @@ final class MacRemoteUITests: XCTestCase {
 
         // With the permission installed on the Mac, the toggle appears.
         try Data().write(to: try home.appendingPathComponent("lid-closed-available"))
-        app.launchArguments = []
+        app.launchArguments = spanish
         app.launch()
         waitConnected()
         let toggle = app.switches["lidClosed"]
@@ -528,6 +531,36 @@ final class MacRemoteUITests: XCTestCase {
         XCTAssertTrue(forget.waitForExistence(timeout: 5), "No pidió confirmación")
         forget.tap()
         XCTAssertTrue(app.staticTexts["Conecta tu Mac"].waitForExistence(timeout: 10))
+    }
+
+    func testLanguageCanBeChanged() throws {
+        try launchPaired()
+        app.buttons["moreMenu"].tap()
+        let language = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Idioma'")).firstMatch
+        XCTAssertTrue(language.waitForExistence(timeout: 5), "El menú «…» no ofrece el idioma")
+        language.tap()
+        let english = app.buttons["English"]
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        english.tap()
+
+        // The whole app switches straight away.
+        let phase = app.staticTexts["connection.phase"]
+        XCTAssertTrue(phase.waitForExistence(timeout: 10))
+        expectation(for: NSPredicate(format: "label == 'Connected'"), evaluatedWith: phase)
+        waitForExpectations(timeout: 30)
+        app.buttons["moreMenu"].tap()
+        let forget = app.buttons["Forget This Mac"]
+        XCTAssertTrue(forget.waitForExistence(timeout: 5), "La app no cambió a inglés")
+        forget.tap()
+        app.buttons["Forget"].tap()
+
+        // Before pairing the language can also be changed, from the globe button.
+        XCTAssertTrue(app.staticTexts["Connect Your Mac"].waitForExistence(timeout: 10))
+        app.buttons["languageMenu"].tap()
+        let spanish = app.buttons["Español"]
+        XCTAssertTrue(spanish.waitForExistence(timeout: 5))
+        spanish.tap()
+        XCTAssertTrue(app.staticTexts["Conecta tu Mac"].waitForExistence(timeout: 5))
     }
 
     func testSurvivesGoingToBackground() throws {

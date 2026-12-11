@@ -113,7 +113,7 @@ public enum ActionOutput: Equatable, Sendable {
     private static func describe(_ value: Any) -> String {
         switch value {
         case is NSNull: return "—"
-        case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID(): return number.boolValue ? "Sí" : "No"
+        case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID(): return number.boolValue ? L("Sí") : L("No")
         default: return "\(value)"
         }
     }

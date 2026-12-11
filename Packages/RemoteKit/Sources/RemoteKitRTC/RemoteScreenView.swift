@@ -1,6 +1,7 @@
 #if os(iOS)
 import UIKit
 import WebRTC
+import RemoteKit
 
 /// Draws the Mac's screen arriving over the connection. Signals via `onFirstFrame` when
 /// the image appears (until then it's worth showing that it's loading).
@@ -30,7 +31,7 @@ public final class RemoteScreenView: UIView {
         track.add(watcher)
         isAccessibilityElement = true
         accessibilityIdentifier = "screen.video"
-        accessibilityLabel = "Pantalla del Mac"
+        accessibilityLabel = L("Pantalla del Mac")
         accessibilityValue = "loading"
     }
 

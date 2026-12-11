@@ -13,14 +13,20 @@ enum MacReports {
         switch tool {
         case .memory: text = memory()
         case .cpu: text = await cpu()
-        case .diskDetails: text = await Task.detached { disk() }.value
-        case .battery: text = await Task.detached { battery() }.value
-        default: text = "Herramienta no disponible."
+        case .diskDetails: text = await detached { disk() }
+        case .battery: text = await detached { battery() }
+        default: text = L("Herramienta no disponible.")
         }
         return ActionResult(
             actionID: "tool.\(tool.rawValue)", exitCode: 0, output: text,
             truncated: false, duration: Date().timeIntervalSince(started)
         )
+    }
+
+    /// Runs off the main thread, keeping the language of the iPhone being answered.
+    private static func detached(_ work: @escaping @Sendable () -> String) async -> String {
+        let language = Localization.requestLanguage
+        return await Task.detached { Localization.$requestLanguage.withValue(language) { work() } }.value
     }
 
     // MARK: - CPU
@@ -31,34 +37,34 @@ enum MacReports {
         try? await Task.sleep(for: .milliseconds(500))
         let second = cpuTicks()
         var lines: [String] = []
-        if let brand = sysctlString("machdep.cpu.brand_string") { lines.append("Procesador: \(brand)") }
+        if let brand = sysctlString("machdep.cpu.brand_string") { lines.append(L("Procesador: \(brand)")) }
         if let first, let second {
             let total = Double(second.total &- first.total)
             if total > 0 {
                 let user = Double(second.user &- first.user) / total
                 let system = Double(second.system &- first.system) / total
-                lines.append("Uso: \(percent(user + system))")
-                lines.append("De apps: \(spaced(percent(user)))")
-                lines.append("Del sistema: \(spaced(percent(system)))")
-                lines.append("Sin usar: \(spaced(percent(max(0, 1 - user - system))))")
+                lines.append(L("Uso: \(percent(user + system))"))
+                lines.append(L("De apps: \(spaced(percent(user)))"))
+                lines.append(L("Del sistema: \(spaced(percent(system)))"))
+                lines.append(L("Sin usar: \(spaced(percent(max(0, 1 - user - system))))"))
             }
         }
         var loads = [Double](repeating: 0, count: 3)
         if getloadavg(&loads, 3) == 3 {
-            let text = loads.map { String(format: "%.2f", $0).replacingOccurrences(of: ".", with: ",") }
-            lines.append("Carga media (1, 5, 15 min): \(text[0]) · \(text[1]) · \(text[2])")
+            let text = loads.map { decimal($0, digits: 2) }
+            lines.append(L("Carga media (1, 5, 15 min): \(text[0]) · \(text[1]) · \(text[2])"))
         }
         let cores = ProcessInfo.processInfo.activeProcessorCount
         if let performance = sysctlInt("hw.perflevel0.physicalcpu"), let efficiency = sysctlInt("hw.perflevel1.physicalcpu") {
-            lines.append("Núcleos: \(cores) (\(performance) de rendimiento y \(efficiency) de eficiencia)")
+            lines.append(L("Núcleos: \(cores) (\(performance) de rendimiento y \(efficiency) de eficiencia)"))
         } else {
-            lines.append("Núcleos: \(cores)")
+            lines.append(L("Núcleos: \(cores)"))
         }
         if let temperature = Thermals.cpu() {
-            lines.append("Temperatura: \(Thermals.text(temperature.average)) (máx. \(Thermals.text(temperature.maximum)))")
+            lines.append(L("Temperatura: \(Thermals.text(temperature.average)) (máx. \(Thermals.text(temperature.maximum)))"))
         }
-        lines.append("Estado térmico: \(thermalName(ProcessInfo.processInfo.thermalState))")
-        lines.append("Procesos: \(processCount().formatted())")
+        lines.append(L("Estado térmico: \(thermalName(ProcessInfo.processInfo.thermalState))"))
+        lines.append(L("Procesos: \(number(processCount()))"))
         return lines.joined(separator: "\n")
     }
 
@@ -80,11 +86,11 @@ enum MacReports {
 
     static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
         switch state {
-        case .nominal: "Normal"
-        case .fair: "Templado"
-        case .serious: "Caliente (va más lento)"
-        case .critical: "Crítico"
-        @unknown default: "Desconocido"
+        case .nominal: L("Normal")
+        case .fair: L("Templado")
+        case .serious: L("Caliente (va más lento)")
+        case .critical: L("Crítico")
+        @unknown default: L("Desconocido")
         }
     }
 
@@ -109,7 +115,7 @@ enum MacReports {
     /// One block per volume («## Name»), all with the same data, starting with the boot volume.
     static func disk() -> String {
         let sections = TrashBin.volumes().compactMap(volume)
-        return sections.isEmpty ? "No se pudo leer el disco del Mac." : sections.joined(separator: "\n\n")
+        return sections.isEmpty ? L("No se pudo leer el disco del Mac.") : sections.joined(separator: "\n\n")
     }
 
     private static func volume(_ volume: TrashBin.Volume) -> String? {
@@ -126,38 +132,47 @@ enum MacReports {
         let used = total > available ? total - available : 0
 
         var lines = ["## \(volume.title)"]
-        lines.append("Capacidad: \(fileSize(total))")
-        lines.append("Usado: \(fileSize(used))")
-        lines.append("Ocupación: \(percent(Double(used) / Double(total)))")
-        lines.append("Libre: \(fileSize(available))")
-        lines.append("Liberable por macOS: \(available > free + 100_000_000 ? fileSize(available - free) : "Nada")")
-        if let trash = TrashBin.size(of: volume) { lines.append("Papelera: \(trash == 0 ? "Vacía" : fileSize(trash))") }
-        if let format = values.volumeLocalizedFormatDescription { lines.append("Formato: \(format)") }
+        lines.append(L("Capacidad: \(fileSize(total))"))
+        lines.append(L("Usado: \(fileSize(used))"))
+        lines.append(L("Ocupación: \(percent(Double(used) / Double(total)))"))
+        lines.append(L("Libre: \(fileSize(available))"))
+        lines.append(available > free + 100_000_000 ? L("Liberable por macOS: \(fileSize(available - free))") : L("Liberable por macOS: Nada"))
+        if let trash = TrashBin.size(of: volume) { lines.append(trash == 0 ? L("Papelera: Vacía") : L("Papelera: \(fileSize(trash))")) }
+        if let format = values.volumeLocalizedFormatDescription { lines.append(L("Formato: \(format)")) }
 
         let isLocal = values.volumeIsLocal ?? true
         let info = isLocal ? diskutilInfo(volume.url.path) : [:]
-        lines.append("Tipo: \(kind(info: info, isLocal: isLocal, isInternal: values.volumeIsInternal))")
-        if isLocal { lines.append("Estado SMART: \(smartName(info["SMART Status"] ?? "Not Supported"))") }
-        if volume.isBoot, let temperature = Thermals.internalSSD() { lines.append("Temperatura: \(Thermals.text(temperature))") }
+        lines.append(L("Tipo: \(kind(info: info, isLocal: isLocal, isInternal: values.volumeIsInternal))"))
+        if isLocal { lines.append(L("Estado SMART: \(smartName(info["SMART Status"] ?? "Not Supported"))")) }
+        if volume.isBoot, let temperature = Thermals.internalSSD() { lines.append(L("Temperatura: \(Thermals.text(temperature))")) }
         return lines.joined(separator: "\n")
     }
 
     /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»… (internal SSD, external SSD, external hard disk, network)
     static func kind(info: [String: String], isLocal: Bool, isInternal: Bool?) -> String {
-        guard isLocal else { return "En red" }
+        guard isLocal else { return L("En red") }
         let solid = info["Solid State"]
-        var text = solid == "Yes" ? "SSD" : solid == "No" ? "Disco duro" : (info["Virtual"] == "Yes" ? "Imagen de disco" : "Disco")
         let isInside = info["Device Location"].map { $0 == "Internal" } ?? isInternal ?? false
-        text += isInside ? " interno" : " externo"
+        // Whole phrases, so each language can order and inflect them its own way.
+        var text: String
+        if solid == "Yes" {
+            text = isInside ? L("SSD interno") : L("SSD externo")
+        } else if solid == "No" {
+            text = isInside ? L("Disco duro interno") : L("Disco duro externo")
+        } else if info["Virtual"] == "Yes" {
+            text = isInside ? L("Imagen de disco interno") : L("Imagen de disco externo")
+        } else {
+            text = isInside ? L("Disco interno") : L("Disco externo")
+        }
         if !isInside, let bus = info["Protocol"], !bus.isEmpty, bus != "Disk Image" { text += " (\(bus))" }
         return text
     }
 
     static func smartName(_ status: String) -> String {
         switch status {
-        case "Verified": "Correcto"
-        case "Failing": "Fallando: haz copia ya"
-        case "Not Supported": "No disponible"
+        case "Verified": L("Correcto")
+        case "Failing": L("Fallando: haz copia ya")
+        case "Not Supported": L("No disponible")
         default: status
         }
     }
@@ -174,7 +189,7 @@ enum MacReports {
     }
 
     static func fileSize(_ bytes: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        Int64(bytes).formatted(.byteCount(style: .file).locale(Localization.currentLocale))
     }
 
     private static func runTool(_ path: String, _ arguments: [String]) -> String {
@@ -234,22 +249,22 @@ enum MacReports {
     }
 
     static func memory() -> String {
-        guard let memory = Memory.current() else { return "No se pudo leer la memoria del Mac." }
+        guard let memory = Memory.current() else { return L("No se pudo leer la memoria del Mac.") }
         var lines: [String] = []
         if let pressure = sysctlInt("kern.memorystatus_vm_pressure_level") {
-            lines.append("Presión de memoria: \(pressureName(pressure))")
+            lines.append(L("Presión de memoria: \(pressureName(pressure))"))
         }
-        lines.append("Usada: \(size(memory.used)) de \(size(memory.total))")
-        lines.append("Ocupación: \(percent(Double(memory.used) / Double(max(memory.total, 1))))")
-        lines.append("Memoria de apps: \(size(memory.app))")
-        lines.append("Memoria fija: \(size(memory.wired))")
-        lines.append("Comprimida: \(size(memory.compressed))")
-        lines.append("Archivos en caché: \(size(memory.cached))")
-        lines.append("Libre: \(size(memory.free))")
+        lines.append(L("Usada: \(size(memory.used)) de \(size(memory.total))"))
+        lines.append(L("Ocupación: \(percent(Double(memory.used) / Double(max(memory.total, 1))))"))
+        lines.append(L("Memoria de apps: \(size(memory.app))"))
+        lines.append(L("Memoria fija: \(size(memory.wired))"))
+        lines.append(L("Comprimida: \(size(memory.compressed))"))
+        lines.append(L("Archivos en caché: \(size(memory.cached))"))
+        lines.append(L("Libre: \(size(memory.free))"))
         if let swap = swapUsage(), swap.total > 0 {
-            lines.append("Swap usado: \(size(swap.used)) de \(size(swap.total))")
+            lines.append(L("Swap usado: \(size(swap.used)) de \(size(swap.total))"))
         } else {
-            lines.append("Swap usado: Nada")
+            lines.append(L("Swap usado: Nada"))
         }
         return lines.joined(separator: "\n")
     }
@@ -257,10 +272,10 @@ enum MacReports {
     /// 1 normal, 2 warning (yellow in Activity Monitor), 4 critical (red).
     static func pressureName(_ level: Int) -> String {
         switch level {
-        case 1: "Normal"
-        case 2: "Alta"
-        case 4: "Crítica"
-        default: "Desconocida"
+        case 1: L("Normal")
+        case 2: L("Alta")
+        case 4: L("Crítica")
+        default: L("Desconocida")
         }
     }
 
@@ -274,7 +289,7 @@ enum MacReports {
     // MARK: - Battery
 
     static func battery() -> String {
-        guard let summary = powerSource() else { return "Este Mac no tiene batería." }
+        guard let summary = powerSource() else { return L("Este Mac no tiene batería.") }
         let registry = smartBattery() ?? [:]
         let data = registry["BatteryData"] as? [String: Any] ?? [:]
         let profiler = systemProfilerHealth()
@@ -299,50 +314,51 @@ enum MacReports {
 
         func lines() -> [String] {
             var lines: [String] = []
-            lines.append("Estado: \(state)")
-            lines.append("Carga: \(summary.level) %\(summary.fullyCharged ? " (completa)" : "")")
+            lines.append(L("Estado: \(state)"))
+            lines.append(summary.fullyCharged ? L("Carga: \(summary.level) % (completa)") : L("Carga: \(summary.level) %"))
             if let time = timeText { lines.append(time) }
 
             if let maximum = profiler.maximum ?? estimatedMaximum {
-                lines.append("Salud: \(maximum.replacingOccurrences(of: "\u{a0}", with: " ")) de la capacidad original")
+                let percentage = maximum.replacingOccurrences(of: "\u{a0}", with: " ")
+                lines.append(L("Salud: \(percentage) de la capacidad original"))
             }
-            if let health = profiler.health { lines.append("Condición: \(conditionName(health))") }
+            if let health = profiler.health { lines.append(L("Condición: \(conditionName(health))")) }
             if let cycles = int("CycleCount") {
                 let design = int("DesignCycleCount9C")
-                lines.append("Ciclos: \(cycles.formatted())" + (design.map { " de \($0.formatted()) previstos" } ?? ""))
+                lines.append(design.map { L("Ciclos: \(MacReports.number(cycles)) de \(MacReports.number($0)) previstos") } ?? L("Ciclos: \(MacReports.number(cycles))"))
             }
             if let full = int("NominalChargeCapacity", in: data) ?? int("AppleRawMaxCapacity"),
                let design = int("DesignCapacity", in: data) ?? int("DesignCapacity") {
-                lines.append("Capacidad: \(full.formatted()) mAh de \(design.formatted()) mAh")
+                lines.append(L("Capacidad: \(MacReports.number(full)) mAh de \(MacReports.number(design)) mAh"))
             }
             if let remaining = int("AppleRawCurrentCapacity") ?? int("RemainingCapacity", in: data) {
-                lines.append("Carga actual: \(remaining.formatted()) mAh")
+                lines.append(L("Carga actual: \(MacReports.number(remaining)) mAh"))
             }
 
-            if let watts = systemWatts { lines.append("Consumo del Mac: \(watts)") }
+            if let watts = systemWatts { lines.append(L("Consumo del Mac: \(watts)")) }
             if let battery = batteryFlow { lines.append(battery) }
             if let millivolts = int("Voltage") {
-                lines.append("Voltaje: \(String(format: "%.2f", Double(millivolts) / 1000).replacingOccurrences(of: ".", with: ",")) V")
+                lines.append(L("Voltaje: \(MacReports.decimal(Double(millivolts) / 1000, digits: 2)) V"))
             }
             if let temperature = int("Temperature") ?? int("Temperature", in: data) ?? int("VirtualTemperature", in: data) {
-                lines.append("Temperatura: \(String(format: "%.1f", Double(temperature) / 100).replacingOccurrences(of: ".", with: ",")) °C")
+                lines.append(L("Temperatura: \(MacReports.decimal(Double(temperature) / 100, digits: 1)) °C"))
             }
             if let adapter = registry["AdapterDetails"] as? [String: Any], summary.onAC {
                 let watts = (adapter["Watts"] as? NSNumber)?.intValue
-                if let watts, watts > 0 { lines.append("Cargador: \(watts) W") }
+                if let watts, watts > 0 { lines.append(L("Cargador: \(watts) W")) }
             }
             return lines
         }
 
         private var state: String {
-            if summary.isCharging { return "Cargando" }
-            if summary.onAC { return summary.fullyCharged ? "Enchufado, cargada" : "Enchufado, sin cargar" }
-            return "Con batería"
+            if summary.isCharging { return L("Cargando") }
+            if summary.onAC { return summary.fullyCharged ? L("Enchufado, cargada") : L("Enchufado, sin cargar") }
+            return L("Con batería")
         }
 
         private var timeText: String? {
-            if summary.isCharging, let minutes = summary.minutesToFull { return "Hasta cargarse: \(duration(minutes))" }
-            if !summary.onAC, let minutes = summary.minutesToEmpty { return "Tiempo restante: \(duration(minutes))" }
+            if summary.isCharging, let minutes = summary.minutesToFull { return L("Hasta cargarse: \(duration(minutes))") }
+            if !summary.onAC, let minutes = summary.minutesToEmpty { return L("Tiempo restante: \(duration(minutes))") }
             return nil
         }
 
@@ -362,11 +378,11 @@ enum MacReports {
         /// What flows into or out of the battery: current in mA and power.
         private var batteryFlow: String? {
             guard let amperage = int("InstantAmperage") ?? int("Amperage"), let millivolts = int("Voltage") else { return nil }
-            if amperage == 0 { return "Corriente: ni entra ni sale" }
+            if amperage == 0 { return L("Corriente: ni entra ni sale") }
             let power = watts(abs(Double(amperage) * Double(millivolts)) / 1_000_000)
             return amperage > 0
-                ? "Corriente: entran \(amperage.formatted()) mA (\(power))"
-                : "Corriente: salen \(abs(amperage).formatted()) mA (\(power))"
+                ? L("Corriente: entran \(MacReports.number(amperage)) mA (\(power))")
+                : L("Corriente: salen \(MacReports.number(abs(amperage))) mA (\(power))")
         }
 
         private func int(_ key: String, in dictionary: [String: Any]? = nil) -> Int? {
@@ -377,18 +393,18 @@ enum MacReports {
         }
 
         private func watts(_ value: Double) -> String {
-            String(format: "%.1f", value).replacingOccurrences(of: ".", with: ",") + " W"
+            MacReports.decimal(value, digits: 1) + " W"
         }
 
         private func duration(_ minutes: Int) -> String {
-            minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+            minutes >= 60 ? L("\(minutes / 60) h \(minutes % 60) min") : L("\(minutes) min")
         }
 
         private func conditionName(_ health: String) -> String {
             switch health.lowercased() {
-            case "good", "normal": "Normal"
-            case "fair", "check battery": "Revisar"
-            case "poor", "service battery", "service recommended": "Se recomienda revisión"
+            case "good", "normal": L("Normal")
+            case "fair", "check battery": L("Revisar")
+            case "poor", "service battery", "service recommended": L("Se recomienda revisión")
             default: health
             }
         }
@@ -447,7 +463,17 @@ enum MacReports {
     // MARK: - Formatting
 
     static func size(_ bytes: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .memory)
+        Int64(bytes).formatted(.byteCount(style: .memory).locale(Localization.currentLocale))
+    }
+
+    /// Whole numbers in the language being answered in (thousands separator included).
+    static func number(_ value: Int) -> String {
+        value.formatted(.number.locale(Localization.currentLocale))
+    }
+
+    /// Fixed decimals in the language being answered in («1,25» in Spanish, «1.25» in English).
+    static func decimal(_ value: Double, digits: Int) -> String {
+        value.formatted(.number.precision(.fractionLength(digits)).grouping(.never).locale(Localization.currentLocale))
     }
 
     static func percent(_ fraction: Double) -> String {

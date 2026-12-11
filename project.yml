@@ -5,6 +5,8 @@ options:
     iOS: "17.0"
     macOS: "15.0"
   createIntermediateGroups: true
+  # English is the fallback when the device language isn't one of the translations.
+  developmentLanguage: en
 
 configFiles:
   Debug: Config/Base.xcconfig
@@ -24,7 +26,7 @@ targets:
   MacRemoteAgent:
     type: application
     platform: macOS
-    sources: [MacAgent/Sources, MacAgent/Assets.xcassets]
+    sources: [MacAgent/Sources, MacAgent/Assets.xcassets, MacAgent/Localization, Localization]
     dependencies:
       - package: RemoteKit
         product: RemoteKit
@@ -85,7 +87,7 @@ targets:
   MacRemote:
     type: application
     platform: iOS
-    sources: [iOSApp/Sources, iOSApp/Assets.xcassets]
+    sources: [iOSApp/Sources, iOSApp/Assets.xcassets, iOSApp/Localization, Localization]
     dependencies:
       - package: RemoteKit
         product: RemoteKit

@@ -82,7 +82,7 @@ final class SoundStreamer {
         do {
             try await stream.startCapture()
         } catch {
-            throw Self.error("No se pudo capturar el sonido del Mac: \(error.localizedDescription)")
+            throw Self.error(L("No se pudo capturar el sonido del Mac: \(error.localizedDescription)"))
         }
         self.stream = stream
         self.delegate = delegate

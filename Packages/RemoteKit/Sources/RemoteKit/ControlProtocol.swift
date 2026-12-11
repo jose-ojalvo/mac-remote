@@ -37,6 +37,9 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     case trashes
     /// Empties a volume's trash (its path, from `.trashes`). Responds `.trashEmptied`.
     case emptyTrash(volume: String)
+    /// The language the iPhone shows (`AppLanguage` code), so the Mac answers in it:
+    /// reports, errors and anything else it writes. Responds `.ok`.
+    case setLanguage(String)
 }
 
 public struct Trash: Codable, Equatable, Sendable, Identifiable {

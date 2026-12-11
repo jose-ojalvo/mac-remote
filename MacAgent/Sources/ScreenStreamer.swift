@@ -27,9 +27,9 @@ final class ScreenStreamer {
     private var viewerSinks: [String: ScreenFrameSink] = [:]
 
     /// With no display on there's nothing to capture (lid closed with no monitor).
-    static let noDisplay = "El Mac no tiene ninguna pantalla encendida. Con la tapa cerrada, macOS apaga la pantalla integrada: para verlo así, conecta un monitor o un adaptador HDMI de pantalla virtual. Lo demás (acciones, estado, reiniciar) sigue funcionando."
+    nonisolated static var noDisplay: String { L("El Mac no tiene ninguna pantalla encendida. Con la tapa cerrada, macOS apaga la pantalla integrada: para verlo así, conecta un monitor o un adaptador HDMI de pantalla virtual. Lo demás (acciones, estado, reiniciar) sigue funcionando.") }
 
-    static let missingPermission = "Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos."
+    nonisolated static var missingPermission: String { L("Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos.") }
 
     static var hasCapturePermission: Bool { TestMode.isActive ? !TestMode.lacks("screen") : CGPreflightScreenCaptureAccess() }
 
@@ -96,7 +96,7 @@ final class ScreenStreamer {
                 ))
                 continue
             }
-            let lostName = Self.lastKnownNames[id] ?? "La pantalla"
+            let lostName = Self.lastKnownNames[id] ?? L("La pantalla")
             detach(viewer)
             if available.isEmpty {
                 viewerSinks[viewer] = nil
@@ -168,7 +168,7 @@ final class ScreenStreamer {
 
     private static func name(of id: CGDirectDisplayID) -> String {
         if let name = screen(for: id)?.localizedName, !name.isEmpty { return name }
-        return CGDisplayIsBuiltin(id) != 0 ? "Pantalla integrada" : "Pantalla \(id)"
+        return CGDisplayIsBuiltin(id) != 0 ? L("Pantalla integrada") : L("Pantalla \(Int(id))")
     }
 
     // MARK: - Captures
@@ -199,7 +199,7 @@ final class ScreenStreamer {
             throw Self.error(Self.missingPermission)
         }
         guard let display = content.displays.first(where: { $0.displayID == info.id }) else {
-            throw Self.error("Esa pantalla ya no está conectada al Mac.")
+            throw Self.error(L("Esa pantalla ya no está conectada al Mac."))
         }
         let scale = Self.screen(for: display.displayID)?.backingScaleFactor ?? 2
         let size = ScreenSizing.videoSize(width: Int(Double(display.width) * scale), height: Int(Double(display.height) * scale))
@@ -223,7 +223,7 @@ final class ScreenStreamer {
         do {
             try await stream.startCapture()
         } catch {
-            throw Self.error("No se pudo empezar a capturar la pantalla: \(error.localizedDescription)")
+            throw Self.error(L("No se pudo empezar a capturar la pantalla: \(error.localizedDescription)"))
         }
         capture.stream = stream
         capture.delegate = delegate
@@ -380,6 +380,6 @@ final class StreamDelegate: NSObject, SCStreamDelegate, @unchecked Sendable {
     init(onStop: @escaping (String) -> Void) { self.onStop = onStop }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
-        onStop("El Mac dejó de compartir la pantalla: \(error.localizedDescription)")
+        onStop(L("El Mac dejó de compartir la pantalla: \(error.localizedDescription)"))
     }
 }

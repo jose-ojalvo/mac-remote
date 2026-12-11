@@ -62,6 +62,7 @@ struct DashboardView: View {
             .refreshable { await connection.refresh() }
             .toolbar {
                 Menu {
+                    LanguagePicker(language: $model.language)
                     Button("Olvidar este Mac", systemImage: "trash", role: .destructive) { confirmForget = true }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -102,7 +103,7 @@ struct DashboardView: View {
                             if action.confirm {
                                 pendingConfirmation = PendingConfirmation(
                                     source: "action.\(action.id)",
-                                    title: action.title, message: "Se ejecutará en el Mac.", buttonTitle: "Ejecutar"
+                                    title: action.title, message: L("Se ejecutará en el Mac."), buttonTitle: L("Ejecutar")
                                 ) { await run(action) }
                             } else {
                                 Task { await run(action) }
@@ -147,22 +148,22 @@ struct DashboardView: View {
                 lidClosedRow
                 Divider()
                 SystemRow(title: "Bloquear pantalla", symbol: "lock") {
-                    Task { await perform(.lockScreen, done: "Pantalla bloqueada") }
+                    Task { await perform(.lockScreen, done: L("Pantalla bloqueada")) }
                 }
                 .accessibilityIdentifier("system.lock")
                 Divider()
                 SystemRow(title: "Apagar la pantalla", symbol: "display") {
-                    Task { await perform(.sleepDisplay, done: "Pantalla apagada") }
+                    Task { await perform(.sleepDisplay, done: L("Pantalla apagada")) }
                 }
                 .accessibilityIdentifier("system.sleepDisplay")
                 Divider()
                 SystemRow(title: "Reiniciar", symbol: "arrow.clockwise", role: .destructive) {
                     pendingConfirmation = PendingConfirmation(
                         source: "system.restart",
-                        title: "¿Reiniciar el Mac?",
+                        title: L("¿Reiniciar el Mac?"),
                         message: Self.restartWarning(fileVault: connection.status?.fileVault),
-                        buttonTitle: "Reiniciar"
-                    ) { await perform(.restart, done: "Reiniciando el Mac…") }
+                        buttonTitle: L("Reiniciar")
+                    ) { await perform(.restart, done: L("Reiniciando el Mac…")) }
                 }
                 .confirmation(for: "system.restart", pending: $pendingConfirmation)
                 .accessibilityIdentifier("system.restart")
@@ -177,11 +178,11 @@ struct DashboardView: View {
     static func restartWarning(fileVault: Bool?) -> String {
         switch fileVault {
         case true?:
-            "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán."
+            L("FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán.")
         case false?:
-            "Se cerrarán las apps abiertas. Mac Remote volverá al iniciarse sesión: solo si el Mac tiene activado el inicio de sesión automático; si no, alguien tendrá que hacerlo delante."
+            L("Se cerrarán las apps abiertas. Mac Remote volverá al iniciarse sesión: solo si el Mac tiene activado el inicio de sesión automático; si no, alguien tendrá que hacerlo delante.")
         case nil:
-            "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro)."
+            L("Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro).")
         }
     }
 
@@ -195,12 +196,12 @@ struct DashboardView: View {
                     if enabled {
                         pendingConfirmation = PendingConfirmation(
                             source: "lidClosed",
-                            title: "¿Activar el modo tapa cerrada?",
-                            message: "Experimental. El Mac no se dormirá nunca, ni con la tapa cerrada: no lo dejes en una funda o mochila, puede calentarse. Se apaga solo si la batería baja del \(LidClosedPolicy.minimumBattery) % sin cargador. Con la tapa cerrada macOS apaga la pantalla integrada: para verla en remoto hace falta un monitor o un adaptador HDMI de pantalla virtual.",
-                            buttonTitle: "Activar"
-                        ) { await perform(.setLidClosedMode(true), done: "Modo tapa cerrada activado") }
+                            title: L("¿Activar el modo tapa cerrada?"),
+                            message: L("Experimental. El Mac no se dormirá nunca, ni con la tapa cerrada: no lo dejes en una funda o mochila, puede calentarse. Se apaga solo si la batería baja del \(LidClosedPolicy.minimumBattery) % sin cargador. Con la tapa cerrada macOS apaga la pantalla integrada: para verla en remoto hace falta un monitor o un adaptador HDMI de pantalla virtual."),
+                            buttonTitle: L("Activar")
+                        ) { await perform(.setLidClosedMode(true), done: L("Modo tapa cerrada activado")) }
                     } else {
-                        Task { await perform(.setLidClosedMode(false), done: "Modo tapa cerrada desactivado") }
+                        Task { await perform(.setLidClosedMode(false), done: L("Modo tapa cerrada desactivado")) }
                     }
                 }
             )) {
@@ -260,8 +261,8 @@ private struct PendingConfirmation {
 }
 
 private struct SectionTitle: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: LocalizedStringKey
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Text(text).font(.title3.weight(.semibold))
@@ -320,14 +321,14 @@ private struct StatusGrid: View {
             tappable(.processes, id: "status.cpu") {
                 MetricCard(
                     title: "CPU", symbol: "cpu", value: "\(Int((status.cpuUsage * 100).rounded())) %",
-                    detail: "En uso", fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue,
+                    detail: L("En uso"), fraction: status.cpuUsage, tint: status.cpuUsage > 0.85 ? .orange : .blue,
                     opensDetail: open != nil
                 )
             }
             tappable(.memory, id: "status.memory") {
                 MetricCard(
                     title: "Memoria", symbol: "memorychip", value: bytes(status.memoryUsed),
-                    detail: "de \(bytes(status.memoryTotal))",
+                    detail: L("de \(bytes(status.memoryTotal))"),
                     fraction: Double(status.memoryUsed) / Double(max(status.memoryTotal, 1)), tint: .purple,
                     opensDetail: open != nil
                 )
@@ -335,7 +336,7 @@ private struct StatusGrid: View {
             tappable(.disk, id: "status.disk") {
                 MetricCard(
                     title: "Disco", symbol: "internaldrive", value: bytes(status.diskFree),
-                    detail: "libres de \(bytes(status.diskTotal))",
+                    detail: L("libres de \(bytes(status.diskTotal))"),
                     fraction: 1 - Double(status.diskFree) / Double(max(status.diskTotal, 1)),
                     tint: Double(status.diskFree) / Double(max(status.diskTotal, 1)) < 0.1 ? .red : .teal,
                     opensDetail: open != nil
@@ -377,10 +378,10 @@ private struct StatusGrid: View {
     }
 
     private func batteryDetail(_ battery: MacStatus.Battery) -> String {
-        if battery.isCharging { return "Cargando" }
-        if battery.onACPower { return "Enchufado" }
-        if let minutes = battery.minutesRemaining { return "Quedan \(minutes / 60) h \(minutes % 60) min" }
-        return "Con batería"
+        if battery.isCharging { return L("Cargando") }
+        if battery.onACPower { return L("Enchufado") }
+        if let minutes = battery.minutesRemaining { return L("Quedan \(minutes / 60) h \(minutes % 60) min") }
+        return L("Con batería")
     }
 
     private func bytes(_ value: UInt64) -> String {
@@ -390,12 +391,12 @@ private struct StatusGrid: View {
     private func uptime(_ seconds: TimeInterval) -> String {
         let days = Int(seconds) / 86_400
         let hours = Int(seconds) % 86_400 / 3_600
-        return days > 0 ? "Encendido hace \(days) d \(hours) h" : "Encendido hace \(hours) h \(Int(seconds) % 3_600 / 60) min"
+        return days > 0 ? L("Encendido hace \(days) d \(hours) h") : L("Encendido hace \(hours) h \(Int(seconds) % 3_600 / 60) min")
     }
 }
 
 private struct MetricCard: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let value: String
     let detail: String
@@ -460,7 +461,7 @@ private struct ActionTile: View {
 }
 
 private struct SystemRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     var role: ButtonRole?
     let action: () -> Void
@@ -510,13 +511,13 @@ private struct ActionResultView: View {
                 .padding(20)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(title ?? "Resultado")
+            .navigationTitle(title ?? L("Resultado"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Listo") { dismiss() } }
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
-                        Button(showRaw ? "Ver formateado" : "Ver texto original",
+                        Button(showRaw ? L("Ver formateado") : L("Ver texto original"),
                                systemImage: showRaw ? "list.bullet.rectangle" : "terminal") {
                             withAnimation { showRaw.toggle() }
                         }
@@ -546,7 +547,7 @@ private struct ActionResultView: View {
                 .foregroundStyle(result.succeeded ? .green : .orange)
                 .symbolEffect(.bounce, value: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(result.succeeded ? "Hecho" : statusTitle)
+                Text(result.succeeded ? L("Hecho") : statusTitle)
                     .font(.headline)
                     .accessibilityIdentifier("result.status")
                 Text(durationText)
@@ -561,19 +562,19 @@ private struct ActionResultView: View {
 
     private var statusTitle: String {
         switch result.exitCode {
-        case -1: "No se pudo ejecutar"
-        case 124, 137, 143: "Tardó demasiado y se detuvo"
-        case 126: "Sin permiso para ejecutarlo"
-        case 127: "No se encontró el comando"
-        default: "Terminó con un error (código \(result.exitCode))"
+        case -1: L("No se pudo ejecutar")
+        case 124, 137, 143: L("Tardó demasiado y se detuvo")
+        case 126: L("Sin permiso para ejecutarlo")
+        case 127: L("No se encontró el comando")
+        default: L("Terminó con un error (código \(Int(result.exitCode)))")
         }
     }
 
     private var durationText: String {
         let duration = result.duration
-        if duration < 1 { return "En menos de un segundo" }
-        if duration < 60 { return String(format: "En %.1f s", duration) }
-        return "En \(Int(duration) / 60) min \(Int(duration) % 60) s"
+        if duration < 1 { return L("En menos de un segundo") }
+        if duration < 60 { return String(format: L("En %.1f s"), duration) }
+        return L("En \(Int(duration) / 60) min \(Int(duration) % 60) s")
     }
 }
 
@@ -586,7 +587,7 @@ private struct FormattedOutput: View {
         Group {
             switch output {
             case .empty:
-                Text(succeeded ? "La acción no devolvió nada." : "La acción no dio más detalles.")
+                Text(succeeded ? L("La acción no devolvió nada.") : L("La acción no dio más detalles."))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .card()
@@ -741,7 +742,7 @@ private struct RawOutput: View {
 
     var body: some View {
         ScrollView(.horizontal) {
-            Text(text.isEmpty ? "Sin salida." : text)
+            Text(text.isEmpty ? L("Sin salida.") : text)
                 .font(.system(.footnote, design: .monospaced))
                 .textSelection(.enabled)
                 .accessibilityIdentifier("result.raw")
@@ -828,7 +829,7 @@ private struct AudioControls: View {
 }
 
 private struct AudioToggle: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let offSymbol: String
     let isOn: Bool
@@ -853,7 +854,7 @@ private struct AudioToggle: View {
         }
         .buttonStyle(.plain)
         .disabled(busy)
-        .accessibilityValue(isOn ? "Activado" : "Desactivado")
+        .accessibilityValue(isOn ? L("Activado") : L("Desactivado"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -869,10 +870,10 @@ enum ToolSheet: String, Identifiable {
 
     var title: String {
         switch self {
-        case .disk: "Disco"
-        case .processes: "CPU"
-        case .memory: "Memoria"
-        case .battery: "Batería"
+        case .disk: L("Disco")
+        case .processes: L("CPU")
+        case .memory: L("Memoria")
+        case .battery: L("Batería")
         }
     }
 
@@ -880,17 +881,17 @@ enum ToolSheet: String, Identifiable {
     var parts: [(tool: MacTool, heading: String?)] {
         switch self {
         case .disk: [(.diskDetails, nil)]
-        case .processes: [(.cpu, nil), (.processes, "Lo que más CPU usa")]
-        case .memory: [(.memory, nil), (.memoryProcesses, "Lo que más memoria usa")]
+        case .processes: [(.cpu, nil), (.processes, L("Lo que más CPU usa"))]
+        case .memory: [(.memory, nil), (.memoryProcesses, L("Lo que más memoria usa"))]
         case .battery: [(.battery, nil)]
         }
     }
 
     var note: String? {
         switch self {
-        case .processes: "En la lista de procesos, más de 100 % es que usa varios núcleos."
-        case .memory: "La presión es lo que de verdad indica si falta memoria: que esté casi llena es normal en macOS."
-        case .disk: "«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…)."
+        case .processes: L("En la lista de procesos, más de 100 % es que usa varios núcleos.")
+        case .memory: L("La presión es lo que de verdad indica si falta memoria: que esté casi llena es normal en macOS.")
+        case .disk: L("«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…).")
         default: nil
         }
     }
@@ -940,7 +941,7 @@ private struct MacToolSheet: View {
             .refreshable { await load() }
             .sensoryFeedback(.success, trigger: emptied.count)
             .confirmationDialog(
-                confirming.map { "¿Vaciar la papelera de \(Self.volumeName($0.title))?" } ?? "",
+                confirming.map { L("¿Vaciar la papelera de \(Self.volumeName($0.title))?") } ?? "",
                 isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                 titleVisibility: .visible,
                 presenting: confirming
@@ -1013,7 +1014,7 @@ private struct MacToolSheet: View {
                     } else {
                         Image(systemName: trash.bytes == 0 ? "trash.slash" : "trash")
                     }
-                    Text(trash.bytes == 0 ? "La papelera está vacía" : "Vaciar la papelera · \(Self.size(trash.bytes))")
+                    Text(trash.bytes == 0 ? L("La papelera está vacía") : L("Vaciar la papelera · \(Self.size(trash.bytes))"))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -1022,13 +1023,15 @@ private struct MacToolSheet: View {
             .disabled(trash.bytes == 0 || emptying != nil)
             .accessibilityIdentifier("tool.emptyTrash")
             .accessibilityLabel(trash.bytes == 0
-                ? "La papelera de \(Self.volumeName(trash.title)) está vacía"
-                : "Vaciar la papelera de \(Self.volumeName(trash.title)), libera \(Self.size(trash.bytes))")
+                ? L("La papelera de \(Self.volumeName(trash.title)) está vacía")
+                : L("Vaciar la papelera de \(Self.volumeName(trash.title)), libera \(Self.size(trash.bytes))"))
 
             if let done = emptied[trash.title] {
                 Label(
-                    "Liberados \(Self.size(done.freed))" + (done.remainingItems > 0
-                        ? ". \(done.remainingItems) \(done.remainingItems == 1 ? "elemento no se pudo borrar" : "elementos no se pudieron borrar") (en uso o sin permiso)."
+                    L("Liberados \(Self.size(done.freed))") + (done.remainingItems > 0
+                        ? ". " + (done.remainingItems == 1
+                            ? L("\(done.remainingItems) elemento no se pudo borrar (en uso o sin permiso).")
+                            : L("\(done.remainingItems) elementos no se pudieron borrar (en uso o sin permiso)."))
                         : ""),
                     systemImage: done.remainingItems > 0 ? "exclamationmark.circle.fill" : "checkmark.circle.fill"
                 )
@@ -1078,8 +1081,10 @@ private struct MacToolSheet: View {
         ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
     }
 
-    /// «Macintosh HD (arranque)» → «Macintosh HD» (strips the "(startup)" suffix).
+    /// «Macintosh HD (arranque)» → «Macintosh HD» (strips the "(startup)" suffix). The Mac sends
+    /// the suffix in the phone's language, so it's looked up with the same key.
     private static func volumeName(_ title: String) -> String {
-        title.hasSuffix(" (arranque)") ? String(title.dropLast(" (arranque)".count)) : title
+        let suffix = L(" (arranque)")
+        return title.hasSuffix(suffix) ? String(title.dropLast(suffix.count)) : title
     }
 }

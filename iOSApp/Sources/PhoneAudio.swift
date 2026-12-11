@@ -169,7 +169,7 @@ final class PhoneAudio {
         }
         if hearing {
             guard let playback = AudioPlayback(stream: .macSound, engine: engine) else {
-                throw RemoteError.remote("Este iPhone no puede reproducir el sonido del Mac.")
+                throw RemoteError.remote(L("Este iPhone no puede reproducir el sonido del Mac."))
             }
             self.playback = playback
             lane.value?.onPacket { packet in playback.play(packet) }
@@ -198,10 +198,10 @@ final class PhoneAudio {
         // The microphone format as it ends up after enabling echo cancellation.
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
-            throw RemoteError.remote("El iPhone no tiene micrófono disponible ahora mismo.")
+            throw RemoteError.remote(L("El iPhone no tiene micrófono disponible ahora mismo."))
         }
         guard let encoder = OpusEncoder(stream: .phoneMicrophone) else {
-            throw RemoteError.remote("Este iPhone no puede codificar el micrófono.")
+            throw RemoteError.remote(L("Este iPhone no puede codificar el micrófono."))
         }
         let queue = encodeQueue
         let lane = self.lane

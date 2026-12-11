@@ -94,7 +94,7 @@ enum PairingService {
                         finish(.failure(RemoteError.peerOffline))
                     case "not-paired":
                         // The server no longer accepts this invite: it expired or another one was generated.
-                        finish(.failure(RemoteError.pairingRejected("Esta invitación ya no es válida. Genera un código nuevo en el Mac.")))
+                        finish(.failure(RemoteError.pairingRejected(L("Esta invitación ya no es válida. Genera un código nuevo en el Mac."))))
                     default:
                         break
                     }
