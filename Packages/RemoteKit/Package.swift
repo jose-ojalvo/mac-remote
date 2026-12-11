@@ -9,6 +9,8 @@ let package = Package(
         .library(name: "RemoteKit", targets: ["RemoteKit"]),
         // Transport: WebSocket signaling and the WebRTC connection.
         .library(name: "RemoteKitRTC", targets: ["RemoteKitRTC"]),
+        // The Mac agent's core: pairing, control dispatch and reports, behind ports. Foundation only.
+        .library(name: "AgentCore", targets: ["AgentCore"]),
     ],
     targets: [
         .target(name: "RemoteKit"),
@@ -16,7 +18,9 @@ let package = Package(
         // (SwiftPM hung while fetching the binary on this machine).
         .binaryTarget(name: "WebRTC", path: "../../Vendor/WebRTC.xcframework"),
         .target(name: "RemoteKitRTC", dependencies: ["RemoteKit", "WebRTC"]),
+        .target(name: "AgentCore", dependencies: ["RemoteKit"]),
         .testTarget(name: "RemoteKitTests", dependencies: ["RemoteKit"]),
+        .testTarget(name: "AgentCoreTests", dependencies: ["AgentCore", "RemoteKit"]),
         // WebRTC locally (always) and against the real signaling server (if MACREMOTE_TEST_SIGNALING is set).
         .testTarget(name: "RemoteKitRTCTests", dependencies: ["RemoteKit", "RemoteKitRTC"]),
         // End to end against the Mac agent in test mode (scripts/test-all.sh).

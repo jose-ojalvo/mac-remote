@@ -42,7 +42,8 @@ inside a module are enforced by `scripts/graph/generate.py --check` in CI.
 ```
 RemoteKit        Domain + protocol (Foundation only)          ← everyone
 RemoteKitRTC     Transport adapters: WebRTC, signaling client  ← both apps
-MacAgent         Mac agent: core (domain/application) + macOS adapters + menu-bar UI
+AgentCore        Mac agent core: domain + use cases + ports (Foundation + RemoteKit only)
+MacAgent         Mac agent: macOS adapters + menu-bar UI + composition root
 iOSApp           iPhone app: MVI features + adapters + SwiftUI
 signaling/       Cloudflare Worker (TypeScript)
 MicDriver/       Virtual microphone (C, AudioServerPlugIn)
@@ -51,21 +52,24 @@ MicDriver/       Virtual microphone (C, AudioServerPlugIn)
 ## Mac agent (hexagonal)
 
 ```
+Packages/RemoteKit/Sources/AgentCore/   Domain + Application. Pure, unit-tested with fakes (AgentCoreTests).
+  Pairing/       Pairing state machine (injected clock and token), trust decisions → effects
+  Control/       ControlDispatcher → use cases, per-iPhone state (who views, who listens, language)
+  Reports/       Battery, CPU, memory, disk reports built from measured facts
+  Actions/       Quick-action definitions and the built-in tools catalogue
+  Ports/         Protocols the core needs from the outside world
 MacAgent/Sources/
-  Core/            Domain + Application. Pure and unit-tested with fakes.
-    Pairing/       Pairing state machine, trust decisions
-    Control/       ControlRequest → use case dispatch, per-iPhone permissions (who views, who listens)
-    Reports/       Battery, CPU, memory, disk reports built from measured facts
-    Ports/         Protocols the core needs from the outside world
-  Adapters/        One folder per external system: Screen, Input, Power, Sound, Microphone,
-                   Clipboard, System (IOKit/sysctl), Trash, Storage, Signaling
-  UI/              Menu bar, Settings, Pairing window (SwiftUI)
-  App/             MacRemoteAgentApp + composition root
+  Adapters/      One folder per external system: Screen, Input, Power, Sound, Microphone,
+                 Clipboard, System (IOKit/sysctl), Trash, Actions, Storage, Signaling
+  UI/            Menu bar, Settings, Pairing window (SwiftUI) + AgentStore, the observable model
+  App/           MacRemoteAgentApp + CompositionRoot (wires adapters into the core)
 ```
 
+Folder → layer mapping is in `scripts/graph/layers.json`.
+
 Rules:
-- `Core` never imports AppKit, SwiftUI, IOKit, ScreenCaptureKit, AVFoundation or WebRTC.
-- Every adapter implements a port declared in `Core/Ports`; `Core` never names an adapter type.
+- `AgentCore` imports only Foundation and RemoteKit (SwiftLint rule `agent_core_is_pure`).
+- Every adapter implements a port declared in `AgentCore/Ports`; the core never names an adapter type.
 - A control request is handled by exactly one use case; the dispatcher only routes.
 
 ## iPhone app (MVI)

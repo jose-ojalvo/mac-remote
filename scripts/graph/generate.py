@@ -25,6 +25,7 @@ OUT = os.path.join(ROOT, "docs", "architecture")
 MODULES = {
     "Packages/RemoteKit/Sources/RemoteKit": "RemoteKit",
     "Packages/RemoteKit/Sources/RemoteKitRTC": "RemoteKitRTC",
+    "Packages/RemoteKit/Sources/AgentCore": "AgentCore",
     "MacAgent/Sources": "MacAgent",
     "iOSApp/Sources": "iOSApp",
 }
@@ -32,7 +33,8 @@ MODULES = {
 MODULE_DEPS = {
     "RemoteKit": [],
     "RemoteKitRTC": ["RemoteKit"],
-    "MacAgent": ["RemoteKit", "RemoteKitRTC"],
+    "AgentCore": ["RemoteKit"],
+    "MacAgent": ["RemoteKit", "RemoteKitRTC", "AgentCore"],
     "iOSApp": ["RemoteKit", "RemoteKitRTC"],
 }
 

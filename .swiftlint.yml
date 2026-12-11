@@ -70,6 +70,14 @@ custom_rules:
     regex: "^import (SwiftUI|UIKit|AppKit|WebRTC|IOKit|ScreenCaptureKit|AVFoundation)"
     message: "RemoteKit is the domain/protocol core: keep UI and OS frameworks in adapters."
     severity: error
+  # Architecture: the Mac agent's core (pairing, control dispatch, reports) only sees Foundation
+  # and the shared protocol; every macOS framework lives in an adapter behind a port.
+  agent_core_is_pure:
+    name: "Agent core stays pure"
+    included: "Packages/RemoteKit/Sources/AgentCore/"
+    regex: '^\s*(@\w+(\([^)]*\))?\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?(?!(Foundation|RemoteKit)\b)\w+'
+    message: "AgentCore may only import Foundation and RemoteKit: put framework code in a MacAgent adapter behind a port."
+    severity: error
   # User-facing text outside SwiftUI goes through L() so it can be translated.
   no_raw_user_error:
     name: "Translatable failures"

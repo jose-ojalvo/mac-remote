@@ -1,0 +1,21 @@
+{
+  "RemoteKit": {
+    "*": "Domain"
+  },
+  "RemoteKitRTC": {
+    "*": "Adapters"
+  },
+  "AgentCore": {
+    "Pairing/": "Domain",
+    "Reports/": "Domain",
+    "Actions/": "Domain",
+    "Ports/": "Application",
+    "Control/": "Application",
+    "*": "Domain"
+  },
+  "MacAgent": {
+    "Adapters/": "Adapters",
+    "UI/": "Presentation",
+    "App/": "App"
+  }
+}
