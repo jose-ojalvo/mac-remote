@@ -130,11 +130,26 @@ public enum Key: Codable, Equatable, Sendable {
         "a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
         "b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19,
         "3": 20, "4": 21, "6": 22, "5": 23, "9": 25, "7": 26, "8": 28, "0": 29,
-        "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40, "n": 45, "m": 46,
+        "o": 31, "u": 32, "i": 34, "p": 35, "l": 37, "j": 38, "k": 40, "n": 45, "m": 46
     ]
 }
 
 // MARK: - Geometry
+
+/// A rectangle in view points (the Mac's screen inside the iPhone's view).
+public struct ScreenRect: Equatable, Sendable {
+    public var x: Double
+    public var y: Double
+    public var width: Double
+    public var height: Double
+
+    public init(x: Double, y: Double, width: Double, height: Double) {
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+    }
+}
 
 /// Where the Mac's screen is drawn inside the iPhone's view, and which Mac point lies
 /// under each finger. Fits with letterboxing (aspect fit) and supports zoom and panning.
@@ -170,11 +185,11 @@ public struct ScreenViewport: Equatable, Sendable {
     }
 
     /// Screen rect with zoom and offset, in view points.
-    public var contentRect: (x: Double, y: Double, width: Double, height: Double) {
+    public var contentRect: ScreenRect {
         let fitted = fittedSize
         let width = fitted.width * zoom
         let height = fitted.height * zoom
-        return ((viewWidth - width) / 2 + offsetX, (viewHeight - height) / 2 + offsetY, width, height)
+        return ScreenRect(x: (viewWidth - width) / 2 + offsetX, y: (viewHeight - height) / 2 + offsetY, width: width, height: height)
     }
 
     /// Mac point (0…1) under a view point. Outside the screen, it clamps to the edge.

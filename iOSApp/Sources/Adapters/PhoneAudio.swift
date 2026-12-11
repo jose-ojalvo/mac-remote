@@ -58,11 +58,6 @@ final class PhoneAudio {
         if let playback { newLane.onPacket { packet in playback.play(packet) } }
     }
 
-    func detach() {
-        lane.value?.onPacket(nil)
-        lane.value = nil
-    }
-
     func set(hearing: Bool, talking: Bool) throws {
         guard hearing != self.hearing || talking != self.talking else { return }
         self.hearing = hearing
@@ -225,9 +220,8 @@ final class PhoneAudio {
 
     /// Only for tests without a microphone: 20 ms of tone every 20 ms, as if someone were speaking.
     private func startTestTone() {
-        guard let encoder = OpusEncoder(stream: .phoneMicrophone) else { return }
+        guard let encoder = OpusEncoder(stream: .phoneMicrophone), let format = AudioFormats.pcm(channels: 1) else { return }
         let lane = self.lane
-        let format = AudioFormats.pcm(channels: 1)
         var phase = 0.0
         let timer = DispatchSource.makeTimerSource(queue: encodeQueue)
         timer.schedule(deadline: .now(), repeating: .milliseconds(20))

@@ -50,17 +50,18 @@ public enum AudioFormats {
     /// 20 ms at 48 kHz.
     public static let framesPerPacket: AVAudioFrameCount = 960
 
-    public static func pcm(channels: Int) -> AVAudioFormat {
-        AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: AVAudioChannelCount(channels), interleaved: false)!
+    /// Float32, non-interleaved. nil only for a channel count Core Audio can't represent.
+    public static func pcm(channels: Int) -> AVAudioFormat? {
+        AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: AVAudioChannelCount(channels), interleaved: false)
     }
 
-    public static func opus(channels: Int) -> AVAudioFormat {
+    public static func opus(channels: Int) -> AVAudioFormat? {
         var description = AudioStreamBasicDescription(
             mSampleRate: sampleRate, mFormatID: kAudioFormatOpus, mFormatFlags: 0, mBytesPerPacket: 0,
             mFramesPerPacket: UInt32(framesPerPacket), mBytesPerFrame: 0, mChannelsPerFrame: UInt32(channels),
             mBitsPerChannel: 0, mReserved: 0
         )
-        return AVAudioFormat(streamDescription: &description)!
+        return AVAudioFormat(streamDescription: &description)
     }
 }
 
@@ -76,9 +77,11 @@ public final class OpusEncoder: @unchecked Sendable {
     private var sequence: UInt32 = 0
 
     public init?(stream: AudioStream) {
+        guard let pcmFormat = AudioFormats.pcm(channels: stream.channels),
+              let opusFormat = AudioFormats.opus(channels: stream.channels),
+              let encoder = AVAudioConverter(from: pcmFormat, to: opusFormat) else { return nil }
         self.stream = stream
-        pcmFormat = AudioFormats.pcm(channels: stream.channels)
-        guard let encoder = AVAudioConverter(from: pcmFormat, to: AudioFormats.opus(channels: stream.channels)) else { return nil }
+        self.pcmFormat = pcmFormat
         encoder.bitRate = stream.bitRate
         self.encoder = encoder
         pending = Array(repeating: [], count: stream.channels)
@@ -94,11 +97,13 @@ public final class OpusEncoder: @unchecked Sendable {
         var packets: [AudioPacket] = []
         let size = Int(AudioFormats.framesPerPacket)
         while pending[0].count >= size {
-            guard let chunk = AVAudioPCMBuffer(pcmFormat: pcmFormat, frameCapacity: AudioFormats.framesPerPacket) else { break }
+            guard let chunk = AVAudioPCMBuffer(pcmFormat: pcmFormat, frameCapacity: AudioFormats.framesPerPacket),
+                  let target = chunk.floatChannelData else { break }
             chunk.frameLength = AudioFormats.framesPerPacket
             for channel in 0..<stream.channels {
                 pending[channel].withUnsafeBufferPointer { source in
-                    chunk.floatChannelData![channel].update(from: source.baseAddress!, count: size)
+                    guard let base = source.baseAddress else { return }
+                    target[channel].update(from: base, count: size)
                 }
                 pending[channel].removeFirst(size)
             }
@@ -157,24 +162,29 @@ public final class OpusEncoder: @unchecked Sendable {
 }
 
 /// Opus packets to PCM audio.
-public final class OpusDecoder: @unchecked Sendable {
-    public let stream: AudioStream
-    public let format: AVAudioFormat
+final class OpusDecoder: @unchecked Sendable {
+    let stream: AudioStream
+    let format: AVAudioFormat
     private let decoder: AVAudioConverter
     private let opusFormat: AVAudioFormat
 
-    public init?(stream: AudioStream) {
+    init?(stream: AudioStream) {
+        guard let format = AudioFormats.pcm(channels: stream.channels),
+              let opusFormat = AudioFormats.opus(channels: stream.channels),
+              let decoder = AVAudioConverter(from: opusFormat, to: format) else { return nil }
         self.stream = stream
-        format = AudioFormats.pcm(channels: stream.channels)
-        opusFormat = AudioFormats.opus(channels: stream.channels)
-        guard let decoder = AVAudioConverter(from: opusFormat, to: format) else { return nil }
+        self.format = format
+        self.opusFormat = opusFormat
         self.decoder = decoder
     }
 
-    public func decode(_ packet: AudioPacket) -> AVAudioPCMBuffer? {
+    func decode(_ packet: AudioPacket) -> AVAudioPCMBuffer? {
         guard packet.stream == stream, !packet.payload.isEmpty else { return nil }
         let input = AVAudioCompressedBuffer(format: opusFormat, packetCapacity: 1, maximumPacketSize: packet.payload.count)
-        packet.payload.withUnsafeBytes { input.data.copyMemory(from: $0.baseAddress!, byteCount: packet.payload.count) }
+        packet.payload.withUnsafeBytes { bytes in
+            guard let base = bytes.baseAddress else { return }
+            input.data.copyMemory(from: base, byteCount: packet.payload.count)
+        }
         input.byteLength = UInt32(packet.payload.count)
         input.packetCount = 1
         input.packetDescriptions?.pointee = AudioStreamPacketDescription(
@@ -223,7 +233,8 @@ public final class AudioPlayback: @unchecked Sendable {
         #if os(macOS)
             if let outputDevice, let unit = engine.outputNode.audioUnit {
                 var device = outputDevice
-                AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &device, UInt32(MemoryLayout<UInt32>.size))
+                let size = UInt32(MemoryLayout<UInt32>.size)
+                AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &device, size)
             }
         #endif
         engine.connect(player, to: engine.mainMixerNode, format: decoder.format)
@@ -253,7 +264,8 @@ public final class AudioPlayback: @unchecked Sendable {
         }
     }
 
-    /// For tests and for the «se oye» indicator.
+    // periphery:ignore
+    /// How much audio is queued to play (tests).
     public var bufferedSeconds: Double {
         lock.withLock { Double(queuedFrames) / AudioFormats.sampleRate }
     }

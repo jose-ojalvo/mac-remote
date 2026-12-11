@@ -142,9 +142,9 @@ public struct BatteryFacts {
 }
 
 /// The battery card.
-public enum BatteryReport {
+enum BatteryReport {
     /// `facts` is nil on a Mac without a battery.
-    public static func text(_ facts: BatteryFacts?) -> String {
+    static func text(_ facts: BatteryFacts?) -> String {
         guard let facts else { return L("Este Mac no tiene batería.") }
         return facts.lines().joined(separator: "\n")
     }

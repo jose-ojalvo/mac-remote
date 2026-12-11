@@ -71,12 +71,12 @@ public final class ConnectedPhones {
 }
 
 /// A failure the iPhone reads as is (already in its language).
-public struct AgentError: LocalizedError, Equatable {
-    public var message: String
+struct AgentError: LocalizedError, Equatable {
+    var message: String
 
-    public init(_ message: String) {
+    init(_ message: String) {
         self.message = message
     }
 
-    public var errorDescription: String? { message }
+    var errorDescription: String? { message }
 }

@@ -5,8 +5,11 @@ import RemoteKit
 /// and the notices over the Mac's screen.
 public struct ScreenState: Equatable {
     /// The screen session is rebuilt with every new connection (for example, after a 4G drop).
+    /// Only compared (the view restarts its session when it changes), never read field by field.
     public struct SessionKey: Equatable, Sendable {
+        // periphery:ignore
         public let generation: Int
+        // periphery:ignore
         public let connected: Bool
     }
 

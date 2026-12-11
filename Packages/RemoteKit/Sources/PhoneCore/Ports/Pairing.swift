@@ -11,6 +11,5 @@ public protocol MacPairing: AnyObject {
 /// Where the paired Macs are kept between launches.
 @MainActor
 public protocol PairingStoring: AnyObject {
-    func load() -> [PairedMac]
     func save(_ macs: [PairedMac])
 }

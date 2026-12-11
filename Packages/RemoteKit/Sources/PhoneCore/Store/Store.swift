@@ -43,6 +43,7 @@ public final class Store<FeatureState, Intent> {
         identified = [:]
     }
 
+    // periphery:ignore
     /// Waits until no effect is running (tests).
     public func settle() async {
         while let task = running.values.first {

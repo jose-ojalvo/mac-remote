@@ -33,8 +33,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 214,
-   "codeLines": 160,
+   "lines": 218,
+   "codeLines": 163,
    "declares": [
     {
      "kind": "enum",
@@ -60,8 +60,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 288,
-   "codeLines": 238,
+   "lines": 300,
+   "codeLines": 248,
    "declares": [
     {
      "kind": "enum",
@@ -117,7 +117,7 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 258,
+   "lines": 259,
    "codeLines": 184,
    "declares": [
     {
@@ -211,8 +211,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 138,
-   "codeLines": 100,
+   "lines": 146,
+   "codeLines": 105,
    "declares": [
     {
      "kind": "enum",
@@ -262,8 +262,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 248,
-   "codeLines": 179,
+   "lines": 263,
+   "codeLines": 191,
    "declares": [
     {
      "kind": "struct",
@@ -292,6 +292,10 @@
     {
      "kind": "enum",
      "name": "Key"
+    },
+    {
+     "kind": "struct",
+     "name": "ScreenRect"
     },
     {
      "kind": "struct",
@@ -347,8 +351,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 62,
-   "codeLines": 47,
+   "lines": 58,
+   "codeLines": 42,
    "declares": [
     {
      "kind": "class",
@@ -364,8 +368,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 289,
-   "codeLines": 229,
+   "lines": 297,
+   "codeLines": 235,
    "declares": [
     {
      "kind": "class",
@@ -418,8 +422,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 62,
-   "codeLines": 47,
+   "lines": 65,
+   "codeLines": 48,
    "declares": [
     {
      "kind": "class",
@@ -437,8 +441,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 319,
-   "codeLines": 264,
+   "lines": 276,
+   "codeLines": 224,
    "declares": [
     {
      "kind": "class",
@@ -459,14 +463,6 @@
     {
      "kind": "struct",
      "name": "RoomConfig"
-    },
-    {
-     "kind": "struct",
-     "name": "Outbound"
-    },
-    {
-     "kind": "struct",
-     "name": "ServerMessage"
     }
    ],
    "extends": [],
@@ -475,6 +471,40 @@
     "RemoteError",
     "SignalMessage",
     "SignalingAuth",
+    "SignalingWire",
+    "SignedEnvelope"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters",
+   "lines": 95,
+   "codeLines": 73,
+   "declares": [
+    {
+     "kind": "enum",
+     "name": "SignalingWire"
+    },
+    {
+     "kind": "struct",
+     "name": "Outbound"
+    },
+    {
+     "kind": "struct",
+     "name": "ServerMessage"
+    },
+    {
+     "kind": "enum",
+     "name": "CodingKeys"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "Inbound",
+    "RemoteError",
+    "RoomConfig",
+    "SignalingClient",
     "SignedEnvelope"
    ]
   },
@@ -1321,8 +1351,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Audio/AudioFeature.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 90,
-   "codeLines": 74,
+   "lines": 89,
+   "codeLines": 73,
    "declares": [
     {
      "kind": "struct",
@@ -1416,7 +1446,7 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Screen/ScreenState.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 109,
+   "lines": 112,
    "codeLines": 78,
    "declares": [
     {
@@ -1532,8 +1562,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Ports/Pairing.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 17,
-   "codeLines": 11,
+   "lines": 16,
+   "codeLines": 10,
    "declares": [
     {
      "kind": "protocol",
@@ -1648,7 +1678,7 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Store/Store.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 94,
+   "lines": 95,
    "codeLines": 71,
    "declares": [
     {
@@ -1684,8 +1714,8 @@
    "path": "MacAgent/Sources/UI/AgentStore.swift",
    "module": "MacAgent",
    "layer": "Presentation",
-   "lines": 256,
-   "codeLines": 210,
+   "lines": 254,
+   "codeLines": 209,
    "declares": [
     {
      "kind": "class",
@@ -1944,8 +1974,8 @@
    "path": "MacAgent/Sources/Adapters/Microphone/MicrophoneBridge.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 159,
-   "codeLines": 124,
+   "lines": 158,
+   "codeLines": 123,
    "declares": [
     {
      "kind": "class",
@@ -2122,8 +2152,8 @@
    "path": "MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 380,
-   "codeLines": 310,
+   "lines": 381,
+   "codeLines": 309,
    "declares": [
     {
      "kind": "class",
@@ -2229,8 +2259,8 @@
    "path": "MacAgent/Sources/Adapters/Sound/SoundStreamer.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 187,
-   "codeLines": 156,
+   "lines": 185,
+   "codeLines": 153,
    "declares": [
     {
      "kind": "class",
@@ -2976,8 +3006,8 @@
    "path": "iOSApp/Sources/Adapters/PhoneAudio.swift",
    "module": "iOSApp",
    "layer": "Adapters",
-   "lines": 266,
-   "codeLines": 212,
+   "lines": 260,
+   "codeLines": 207,
    "declares": [
     {
      "kind": "class",
@@ -3335,6 +3365,13 @@
    "layer": "Domain"
   },
   {
+   "name": "ScreenRect",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
+   "module": "RemoteKit",
+   "layer": "Domain"
+  },
+  {
    "name": "ScreenViewport",
    "kind": "struct",
    "file": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
@@ -3482,16 +3519,30 @@
    "layer": "Adapters"
   },
   {
+   "name": "SignalingWire",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
    "name": "Outbound",
    "kind": "struct",
-   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters"
   },
   {
    "name": "ServerMessage",
    "kind": "struct",
-   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "CodingKeys",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters"
   },
@@ -5134,6 +5185,60 @@
   },
   {
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "type": "SignalingWire",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "SignedEnvelope",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "Inbound",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "RemoteError",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "RoomConfig",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "SignalingClient",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
    "type": "SignedEnvelope",
    "fromModule": "RemoteKitRTC",

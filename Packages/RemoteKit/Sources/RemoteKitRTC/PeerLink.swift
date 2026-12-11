@@ -122,8 +122,11 @@ public final class PeerLink: NSObject {
         let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
         let offer = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<RTCSessionDescription, Error>) in
             connection.offer(for: constraints) { description, error in
-                if let description { continuation.resume(returning: description) }
-                else { continuation.resume(throwing: error ?? RemoteError.notConnected) }
+                if let description {
+                    continuation.resume(returning: description)
+                } else {
+                    continuation.resume(throwing: error ?? RemoteError.notConnected)
+                }
             }
         }
         try await setLocal(offer)
@@ -141,8 +144,11 @@ public final class PeerLink: NSObject {
             let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
             let answer = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<RTCSessionDescription, Error>) in
                 connection.answer(for: constraints) { description, error in
-                    if let description { continuation.resume(returning: description) }
-                    else { continuation.resume(throwing: error ?? RemoteError.notConnected) }
+                    if let description {
+                        continuation.resume(returning: description)
+                    } else {
+                        continuation.resume(throwing: error ?? RemoteError.notConnected)
+                    }
                 }
             }
             try await setLocal(answer)
@@ -211,22 +217,24 @@ public final class PeerLink: NSObject {
         for candidate in pending { try? await connection.add(candidate) }
     }
 
-    private func updateState(channelOpen: Bool? = nil, connectionState: RTCPeerConnectionState? = nil) {
+    private func updateState(connectionState: RTCPeerConnectionState) {
         guard state != .closed else { return }
-        if let connectionState {
-            switch connectionState {
-            case .failed: state = .failed
-            case .disconnected: state = .disconnected
-            case .closed: state = .closed
-            case .connecting, .new: if state != .connected { state = .connecting }
-            case .connected: if channel?.readyState == .open { state = .connected }
-            @unknown default: break
-            }
+        switch connectionState {
+        case .failed: state = .failed
+        case .disconnected: state = .disconnected
+        case .closed: state = .closed
+        case .connecting, .new: if state != .connected { state = .connecting }
+        case .connected: if channel?.readyState == .open { state = .connected }
+        @unknown default: break
         }
-        if channelOpen == true { state = .connected }
-        // The channel only closes if the other side closed the connection (a network drop leaves the
-        // channel open and just marks the connection as disconnected): the session is over.
-        if channelOpen == false { state = .closed }
+    }
+
+    /// The control channel opened (the session is up) or closed. It only closes if the other side
+    /// closed the connection (a network drop leaves the channel open and just marks the connection
+    /// as disconnected): the session is over.
+    private func updateState(channelOpen: Bool) {
+        guard state != .closed else { return }
+        state = channelOpen ? .connected : .closed
     }
 }
 

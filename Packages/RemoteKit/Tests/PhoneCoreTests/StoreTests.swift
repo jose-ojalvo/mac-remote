@@ -97,3 +97,14 @@ struct StoreTests {
         #expect(store.state.log.isEmpty)
     }
 }
+
+@Suite struct LiveClockTests {
+    @Test func sleepsForRealAndReturnsWhenCancelled() async {
+        let started = ContinuousClock.now
+        await Clock.live(.milliseconds(20))
+        #expect(ContinuousClock.now - started >= .milliseconds(20))
+        let cancelled = Task { await Clock.live(.seconds(30)) }
+        cancelled.cancel()
+        await cancelled.value
+    }
+}

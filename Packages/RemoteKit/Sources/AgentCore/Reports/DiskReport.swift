@@ -44,13 +44,13 @@ public struct VolumeFacts: Equatable, Sendable {
 }
 
 /// The disk card: one block per volume («## Name»), all with the same data, starting with the boot volume.
-public enum DiskReport {
-    public static func text(_ volumes: [VolumeFacts]) -> String {
+enum DiskReport {
+    static func text(_ volumes: [VolumeFacts]) -> String {
         let sections = volumes.filter { $0.total > 0 }.map(section)
         return sections.isEmpty ? L("No se pudo leer el disco del Mac.") : sections.joined(separator: "\n\n")
     }
 
-    public static func section(_ facts: VolumeFacts) -> String {
+    static func section(_ facts: VolumeFacts) -> String {
         let size = ReportFormat.fileSize
         let total = facts.total, free = facts.free
         // «Libre» (free) counts what macOS can free up on its own (caches, iCloud copies…), like Finder.
@@ -73,7 +73,7 @@ public enum DiskReport {
 
     /// «SSD interno», «SSD externo (USB)», «Disco duro externo (Thunderbolt)», «En red»… (internal SSD, external SSD,
     /// external hard disk, network)
-    public static func kind(info: [String: String], isLocal: Bool, isInternal: Bool) -> String {
+    static func kind(info: [String: String], isLocal: Bool, isInternal: Bool) -> String {
         guard isLocal else { return L("En red") }
         let solid = info["Solid State"]
         let isInside = info["Device Location"].map { $0 == "Internal" } ?? isInternal
@@ -92,7 +92,7 @@ public enum DiskReport {
         return text
     }
 
-    public static func smartName(_ status: String) -> String {
+    static func smartName(_ status: String) -> String {
         switch status {
         case "Verified": L("Correcto")
         case "Failing": L("Fallando: haz copia ya")

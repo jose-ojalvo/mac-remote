@@ -93,7 +93,7 @@ import Testing
                 hostName: "mac", model: "Mac15,6", osVersion: "27.0", uptime: 10, battery: nil, cpuUsage: 0.3,
                 memoryUsed: 1, memoryTotal: 2, diskFree: 3, diskTotal: 4, localAddresses: ["192.168.1.2"],
                 keepAwake: false, sampledAt: Date(timeIntervalSince1970: 1_700_000_000)
-            ))),
+            )))
         ]
         for frame in frames {
             #expect(try ControlFrame(data: frame.encoded()) == frame)

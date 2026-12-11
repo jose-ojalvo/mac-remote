@@ -131,10 +131,10 @@ let store = Store(DashboardState(mac: mac), reduce: DashboardFeature(mac: connec
 
 | Gate | Tool | Where |
 |---|---|---|
-| Style and size/complexity budgets | SwiftLint (`.swiftlint.yml`), SwiftFormat | CI + locally |
+| Style and size/complexity budgets | SwiftLint `--strict` (`.swiftlint.yml`), SwiftFormat — zero violations | CI (blocking) + locally |
 | Layer and module rules | `scripts/graph/generate.py --check` | CI |
-| Dead code | Periphery (`.periphery.yml`) | locally / CI |
-| Coverage | `scripts/coverage.sh` (core), `COVERAGE=1 scripts/test-all.sh` (apps) | CI uploads to Codecov |
+| Dead code | Periphery, both apps in one scan (`scripts/periphery.sh`, `.periphery.yml`) — zero findings | locally |
+| Coverage | `scripts/coverage.sh` (package, unit tests; ≥ 80 % per module), `COVERAGE=1 scripts/test-all.sh` (apps) | CI (blocking) and Codecov |
 | Semantic quality, duplication | SonarCloud | CI |
 | Security analysis | CodeQL (signaling server and workflows; Swift via SonarCloud until CodeQL can trace Xcode 27 builds) | CI |
 | Behaviour | end-to-end and UI suites (`scripts/test-all.sh`) | locally before every PR |

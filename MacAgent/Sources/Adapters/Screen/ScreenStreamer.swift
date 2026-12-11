@@ -290,6 +290,8 @@ private final class Capture {
     let size: (width: Int, height: Int)
     let frame: CGRect
     var stream: SCStream?
+    // periphery:ignore
+    /// SCStream holds its delegate weakly: this keeps it alive while the capture runs.
     var delegate: StreamDelegate?
     var testFrames: Task<Void, Never>?
 
@@ -309,7 +311,6 @@ private final class FrameFanout: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastPush: UInt64 = 0
     private var repeater: DispatchSourceTimer?
 
-    var viewerIDs: [String] { lock.withLock { Array(sinks.keys) } }
     var isEmpty: Bool { lock.withLock { sinks.isEmpty } }
 
     func add(_ viewer: String, sink: ScreenFrameSink) { lock.withLock { sinks[viewer] = sink } }

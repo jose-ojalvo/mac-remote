@@ -175,14 +175,15 @@ public struct MacStatus: Codable, Equatable, Sendable {
     public var keepAwake: Bool
     public var sampledAt: Date
     /// nil if the Mac doesn't know (or it's an older agent).
-    public var fileVault: Bool?
+    /// Optional on the wire (older agents omit it): a third state, not a default.
+    public var fileVault: Bool? // swiftlint:disable:this discouraged_optional_boolean
     public var lidClosed: LidClosedMode?
 
     public init(
         hostName: String, model: String, osVersion: String, uptime: TimeInterval, battery: Battery?,
         cpuUsage: Double, memoryUsed: UInt64, memoryTotal: UInt64, diskFree: UInt64, diskTotal: UInt64,
         localAddresses: [String], keepAwake: Bool, sampledAt: Date = .now,
-        fileVault: Bool? = nil, lidClosed: LidClosedMode? = nil
+        fileVault: Bool? = nil, lidClosed: LidClosedMode? = nil // swiftlint:disable:this discouraged_optional_boolean
     ) {
         self.hostName = hostName
         self.model = model

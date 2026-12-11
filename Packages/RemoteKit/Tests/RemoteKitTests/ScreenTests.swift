@@ -94,7 +94,7 @@ import Testing
         .scroll(dx: -3, dy: 12.5, x: 0.5, y: 0.5),
         .text("Hola, ñandú 👋"),
         .key(.returnKey, modifiers: []),
-        .key(.character("c"), modifiers: [.command, .shift]),
+        .key(.character("c"), modifiers: [.command, .shift])
     ])
     func travelsIntact(event: InputEvent) throws {
         let data = try ControlFrame.input(event).encoded()
@@ -127,7 +127,7 @@ import Testing
             .request(id: 1, .startScreen(displayID: 2)),
             .request(id: 2, .stopScreen),
             .response(id: 1, .screen(ScreenInfo(width: 1920, height: 1240, canControl: true))),
-            .event(.screenStopped(reason: "Cortado desde el Mac")),
+            .event(.screenStopped(reason: "Cortado desde el Mac"))
         ]
         for frame in frames {
             #expect(try ControlFrame(data: frame.encoded()) == frame)

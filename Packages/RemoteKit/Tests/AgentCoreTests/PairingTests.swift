@@ -233,3 +233,9 @@ private extension Pairing {
         }
     }
 }
+
+@Suite struct SystemClockTests {
+    @Test func tellsTheRealTime() {
+        #expect(abs(SystemClock().now.timeIntervalSinceNow) < 1)
+    }
+}

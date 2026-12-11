@@ -1,11 +1,11 @@
 import Foundation
 import RemoteKit
 
-public enum DashboardText {
+enum DashboardText {
     /// With FileVault, after a restart the Mac stays on the unlock screen: nobody can
     /// get back in remotely until the password is typed in front of it.
     /// `fileVault` is nil when the Mac doesn't know (or it's an older agent).
-    public static func restartWarning(fileVault: Bool?) -> String { // swiftlint:disable:this discouraged_optional_boolean
+    static func restartWarning(fileVault: Bool?) -> String { // swiftlint:disable:this discouraged_optional_boolean
         switch fileVault {
         case true?:
             // swiftlint:disable:next line_length

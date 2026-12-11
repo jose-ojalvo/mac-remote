@@ -121,8 +121,6 @@ final class AgentStore {
         PermissionsAssistant.showIfReopened()
     }
 
-    var macName: String { Host.current().localizedName ?? "Mac" }
-
     func deviceName(_ phoneID: String) -> String {
         machine.deviceName(phoneID)
     }

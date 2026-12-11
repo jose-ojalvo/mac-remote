@@ -58,6 +58,9 @@ function_parameter_count:
 identifier_name:
   min_length: 1
   excluded: [id, x, y, dx, dy, dt, L]
+# Same order as SwiftFormat's modifierOrder (access control before nonisolated), so the two tools agree.
+modifier_order:
+  preferred_modifier_order: [override, acl, setterACL, isolation, dynamic, mutators, lazy, final, required, convenience, typeMethods, owned]
 large_tuple:
   warning: 3
   error: 4

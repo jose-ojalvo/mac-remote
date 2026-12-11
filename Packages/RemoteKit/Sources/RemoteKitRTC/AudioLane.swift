@@ -12,11 +12,10 @@ public final class AudioLane: @unchecked Sendable {
     private let lock = NSLock()
     private var channel: RTCDataChannel?
     private var handler: (@Sendable (AudioPacket) -> Void)?
-    private var _dropped = 0
 
-    public var isOpen: Bool { lock.withLock { channel?.readyState == .open } }
-    /// Packets that weren't sent because the network was congested.
-    public var dropped: Int { lock.withLock { _dropped } }
+    // periphery:ignore
+    /// Whether packets can go out now (tests).
+    var isOpen: Bool { lock.withLock { channel?.readyState == .open } }
 
     /// What arrives from the other side. Called on a WebRTC thread.
     public func onPacket(_ handler: (@Sendable (AudioPacket) -> Void)?) {
@@ -27,10 +26,7 @@ public final class AudioLane: @unchecked Sendable {
     public func send(_ packet: AudioPacket) -> Bool {
         lock.withLock {
             guard let channel, channel.readyState == .open else { return false }
-            guard channel.bufferedAmount < Self.maxBuffered else {
-                _dropped += 1
-                return false
-            }
+            guard channel.bufferedAmount < Self.maxBuffered else { return false }
             return channel.sendData(RTCDataBuffer(data: packet.encoded, isBinary: true))
         }
     }

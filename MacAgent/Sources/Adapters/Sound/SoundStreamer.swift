@@ -3,7 +3,6 @@ import AVFoundation
 import Foundation
 import os
 import RemoteKit
-import RemoteKitRTC
 @preconcurrency import ScreenCaptureKit
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "sound")
@@ -18,11 +17,11 @@ final class SoundStreamer: SoundSharing {
 
     private let fanout = SoundFanout()
     private var stream: SCStream?
+    // periphery:ignore
+    /// SCStream holds its delegate weakly: this keeps it alive while the capture runs.
     private var delegate: StreamDelegate?
     private var testTone: Task<Void, Never>?
     private var starting: Task<Void, Error>?
-
-    var listeners: Set<String> { fanout.listenerIDs }
 
     func start(for listener: String, channel: AudioChannel) async throws {
         guard ScreenStreamer.hasCapturePermission else { throw Self.error(ScreenStreamer.missingPermission) }
@@ -95,7 +94,7 @@ final class SoundStreamer: SoundSharing {
     private func startTestTone() async throws {
         let fanout = fanout
         testTone = Task.detached {
-            let format = AudioFormats.pcm(channels: 2)
+            guard let format = AudioFormats.pcm(channels: 2) else { return }
             var phase = 0.0
             while !Task.isCancelled {
                 guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960),
@@ -145,7 +144,6 @@ private final class SoundFanout: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lanes: [String: AudioChannel] = [:]
     private var encoder = OpusEncoder(stream: .macSound)
 
-    var listenerIDs: Set<String> { lock.withLock { Set(lanes.keys) } }
     var isEmpty: Bool { lock.withLock { lanes.isEmpty } }
 
     func add(_ id: String, lane: AudioChannel) { lock.withLock { lanes[id] = lane } }

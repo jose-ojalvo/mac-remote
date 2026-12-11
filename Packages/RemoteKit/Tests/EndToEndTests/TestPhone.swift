@@ -2,21 +2,24 @@ import AVFoundation
 import Foundation
 @testable import RemoteKit
 @testable import RemoteKitRTC
+import Testing
 
 /// Configuration left by scripts/test-all.sh: local signaling server and agent folder.
 enum E2E {
     static let server = ProcessInfo.processInfo.environment["MACREMOTE_TEST_SIGNALING"].flatMap(URL.init(string:))
     static let home = ProcessInfo.processInfo.environment["MACREMOTE_TEST_HOME"].map { URL(fileURLWithPath: $0) }
     static var isConfigured: Bool { server != nil && home != nil }
+    /// The agent's folder (only read when `isConfigured`: the suites are disabled otherwise).
+    static var folder: URL { home ?? FileManager.default.temporaryDirectory }
 
-    static var pairingLinkFile: URL { home!.appendingPathComponent("pairing-link.txt") }
-    static var actionsFile: URL { home!.appendingPathComponent("actions.json") }
-    static var trustedFile: URL { home!.appendingPathComponent("trusted-devices.json") }
-    static var powerLog: URL { home!.appendingPathComponent("power.log") }
-    static var pairingRequestFile: URL { home!.appendingPathComponent("pairing-request.json") }
-    static var pairingDecisionFile: URL { home!.appendingPathComponent("pairing-decision") }
-    static var lidClosedMarker: URL { home!.appendingPathComponent("lid-closed-available") }
-    static var inputLog: URL { home!.appendingPathComponent("input.log") }
+    static var pairingLinkFile: URL { folder.appendingPathComponent("pairing-link.txt") }
+    static var actionsFile: URL { folder.appendingPathComponent("actions.json") }
+    static var trustedFile: URL { folder.appendingPathComponent("trusted-devices.json") }
+    static var powerLog: URL { folder.appendingPathComponent("power.log") }
+    static var pairingRequestFile: URL { folder.appendingPathComponent("pairing-request.json") }
+    static var pairingDecisionFile: URL { folder.appendingPathComponent("pairing-decision") }
+    static var lidClosedMarker: URL { folder.appendingPathComponent("lid-closed-available") }
+    static var inputLog: URL { folder.appendingPathComponent("input.log") }
 
     /// Mouse, keyboard and screen sharing as logged by the agent.
     static func inputLines() -> [String] {
@@ -40,7 +43,7 @@ enum E2E {
 
     /// The invite the agent currently has open.
     static func currentInvite() throws -> PairingInvite {
-        try PairingInvite(linkString: String(decoding: try Data(contentsOf: pairingLinkFile), as: UTF8.self))
+        try PairingInvite(linkString: try String(contentsOf: pairingLinkFile, encoding: .utf8))
     }
 
     /// Waits for the agent to publish an invite different from `previous`.
@@ -51,7 +54,7 @@ enum E2E {
             invite = try? currentInvite()
             return invite != nil && invite?.token != previous?.token
         }
-        return invite!
+        return try #require(invite)
     }
 
     static func trustedIDs() -> [String] {
@@ -119,7 +122,7 @@ final class TestPhone {
         try await joinRoom(server: invite.server, pass: invite.roomPass)
         if notPaired { return .refusedByServer }
         let sentAt = signalsFromMac.count
-        try signaling!.send(.pairRequest(token: token ?? invite.token, phoneName: name), to: invite.macID)
+        try #require(signaling).send(.pairRequest(token: token ?? invite.token, phoneName: name), to: invite.macID)
 
         // At the Mac: wait for this iPhone's request to show up, then decide.
         let myID = identity.deviceID
@@ -144,7 +147,7 @@ final class TestPhone {
             if notPaired, outcome == nil { outcome = .refusedByServer }
             return outcome != nil
         }
-        return outcome!
+        return try #require(outcome)
     }
 
     /// The code this iPhone shows while waiting for confirmation.
@@ -230,14 +233,15 @@ final class TestPhone {
 
     /// Speaks into the microphone: a tone, in 20 ms packets, for `seconds`.
     func speak(seconds: Double) async {
-        guard let lane = link?.audio, let encoder = OpusEncoder(stream: .phoneMicrophone) else { return }
-        let format = AudioFormats.pcm(channels: 1)
+        guard let lane = link?.audio, let encoder = OpusEncoder(stream: .phoneMicrophone),
+              let format = AudioFormats.pcm(channels: 1) else { return }
         var phase = 0.0
         for _ in 0..<Int(seconds * 50) {
-            let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960)!
+            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 960),
+                  let samples = buffer.floatChannelData?[0] else { return }
             buffer.frameLength = 960
             for frame in 0..<960 {
-                buffer.floatChannelData![0][frame] = Float(sin(phase) * 0.3)
+                samples[frame] = Float(sin(phase) * 0.3)
                 phase += 2 * .pi * 300 / 48_000
             }
             for packet in encoder.encode(buffer) { lane.send(packet) }
@@ -255,7 +259,7 @@ final class TestPhone {
     }
 
     func sendSignal(_ message: SignalMessage) throws {
-        try signaling?.send(message, to: macID!)
+        try signaling?.send(message, to: try #require(macID))
     }
 
     func closeLink() {

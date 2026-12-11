@@ -144,7 +144,7 @@ struct TouchSurface: UIViewRepresentable {
             momentum = link
         }
 
-        @objc private func momentumStep(_ link: CADisplayLink) {
+        @objc private func momentumStep(_: CADisplayLink) {
             let now = CACurrentMediaTime()
             let dt = min(now - lastFrame, 1.0 / 30)
             lastFrame = now

@@ -45,8 +45,8 @@ public struct CPUFacts: Sendable {
 }
 
 /// The CPU card: «Key: value» lines (values ending in % get a bar on the iPhone).
-public enum CPUReport {
-    public static func text(_ facts: CPUFacts) -> String {
+enum CPUReport {
+    static func text(_ facts: CPUFacts) -> String {
         var lines: [String] = []
         if let brand = facts.brand { lines.append(L("Procesador: \(brand)")) }
         lines += usageLines(facts.ticks)
@@ -83,7 +83,7 @@ public enum CPUReport {
         ]
     }
 
-    public static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
+    static func thermalName(_ state: ProcessInfo.ThermalState) -> String {
         switch state {
         case .nominal: L("Normal")
         case .fair: L("Templado")

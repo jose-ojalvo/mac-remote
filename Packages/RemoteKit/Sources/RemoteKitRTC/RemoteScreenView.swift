@@ -25,7 +25,7 @@
                 video.leadingAnchor.constraint(equalTo: leadingAnchor),
                 video.trailingAnchor.constraint(equalTo: trailingAnchor),
                 video.topAnchor.constraint(equalTo: topAnchor),
-                video.bottomAnchor.constraint(equalTo: bottomAnchor),
+                video.bottomAnchor.constraint(equalTo: bottomAnchor)
             ])
             track.add(video)
             track.add(watcher)

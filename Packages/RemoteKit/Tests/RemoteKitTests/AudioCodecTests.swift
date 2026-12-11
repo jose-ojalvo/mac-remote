@@ -18,13 +18,13 @@ struct AudioCodecTests {
     func toneSurvivesTheCodec(stream: AudioStream) throws {
         let encoder = try #require(OpusEncoder(stream: stream))
         let decoder = try #require(OpusDecoder(stream: stream))
-        let input = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 44_100, channels: 2, interleaved: true)!
+        let input = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 44_100, channels: 2, interleaved: true))
         var packets: [AudioPacket] = []
         var phase = 0.0
         for _ in 0..<10 {
-            let buffer = AVAudioPCMBuffer(pcmFormat: input, frameCapacity: 4_410)!
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: input, frameCapacity: 4_410))
             buffer.frameLength = 4_410
-            let samples = buffer.int16ChannelData![0]
+            let samples = try #require(buffer.int16ChannelData)[0]
             for frame in 0..<4_410 {
                 let value = Int16(sin(phase) * 12_000)
                 samples[frame * 2] = value
@@ -42,7 +42,7 @@ struct AudioCodecTests {
         for packet in packets.dropFirst(5) {
             let pcm = try #require(decoder.decode(packet))
             #expect(pcm.format.channelCount == AVAudioChannelCount(stream.channels))
-            let data = pcm.floatChannelData![0]
+            let data = try #require(pcm.floatChannelData)[0]
             for i in 0..<Int(pcm.frameLength) { energy += Double(data[i] * data[i]) }
             frames += Int(pcm.frameLength)
         }

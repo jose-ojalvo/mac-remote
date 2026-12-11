@@ -102,12 +102,13 @@ public enum ActionOutput: Equatable, Sendable {
         // A flat object of simple values reads better as a data list.
         if let dictionary = object as? [String: Any], !dictionary.isEmpty,
            dictionary.values.allSatisfy({ !($0 is [Any]) && !($0 is [String: Any]) }) {
-            return .keyValues(dictionary.keys.sorted().map { KeyValue(key: $0, value: describe(dictionary[$0]!)) })
+            let sorted = dictionary.sorted { $0.key < $1.key }
+            return .keyValues(sorted.map { KeyValue(key: $0.key, value: describe($0.value)) })
         }
-        guard let pretty = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else {
-            return nil
-        }
-        return ActionOutput.json(String(decoding: pretty, as: UTF8.self))
+        let options: JSONSerialization.WritingOptions = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        guard let pretty = try? JSONSerialization.data(withJSONObject: object, options: options),
+              let text = String(bytes: pretty, encoding: .utf8) else { return nil }
+        return ActionOutput.json(text)
     }
 
     private static func describe(_ value: Any) -> String {
@@ -120,7 +121,10 @@ public enum ActionOutput: Equatable, Sendable {
 
     // MARK: - Key: value
 
-    private static let keyValuePattern = try! NSRegularExpression(pattern: #"^\s*([^:=]{1,40}?)\s*(?::|=)\s+(\S.*)$|^\s*([^:=]{1,40}?)\s*:\s*$"#)
+    /// A constant, valid pattern: nil never happens (and would only mean «no key: value lines»).
+    private static let keyValuePattern = try? NSRegularExpression(
+        pattern: #"^\s*([^:=]{1,40}?)\s*(?::|=)\s+(\S.*)$|^\s*([^:=]{1,40}?)\s*:\s*$"#
+    )
 
     private static func keyValues(_ lines: [String]) -> [KeyValue]? {
         guard lines.count >= 2 else { return nil }
@@ -135,7 +139,7 @@ public enum ActionOutput: Equatable, Sendable {
 
     private static func pair(_ line: String) -> KeyValue? {
         let range = NSRange(line.startIndex..., in: line)
-        guard let match = keyValuePattern.firstMatch(in: line, range: range),
+        guard let match = keyValuePattern?.firstMatch(in: line, range: range),
               let keyRange = Range(match.range(at: 1), in: line),
               let valueRange = Range(match.range(at: 2), in: line) else { return nil }
         let key = line[keyRange].trimmingCharacters(in: .whitespaces)

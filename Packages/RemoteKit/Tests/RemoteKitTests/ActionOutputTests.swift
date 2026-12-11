@@ -18,7 +18,7 @@ struct ActionOutputTests {
             .init(key: "Tamaño", value: "460Gi"),
             .init(key: "Usado", value: "356Gi"),
             .init(key: "Libre", value: "61Gi"),
-            .init(key: "Ocupado", value: "86%"),
+            .init(key: "Ocupado", value: "86%")
         ]))
         #expect(ActionOutput.percentage("86%") == 0.86)
     }
@@ -27,7 +27,7 @@ struct ActionOutputTests {
         let output = ActionOutput("## Macintosh HD\nLibre: 72 GB\nOcupación: 85%\n\n## Samsung-SSD\nLibre: 144 GB\n")
         #expect(output == .sections([
             .init(title: "Macintosh HD", pairs: [.init(key: "Libre", value: "72 GB"), .init(key: "Ocupación", value: "85%")]),
-            .init(title: "Samsung-SSD", pairs: [.init(key: "Libre", value: "144 GB")]),
+            .init(title: "Samsung-SSD", pairs: [.init(key: "Libre", value: "144 GB")])
         ]))
         // A line that is neither data nor a heading: not sections.
         guard case .lines = ActionOutput("## Uno\nLibre: 1\nesto no encaja\n## Dos\nLibre: 2") else {
@@ -73,7 +73,7 @@ struct ActionOutputTests {
 
     @Test func flatJsonIsAListAndNestedIsPretty() {
         #expect(ActionOutput(#"{"ok": true, "n": 3}"#) == .keyValues([
-            .init(key: "n", value: "3"), .init(key: "ok", value: "Sí"),
+            .init(key: "n", value: "3"), .init(key: "ok", value: "Sí")
         ]))
         guard case .json(let text) = ActionOutput(#"{"a":[1,2]}"#) else { Issue.record("not JSON"); return }
         #expect(text.contains("\n"))

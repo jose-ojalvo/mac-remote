@@ -172,7 +172,8 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
         #expect(!plain.absoluteString.contains("pair="))
 
         let pass = String(repeating: "f", count: 64)
-        let pairing = try SignalingClient.webSocketURL(server: URL(string: "http://127.0.0.1:8788")!, room: room, identity: identity, role: .phone, roomPass: pass)
+        let local = try #require(URL(string: "http://127.0.0.1:8788"))
+        let pairing = try SignalingClient.webSocketURL(server: local, room: room, identity: identity, role: .phone, roomPass: pass)
         #expect(pairing.scheme == "ws")
         let items = URLComponents(url: pairing, resolvingAgainstBaseURL: false)?.queryItems ?? []
         #expect(items.first { $0.name == "pair" }?.value == pass)

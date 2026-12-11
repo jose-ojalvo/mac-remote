@@ -19,7 +19,7 @@ enum TestMode {
 
     /// The test scripts stop the agent with SIGTERM: exiting normally lets it write its
     /// coverage data (an instrumented build only saves it on exit).
-    private nonisolated(unsafe) static var terminateSource: DispatchSourceSignal? // swiftlint:disable:this modifier_order
+    private nonisolated(unsafe) static var terminateSource: DispatchSourceSignal?
 
     static func exitCleanlyOnTerminate() {
         guard isActive, terminateSource == nil else { return }

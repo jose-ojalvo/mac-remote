@@ -22,7 +22,7 @@ final class SystemMonitor: StatusReading {
     }
 
     /// `fdesetup isactive` exits with 0 if it's on and 1 if not. Needs no permissions.
-    private nonisolated static func fileVaultIsActive() -> Bool? { // swiftlint:disable:this modifier_order discouraged_optional_boolean
+    private nonisolated static func fileVaultIsActive() -> Bool? { // swiftlint:disable:this discouraged_optional_boolean
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/fdesetup")
         process.arguments = ["isactive"]

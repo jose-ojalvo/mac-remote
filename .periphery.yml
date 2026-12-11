@@ -1,8 +1,9 @@
-# Dead-code scan of the Mac agent. Run: periphery scan
-# For the iPhone app: periphery scan --schemes MacRemote --build-arguments="-destination,generic/platform=iOS Simulator,CODE_SIGNING_ALLOWED=NO"
+# Dead-code scan of both apps together. Run: scripts/periphery.sh (it builds both into one index).
+# One app alone would report the shared package's API used only by the other app as unused.
 project: MacRemote.xcodeproj
 schemes:
   - MacRemoteAgent
+  - MacRemote
 retain_swift_ui_previews: true
 retain_codable_properties: true
 retain_objc_accessible: true

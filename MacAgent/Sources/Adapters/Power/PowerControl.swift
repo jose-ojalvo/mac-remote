@@ -74,8 +74,8 @@ final class PowerControl: PowerControlling {
 
     /// sudo rule that lets the agent run exactly these two commands without a password.
     static let sudoersFile = "/private/etc/sudoers.d/macremote-lidclosed"
-    private nonisolated static let pmsetOn = ["/usr/bin/pmset", "-a", "disablesleep", "1"] // swiftlint:disable:this modifier_order
-    private nonisolated static let pmsetOff = ["/usr/bin/pmset", "-a", "disablesleep", "0"] // swiftlint:disable:this modifier_order
+    private nonisolated static let pmsetOn = ["/usr/bin/pmset", "-a", "disablesleep", "1"]
+    private nonisolated static let pmsetOff = ["/usr/bin/pmset", "-a", "disablesleep", "0"]
     private var testLidClosed = false
 
     /// unavailable if the permission is missing; otherwise, whether `pmset` has sleep disabled.
@@ -214,7 +214,7 @@ final class PowerControl: PowerControlling {
     /// Runs off the main thread: the agent keeps responding in the meantime.
     /// Returns standard output (the commands we use write very little).
     @discardableResult
-    private nonisolated static func run( // swiftlint:disable:this modifier_order
+    private nonisolated static func run(
         _ path: String, _ arguments: [String], timeout: TimeInterval, failure: String? = nil
     ) async throws -> String {
         let process = Process()

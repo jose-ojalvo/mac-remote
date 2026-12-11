@@ -26,9 +26,8 @@ jobs:
       - run: |
           curl -fsSL -o /tmp/swiftformat.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.62.1/swiftformat.zip
           unzip -o -q /tmp/swiftformat.zip -d /tmp/swiftformat
-      # Reported but not blocking until the architecture migration ends (docs/architecture/QUALITY.md).
-      - run: swiftlint lint --reporter github-actions-logging
-        continue-on-error: true
+      # Blocking: zero violations, warnings included (docs/architecture/QUALITY.md).
+      - run: swiftlint lint --strict --reporter github-actions-logging
       - run: /tmp/swiftformat/swiftformat --lint .
       - run: python3 scripts/graph/generate.py --check
 
@@ -57,7 +56,7 @@ jobs:
       - run: scripts/fetch-webrtc.sh
       - run: scripts/coverage.sh
         env:
-          MIN_COVERAGE: ${{ vars.MIN_COVERAGE || '0' }}
+          MIN_COVERAGE: ${{ vars.MIN_COVERAGE || '80' }}
       - uses: codecov/codecov-action@v5
         with:
           files: build/coverage/lcov.info

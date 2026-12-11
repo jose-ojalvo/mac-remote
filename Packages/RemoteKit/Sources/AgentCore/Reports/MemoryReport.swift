@@ -46,8 +46,8 @@ public struct MemoryFacts: Equatable, Sendable {
 }
 
 /// The memory card.
-public enum MemoryReport {
-    public static func text(_ facts: MemoryFacts) -> String {
+enum MemoryReport {
+    static func text(_ facts: MemoryFacts) -> String {
         guard let memory = facts.memory else { return L("No se pudo leer la memoria del Mac.") }
         let size = ReportFormat.size
         var lines: [String] = []
@@ -70,7 +70,7 @@ public enum MemoryReport {
     }
 
     /// 1 normal, 2 warning (yellow in Activity Monitor), 4 critical (red).
-    public static func pressureName(_ level: Int) -> String {
+    static func pressureName(_ level: Int) -> String {
         switch level {
         case 1: L("Normal")
         case 2: L("Alta")

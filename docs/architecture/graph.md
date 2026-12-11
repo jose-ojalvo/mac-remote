@@ -21,21 +21,21 @@ graph LR
 
 | File | Layer | Code lines | Types |
 |---|---|---:|---|
-| `MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift` | Adapters | 310 | ScreenStreamer, Capture, FrameFanout, StreamDelegate |
-| `Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift` | Adapters | 264 | SignalingClient, Role, State, Inbound, RoomConfig, Outbound |
-| `Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift` | Domain | 238 | AudioStream, AudioPacket, AudioFormats, OpusEncoder, OpusDecoder, AudioPlayback |
-| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 229 | PeerLink, Role, State |
+| `MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift` | Adapters | 309 | ScreenStreamer, Capture, FrameFanout, StreamDelegate |
+| `Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift` | Domain | 248 | AudioStream, AudioPacket, AudioFormats, OpusEncoder, OpusDecoder, AudioPlayback |
+| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 235 | PeerLink, Role, State |
 | `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 227 | MacConnection |
+| `Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift` | Adapters | 224 | SignalingClient, Role, State, Inbound, RoomConfig |
 | `MacAgent/Sources/UI/SettingsView.swift` | Presentation | 212 | SettingsView, PermissionRow |
-| `iOSApp/Sources/Adapters/PhoneAudio.swift` | Adapters | 212 | PhoneAudio, LaneBox |
-| `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 210 | AgentStore, Parts |
+| `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 209 | AgentStore, Parts |
 | `MacAgent/Sources/Adapters/Power/PowerControl.swift` | Adapters | 209 | PowerControl |
 | `Packages/RemoteKit/Sources/PhoneCore/Features/Dashboard/DashboardFeature.swift` | Application | 208 | DashboardState, Confirmation, ConfirmedAction, DashboardIntent, DashboardFeature |
 | `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 207 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `iOSApp/Sources/Features/Screen/TouchSurface.swift` | Presentation | 207 | TouchSurface, Handler, Coordinator, TwoFingers |
+| `iOSApp/Sources/Adapters/PhoneAudio.swift` | Adapters | 207 | PhoneAudio, LaneBox |
 | `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 193 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
+| `Packages/RemoteKit/Sources/RemoteKit/Screen.swift` | Domain | 191 | ScreenPermissions, DisplayInfo, ScreenInfo, InputEvent, MouseButton, Modifier |
 | `MacAgent/Sources/UI/PermissionsAssistant.swift` | Presentation | 190 | PermissionsAssistant, PermissionsAssistantGuide, PermissionsAssistantView, StepCard |
-| `Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift` | Domain | 184 | ControlRequest, Trash, TrashEmptied, Clipboard, MacTool, ControlResponse |
 
 ## RemoteKit
 
@@ -71,10 +71,13 @@ graph LR
     f2["RemoteScreenView.swift"]
     f3["ScreenFrameSink.swift"]
     f4["SignalingClient.swift"]
+    f5["SignalingWire.swift"]
   end
   f1 --> f0
   f1 --> f3
   f2 --> f1
+  f4 --> f5
+  f5 --> f4
 ```
 
 ## AgentCore

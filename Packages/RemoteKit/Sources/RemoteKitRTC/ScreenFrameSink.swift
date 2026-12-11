@@ -25,7 +25,8 @@ public final class ScreenFrameSink: @unchecked Sendable {
     public static func solidFrame(width: Int, height: Int, luma: UInt8) -> CVPixelBuffer? {
         var buffer: CVPixelBuffer?
         let attributes = [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary
-        guard CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, attributes, &buffer) == kCVReturnSuccess,
+        let format = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+        guard CVPixelBufferCreate(nil, width, height, format, attributes, &buffer) == kCVReturnSuccess,
               let buffer else { return nil }
         CVPixelBufferLockBaseAddress(buffer, [])
         defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
@@ -44,7 +45,9 @@ public final class FrameCounter: NSObject, RTCVideoRenderer, @unchecked Sendable
     private var _count = 0
     private var _size = CGSize.zero
 
+    // periphery:ignore
     public var count: Int { lock.withLock { _count } }
+    // periphery:ignore
     public var lastSize: CGSize { lock.withLock { _size } }
 
     public func setSize(_ size: CGSize) {

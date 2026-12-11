@@ -144,7 +144,7 @@ public enum SignalingAuth {
             URLQueryItem(name: "role", value: role),
             URLQueryItem(name: "key", value: identity.publicKey.base64URLEncodedString()),
             URLQueryItem(name: "ts", value: timestamp),
-            URLQueryItem(name: "sig", value: try identity.sign(signed).base64URLEncodedString()),
+            URLQueryItem(name: "sig", value: try identity.sign(signed).base64URLEncodedString())
         ]
     }
 }

@@ -102,6 +102,14 @@ public enum Localization {
         return bundleUnlocked(for: code)
     }
 
+    // periphery:ignore
+    /// Tests only: the `.lproj` bundle to use for `code` (the test runner's main bundle has none).
+    static func use(_ bundle: Bundle, for code: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        bundles[code] = bundle
+    }
+
     private static func bundleUnlocked(for code: String) -> Bundle? {
         if let cached = bundles[code] { return cached }
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"), let bundle = Bundle(path: path) else { return nil }

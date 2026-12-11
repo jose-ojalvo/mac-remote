@@ -53,7 +53,7 @@ public final class SignalingClient {
     private var task: URLSessionWebSocketTask?
     private var generation = 0
     private var wantsConnection = false
-    private var retryDelay: TimeInterval = 1
+    private var retryDelay = SignalingWire.firstRetryDelay
     private var pingTask: Task<Void, Never>?
     private var retryTask: Task<Void, Never>?
     private let pathMonitor = NWPathMonitor()
@@ -104,24 +104,15 @@ public final class SignalingClient {
     }
 
     private func sendRoomConfig() {
-        guard role == .mac, let config = roomConfig, let task, state == .connected else { return }
-        var payload: [String: Any] = ["type": "room", "allowed": config.allowed]
-        if let pass = config.pairingPass, let until = config.pairingUntil {
-            // Time remaining, not a timestamp: that way it doesn't depend on anyone's clock.
-            let ttl = max(0, Int(until.timeIntervalSince(clock()) * 1000))
-            payload["pairing"] = ["pass": pass, "ttl": ttl]
-        } else {
-            payload["pairing"] = NSNull()
-        }
-        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return }
-        task.send(.string(String(decoding: data, as: UTF8.self))) { _ in }
+        guard role == .mac, let config = roomConfig, let task, state == .connected,
+              let text = SignalingWire.roomMessage(config, now: clock()) else { return }
+        task.send(.string(text)) { _ in }
     }
 
     public func send(_ message: SignalMessage, to recipient: String) throws {
         guard let task, state == .connected else { throw RemoteError.notConnected }
         let envelope = try SignedEnvelope.seal(message, to: recipient, from: identity, now: now)
-        let outbound = Outbound(type: "signal", to: recipient, data: envelope)
-        let text = String(decoding: try JSONEncoder().encode(outbound), as: UTF8.self)
+        let text = try SignalingWire.signalMessage(envelope, to: recipient)
         task.send(.string(text)) { _ in }
     }
 
@@ -153,22 +144,13 @@ public final class SignalingClient {
     /// Asks the server for the time (GET /time) and computes the offset from the local clock.
     /// nil if it doesn't answer: the local clock is used as is and it retries on the next connection.
     nonisolated static func measureClockOffset(server: URL, clock: @Sendable () -> Date) async -> TimeInterval? {
-        guard var components = URLComponents(url: server, resolvingAgainstBaseURL: false) else { return nil }
-        components.scheme = (components.scheme == "https" || components.scheme == "wss") ? "https" : "http"
-        components.path = (components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path) + "/time"
-        components.query = nil
-        guard let url = components.url else { return nil }
+        guard let url = SignalingWire.endpoint(server, secure: "https", plain: "http", path: "/time")?.url else { return nil }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
         request.httpMethod = "GET"
         let sent = clock()
         guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let serverMillis = (object["now"] as? NSNumber)?.doubleValue
-        else { return nil }
-        let received = clock()
-        let midpoint = sent.addingTimeInterval(received.timeIntervalSince(sent) / 2)
-        return serverMillis / 1000 - midpoint.timeIntervalSince1970
+              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return SignalingWire.clockOffset(timeResponse: data, sent: sent, received: clock())
     }
 
     private func openSocket(generation current: Int) {
@@ -201,7 +183,7 @@ public final class SignalingClient {
     private func markConnected(generation current: Int) {
         guard generation == current, state == .connecting else { return }
         state = .connected
-        retryDelay = 1
+        retryDelay = SignalingWire.firstRetryDelay
         startPinging(generation: current)
         sendRoomConfig()
     }
@@ -245,7 +227,7 @@ public final class SignalingClient {
         guard wantsConnection else { return }
         retryTask?.cancel()
         let delay = retryDelay
-        retryDelay = min(retryDelay * 2, 30)
+        retryDelay = SignalingWire.nextRetryDelay(after: retryDelay)
         retryTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(delay))
             guard !Task.isCancelled, let self, self.wantsConnection, self.state == .disconnected else { return }
@@ -256,7 +238,7 @@ public final class SignalingClient {
     private func networkBecameAvailable() {
         // When switching networks (Wi-Fi → 4G) we don't wait for the next retry.
         guard wantsConnection, state == .disconnected else { return }
-        retryDelay = 1
+        retryDelay = SignalingWire.firstRetryDelay
         retryTask?.cancel()
         connect()
     }
@@ -270,18 +252,8 @@ public final class SignalingClient {
     }
 
     private func handle(_ text: String) {
-        guard text != "pong", let data = text.data(using: .utf8),
-              let message = try? JSONDecoder().decode(ServerMessage.self, from: data) else { return }
-        switch message.type {
-        case "signal":
-            if let envelope = message.data { onInbound?(.signal(envelope)) }
-        case "presence":
-            onInbound?(.presence(peer: message.peer, online: message.online ?? false))
-        case "error":
-            onInbound?(.error(code: message.code ?? "unknown", peer: message.peer))
-        default:
-            break
-        }
+        guard let inbound = SignalingWire.parse(text) else { return }
+        onInbound?(inbound)
     }
 
     /// Generated on every attempt: it carries the signed time, which the server only accepts for 2 minutes.
@@ -292,27 +264,12 @@ public final class SignalingClient {
     public static func webSocketURL(
         server: URL, room: String, identity: DeviceIdentity, role: Role, roomPass: String? = nil, now: Date = .now
     ) throws -> URL {
-        guard var components = URLComponents(url: server, resolvingAgainstBaseURL: false) else { throw RemoteError.notConnected }
-        components.scheme = (components.scheme == "https" || components.scheme == "wss") ? "wss" : "ws"
-        components.path = (components.path.hasSuffix("/") ? String(components.path.dropLast()) : components.path) + "/ws"
+        guard var components = SignalingWire.endpoint(server, secure: "wss", plain: "ws", path: "/ws") else {
+            throw RemoteError.notConnected
+        }
         components.queryItems = try SignalingAuth.queryItems(room: room, role: role.rawValue, identity: identity, now: now)
             + (roomPass.map { [URLQueryItem(name: "pair", value: $0)] } ?? [])
         guard let url = components.url else { throw RemoteError.notConnected }
         return url
-    }
-
-    private struct Outbound: Encodable {
-        let type: String
-        let to: String
-        let data: SignedEnvelope
-    }
-
-    private struct ServerMessage: Decodable {
-        let type: String
-        let from: String?
-        let data: SignedEnvelope?
-        let peer: String?
-        let online: Bool?
-        let code: String?
     }
 }

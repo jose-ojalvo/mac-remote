@@ -1,5 +1,4 @@
 import Foundation
-import RemoteKit
 
 /// Hearing the Mac and talking through it. Owned by the session (not by a view), so it survives
 /// the dashboard, the screen view or the app going to the background.
