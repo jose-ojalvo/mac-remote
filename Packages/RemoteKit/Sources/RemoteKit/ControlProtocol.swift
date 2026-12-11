@@ -27,8 +27,8 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     /// Empieza o deja de usar lo que llega del micrófono del iPhone como micrófono del Mac
     /// («Mac Remote» en las apps). Responde `.ok`, o `.failure` si falta instalarlo en el Mac.
     case setPhoneMicrophone(Bool)
-    /// Herramientas fijas del Mac (detalle del disco, procesos, vaciar la papelera), que el
-    /// iPhone abre desde las tarjetas de estado. Responde `.actionResult`.
+    /// Herramientas fijas del Mac (disco, procesos, memoria, batería, vaciar la papelera), que
+    /// el iPhone abre desde las tarjetas de estado. Responde `.actionResult`.
     case macTool(MacTool)
     /// Pone texto en el portapapeles del Mac y, con `paste`, lo pega donde esté el cursor (⌘V).
     /// Solo mientras se ve la pantalla. Responde `.ok`.
@@ -40,11 +40,17 @@ public enum Clipboard {
     public static let maxBytes = 64 * 1024
 }
 
-/// Lo que el iPhone puede consultar o hacer desde las tarjetas de Disco y CPU.
+/// Lo que el iPhone puede consultar o hacer desde las tarjetas de estado.
 public enum MacTool: String, Codable, Equatable, Sendable, CaseIterable {
     case diskDetails
     case processes
     case emptyTrash
+    /// Memoria al detalle (presión, desglose como el Monitor de Actividad, swap).
+    case memory
+    /// Las apps que más memoria usan.
+    case memoryProcesses
+    /// Batería: carga, salud, ciclos, consumo, cargador y temperatura.
+    case battery
 }
 
 public enum ControlResponse: Codable, Equatable, Sendable {

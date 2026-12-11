@@ -28,11 +28,18 @@ enum ActionRunner {
     static let diskCommand = #"df -h /System/Volumes/Data | awk 'NR==2 {print "Tamaño: " $2; print "Usado: " $3; print "Libre: " $4; print "Ocupado: " $5}'"#
     /// Los procesos que más CPU usan, con el nombre de la app y no la ruta entera.
     static let processesCommand = #"ps -Aco pcpu=CPU,pmem=Memoria,comm=Proceso -r | head -11 | awk 'NR==1 {print; next} {cpu=$1; mem=$2; $1=""; $2=""; sub(/^ +/, ""); printf "%s%% %s%% %s\n", cpu, mem, $0}'"#
+    /// Las apps que más memoria usan (RSS), con el tamaño ya legible.
+    static let memoryProcessesCommand = #"ps -Aco rss=,comm= -m | head -10 | awk 'BEGIN {print "Memoria Proceso"} {kb=$1; $1=""; sub(/^ +/, ""); if (kb >= 1048576) {size=sprintf("%.1fGB", kb/1048576); sub(/\./, ",", size)} else size=sprintf("%dMB", kb/1024); print size, $0}'"#
     static let emptyTrashCommand = #"osascript -e 'tell application "Finder" to empty trash' && echo "Papelera vaciada""#
 
-    /// Las herramientas fijas: no se pueden editar ni borrar desde actions.json.
-    static func tool(_ tool: MacTool) -> ActionDefinition {
+    /// Las herramientas fijas que son órdenes de terminal (no se pueden editar ni borrar desde
+    /// actions.json). nil para las que el agente calcula él mismo (memoria, batería).
+    static func tool(_ tool: MacTool) -> ActionDefinition? {
         switch tool {
+        case .memory, .battery:
+            nil
+        case .memoryProcesses:
+            ActionDefinition(id: "tool.memory-processes", title: "Memoria por app", symbol: "memorychip", command: memoryProcessesCommand)
         case .diskDetails:
             ActionDefinition(id: "tool.disk", title: "Disco", symbol: "internaldrive", command: diskCommand)
         case .processes:

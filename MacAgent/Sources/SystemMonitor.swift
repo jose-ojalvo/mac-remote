@@ -107,20 +107,10 @@ final class SystemMonitor {
         return Double(busy - previous.busy) / Double(total - previous.total)
     }
 
-    // MARK: - Memoria (activa + wired + comprimida, como el Monitor de Actividad)
+    // MARK: - Memoria (apps + fija + comprimida, como el Monitor de Actividad)
 
     private func memoryUsed() -> UInt64 {
-        var stats = vm_statistics64()
-        var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.stride / MemoryLayout<integer_t>.stride)
-        let result = withUnsafeMutablePointer(to: &stats) {
-            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
-                host_statistics64(mach_host_self(), HOST_VM_INFO64, $0, &count)
-            }
-        }
-        guard result == KERN_SUCCESS else { return 0 }
-        let pageSize = UInt64(vm_kernel_page_size)
-        let pages = UInt64(stats.active_count) + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)
-        return pages * pageSize
+        MacReports.Memory.current()?.used ?? 0
     }
 
     // MARK: - Disco

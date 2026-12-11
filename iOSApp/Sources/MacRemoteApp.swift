@@ -8,6 +8,7 @@ struct MacRemoteApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
+                .overlay { SplashOverlay() }
                 .onOpenURL { url in model.receivedLink(url) }
                 #if DEBUG
                 // Solo en desarrollo: emparejar el simulador sin cámara (simctl launch con
@@ -80,5 +81,29 @@ struct LockedView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemGroupedBackground))
+    }
+}
+
+/// Continúa la pantalla de arranque del sistema (mismo color y mismo dibujo) y se desvanece,
+/// para que la app no aparezca de golpe. No bloquea los toques.
+private struct SplashOverlay: View {
+    @State private var visible = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if visible {
+            ZStack {
+                Color("LaunchBackground")
+                Image("LaunchLogo")
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 1.08)))
+            .task {
+                try? await Task.sleep(for: .milliseconds(350))
+                withAnimation(.easeOut(duration: 0.35)) { visible = false }
+            }
+        }
     }
 }

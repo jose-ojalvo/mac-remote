@@ -237,6 +237,45 @@ struct AgentEndToEndTests {
         phone.leave()
     }
 
+    @Test func memoryAndBatteryFromTheCards() async throws {
+        let phone = try await pairedPhone()
+        guard case .actionResult(let memory) = try await phone.request(.macTool(.memory)) else { Issue.record("Sin memoria"); return }
+        guard case .keyValues(let pairs) = ActionOutput(memory.output) else {
+            Issue.record("La memoria no sale como lista de datos: \(memory.output)"); return
+        }
+        let keys = pairs.map(\.key)
+        for key in ["Presión de memoria", "Usada", "Ocupación", "Memoria de apps", "Comprimida", "Swap usado"] {
+            #expect(keys.contains(key), "Falta «\(key)» en \(keys)")
+        }
+        // La ocupación lleva barra.
+        #expect(pairs.first { $0.key == "Ocupación" }.flatMap { ActionOutput.percentage($0.value) } != nil)
+
+        guard case .actionResult(let apps) = try await phone.request(.macTool(.memoryProcesses)) else { return }
+        guard case .table(let table) = ActionOutput(apps.output) else {
+            Issue.record("Las apps no salen como tabla: \(apps.output)"); return
+        }
+        #expect(table.headers == ["Memoria", "Proceso"])
+        #expect(table.rows.count == 10)
+        #expect(table.numericColumns.contains(0))
+
+        guard case .actionResult(let battery) = try await phone.request(.macTool(.battery)) else { return }
+        #expect(battery.succeeded)
+        if battery.output.contains("no tiene batería") {
+            #expect(ActionOutput(battery.output) == .message("Este Mac no tiene batería."))
+        } else {
+            guard case .keyValues(let facts) = ActionOutput(battery.output) else {
+                Issue.record("La batería no sale como lista de datos: \(battery.output)"); return
+            }
+            let names = facts.map(\.key)
+            for key in ["Estado", "Carga", "Salud", "Ciclos", "Capacidad"] {
+                #expect(names.contains(key), "Falta «\(key)» en \(names)")
+            }
+            // La carga no lleva barra de «ocupado» (100 % sería rojo).
+            #expect(facts.first { $0.key == "Carga" }.flatMap { ActionOutput.percentage($0.value) } == nil)
+        }
+        phone.leave()
+    }
+
     @Test func editedActionsApplyWithoutRestarting() async throws {
         let phone = try await pairedPhone()
         try E2E.writeActions([action("a", "echo a"), action("b", "echo b", confirm: true), action("a", "echo repetida")])

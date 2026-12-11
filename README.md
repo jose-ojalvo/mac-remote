@@ -110,9 +110,16 @@ Mientras ves la pantalla del Mac:
 
 Solo texto, hasta 64 KB. Lo que los gestores de contraseñas marcan como oculto no sale del Mac. Al cerrar la pantalla deja de compartirse.
 
-## Disco, CPU y acciones rápidas
+## Tarjetas de estado y acciones rápidas
 
-Toca la tarjeta **Disco** para ver el espacio y vaciar la papelera, y la de **CPU** para ver los procesos que más gastan. Las acciones rápidas son solo las tuyas: añádelas en el Mac (Editar acciones rápidas…) y aparecen en el iPhone.
+Cada tarjeta del panel abre su detalle:
+
+- **Batería**: estado, carga, salud (capacidad frente a la original, como en Ajustes del Sistema), ciclos, capacidad en mAh, consumo del Mac en vatios, corriente que entra o sale, voltaje, temperatura y potencia del cargador.
+- **CPU**: los procesos que más gastan.
+- **Memoria**: presión de memoria (lo que de verdad indica si falta), desglose como el Monitor de Actividad (apps, fija, comprimida, caché, libre), swap y las apps que más memoria usan.
+- **Disco**: el espacio y vaciar la papelera.
+
+Las acciones rápidas son solo las tuyas: añádelas en el Mac (Editar acciones rápidas…) y aparecen en el iPhone.
 
 ## Sonido y micrófono (para atender una llamada del Mac)
 

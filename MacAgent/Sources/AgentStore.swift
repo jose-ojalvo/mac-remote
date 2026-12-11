@@ -587,7 +587,10 @@ final class AgentStore {
                 }
                 return .ok
             case .macTool(let tool):
-                return .actionResult(await ActionRunner.run(ActionRunner.tool(tool)))
+                if let definition = ActionRunner.tool(tool) {
+                    return .actionResult(await ActionRunner.run(definition))
+                }
+                return .actionResult(await MacReports.run(tool))
             case .lockScreen:
                 try await power.lockScreen()
                 return .ok

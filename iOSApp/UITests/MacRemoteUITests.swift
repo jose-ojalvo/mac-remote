@@ -229,7 +229,7 @@ final class MacRemoteUITests: XCTestCase {
         closeResult()
     }
 
-    func testDiskAndCPUCardsOpenTheirDetail() throws {
+    func testStatusCardsOpenTheirDetail() throws {
         // Sin acciones propias (otras pruebas dejan las suyas).
         try Data("[]".utf8).write(to: try home.appendingPathComponent("actions.json"))
         try launchPaired()
@@ -249,6 +249,20 @@ final class MacRemoteUITests: XCTestCase {
         app.buttons["status.cpu"].tap()
         XCTAssertTrue(app.staticTexts["Proceso"].waitForExistence(timeout: 20), "No salió la tabla de procesos")
         closeResult()
+
+        app.buttons["status.memory"].tap()
+        XCTAssertTrue(app.staticTexts["Presión de memoria"].waitForExistence(timeout: 20), "No salió el detalle de la memoria")
+        XCTAssertTrue(app.staticTexts["Lo que más memoria usa"].waitForExistence(timeout: 10), "No salieron las apps")
+        closeResult()
+
+        // La tarjeta de batería solo sale si el Mac tiene batería.
+        if app.buttons["status.battery"].exists {
+            app.buttons["status.battery"].tap()
+            XCTAssertTrue(app.staticTexts["Salud"].waitForExistence(timeout: 20), "No salió el detalle de la batería")
+            closeResult()
+        }
+        // Sin el título «Mac» encima de los controles: ya es el nombre de la pantalla.
+        XCTAssertFalse(app.staticTexts["Mac"].exists)
     }
 
     func testConfirmedActionAsksFirst() throws {

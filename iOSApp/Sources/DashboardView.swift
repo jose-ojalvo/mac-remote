@@ -133,7 +133,6 @@ struct DashboardView: View {
 
     private var systemSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle("Mac")
             VStack(spacing: 0) {
                 Toggle(isOn: Binding(
                     get: { connection.status?.keepAwake ?? false },
@@ -309,11 +308,14 @@ private struct StatusGrid: View {
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
             if let battery = status.battery {
-                MetricCard(
-                    title: "Batería", symbol: batterySymbol(battery),
-                    value: "\(battery.level) %", detail: batteryDetail(battery),
-                    fraction: Double(battery.level) / 100, tint: battery.level <= 20 && !battery.onACPower ? .red : .green
-                )
+                tappable(.battery, id: "status.battery") {
+                    MetricCard(
+                        title: "Batería", symbol: batterySymbol(battery),
+                        value: "\(battery.level) %", detail: batteryDetail(battery),
+                        fraction: Double(battery.level) / 100, tint: battery.level <= 20 && !battery.onACPower ? .red : .green,
+                        opensDetail: open != nil
+                    )
+                }
             }
             tappable(.processes, id: "status.cpu") {
                 MetricCard(
@@ -322,11 +324,14 @@ private struct StatusGrid: View {
                     opensDetail: open != nil
                 )
             }
-            MetricCard(
-                title: "Memoria", symbol: "memorychip", value: bytes(status.memoryUsed),
-                detail: "de \(bytes(status.memoryTotal))",
-                fraction: Double(status.memoryUsed) / Double(max(status.memoryTotal, 1)), tint: .purple
-            )
+            tappable(.memory, id: "status.memory") {
+                MetricCard(
+                    title: "Memoria", symbol: "memorychip", value: bytes(status.memoryUsed),
+                    detail: "de \(bytes(status.memoryTotal))",
+                    fraction: Double(status.memoryUsed) / Double(max(status.memoryTotal, 1)), tint: .purple,
+                    opensDetail: open != nil
+                )
+            }
             tappable(.disk, id: "status.disk") {
                 MetricCard(
                     title: "Disco", symbol: "internaldrive", value: bytes(status.diskFree),
@@ -842,20 +847,50 @@ private struct AudioToggle: View {
     }
 }
 
-// MARK: - Detalle de Disco y CPU
+// MARK: - Detalle de las tarjetas
 
 enum ToolSheet: String, Identifiable {
     case disk
     case processes
+    case memory
+    case battery
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .disk: "Disco"
+        case .processes: "Procesos"
+        case .memory: "Memoria"
+        case .battery: "Batería"
+        }
+    }
+
+    /// Lo que se pide al Mac, con el título de cada bloque (nil en el primero).
+    var parts: [(tool: MacTool, heading: String?)] {
+        switch self {
+        case .disk: [(.diskDetails, nil)]
+        case .processes: [(.processes, nil)]
+        case .memory: [(.memory, nil), (.memoryProcesses, "Lo que más memoria usa")]
+        case .battery: [(.battery, nil)]
+        }
+    }
+
+    var note: String? {
+        switch self {
+        case .processes: "Lo que más CPU usa ahora mismo. Más de 100 % es que usa varios núcleos."
+        case .memory: "La presión es lo que de verdad indica si falta memoria: que esté casi llena es normal en macOS."
+        default: nil
+        }
+    }
 }
 
-/// Lo que se abre al tocar la tarjeta de Disco (espacio y papelera) o la de CPU (procesos).
+/// Lo que se abre al tocar una tarjeta: Disco (espacio y papelera), CPU (procesos),
+/// Memoria (desglose y apps) o Batería (salud, consumo, cargador).
 private struct MacToolSheet: View {
     let connection: MacConnection
     let kind: ToolSheet
     @Environment(\.dismiss) private var dismiss
-    @State private var result: ActionResult?
+    @State private var results: [MacTool: ActionResult] = [:]
     @State private var problem: String?
     @State private var loading = false
     @State private var confirmTrash = false
@@ -867,8 +902,8 @@ private struct MacToolSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if kind == .processes {
-                        Text("Lo que más CPU usa ahora mismo. Más de 100 % es que usa varios núcleos.")
+                    if let note = kind.note {
+                        Text(note)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -878,7 +913,7 @@ private struct MacToolSheet: View {
                 .padding(20)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(kind == .disk ? "Disco" : "Procesos")
+            .navigationTitle(kind.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Listo") { dismiss() } }
@@ -897,9 +932,18 @@ private struct MacToolSheet: View {
 
     @ViewBuilder
     private var content: some View {
-        if let result {
-            FormattedOutput(output: ActionOutput(result.output), succeeded: result.succeeded)
-                .opacity(loading ? 0.5 : 1)
+        if !results.isEmpty {
+            ForEach(kind.parts, id: \.tool) { part in
+                if let result = results[part.tool] {
+                    if let heading = part.heading {
+                        Text(heading)
+                            .font(.headline)
+                            .padding(.top, 8)
+                    }
+                    FormattedOutput(output: ActionOutput(result.output), succeeded: result.succeeded)
+                        .opacity(loading ? 0.5 : 1)
+                }
+            }
         } else if let problem {
             Label(problem, systemImage: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
@@ -947,10 +991,14 @@ private struct MacToolSheet: View {
         loading = true
         defer { loading = false }
         do {
-            result = try await connection.run(kind == .disk ? .diskDetails : .processes)
+            var fresh: [MacTool: ActionResult] = [:]
+            for part in kind.parts {
+                fresh[part.tool] = try await connection.run(part.tool)
+            }
+            results = fresh
             problem = nil
         } catch {
-            if result == nil { problem = error.localizedDescription }
+            if results.isEmpty { problem = error.localizedDescription }
         }
     }
 
