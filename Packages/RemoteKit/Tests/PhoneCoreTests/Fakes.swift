@@ -133,7 +133,6 @@ final class FakePictureInPicture: PictureInPicture {
     private var continuations: [AsyncStream<PictureInPictureEvent>.Continuation] = []
 
     func setAutomatic(_ on: Bool) { calls.append("automatic \(on)") }
-    func start() { calls.append("start") }
     func stop() { calls.append("stop") }
 
     func events() -> AsyncStream<PictureInPictureEvent> {

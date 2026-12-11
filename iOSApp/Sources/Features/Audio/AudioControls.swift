@@ -92,23 +92,9 @@ struct AudioIndicator: View {
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("audio.problem")
             }
-            #if DEBUG
-                // UI tests: whether the floating window (Picture in Picture) was asked for.
-                Color.clear
-                    .frame(width: 1, height: 1)
-                    .accessibilityElement()
-                    .accessibilityIdentifier("audio.pip")
-                    .accessibilityValue(Text(verbatim: pictureInPictureValue))
-            #endif
         }
         .animation(.default, value: state.isActive)
     }
-
-    #if DEBUG
-        private var pictureInPictureValue: String {
-            "\(state.pictureInPicture.rawValue) \(state.askedForPictureInPicture ? "asked" : "-")"
-        }
-    #endif
 
     private func offButton(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

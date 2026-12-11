@@ -37,6 +37,10 @@ struct WindowBackdrop: UIViewRepresentable {
             guard let window, backdrop.superview !== window else { return }
             backdrop.frame = window.bounds
             window.insertSubview(backdrop, at: 0)
+            // Never seen inside the app: whatever the app shows covers it completely.
+            if let root = window.rootViewController?.view, (root.backgroundColor?.cgColor.alpha ?? 0) < 1 {
+                root.backgroundColor = .systemBackground
+            }
         }
     }
 }

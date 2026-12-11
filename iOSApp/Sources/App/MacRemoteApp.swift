@@ -30,7 +30,7 @@ struct MacRemoteApp: App {
             case .background:
                 model.lock()
             case .active:
-                Task { await model.autoUnlock() }
+                Task { await model.becameActive() }
             default:
                 break
             }

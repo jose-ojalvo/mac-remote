@@ -128,8 +128,8 @@ extension MacRemoteUITests {
         return (hear, app.buttons["screen.talk"])
     }
 
-    /// The sound is turned on from the screen view and keeps going after leaving it: the screen
-    /// floats (Picture in Picture is asked for) and the dashboard shows it, with a way to turn it off.
+    /// The sound is turned on from the screen view and keeps going after closing it (the video
+    /// stops, with no floating window inside the app); the dashboard shows it, with a way to turn it off.
     func testHearTheMac() throws {
         try? FileManager.default.removeItem(at: try home.appendingPathComponent("input.log"))
         try launchPaired()
@@ -140,9 +140,7 @@ extension MacRemoteUITests {
 
         app.buttons["screen.close"].tap()
         XCTAssertTrue(app.buttons["screen.open"].waitForExistence(timeout: 5))
-        let pip = app.descendants(matching: .any)["audio.pip"]
-        XCTAssertTrue(pip.waitForExistence(timeout: 5))
-        XCTAssertTrue((pip.value as? String)?.hasSuffix("asked") == true, "No pidió la imagen en imagen: \(pip.value ?? "")")
+        XCTAssertTrue(try waitForInput { $0.contains { $0.hasPrefix("screen stop") } }, "El Mac siguió compartiendo la pantalla")
         XCTAssertTrue(app.staticTexts["audio.route"].waitForExistence(timeout: 5), "No dice por dónde suena")
         Thread.sleep(forTimeInterval: 2)
         XCTAssertFalse(try inputLog().contains("sound stop"), "Al salir de la pantalla se apagó el sonido")
@@ -152,8 +150,6 @@ extension MacRemoteUITests {
         off.tap()
         XCTAssertTrue(try waitForInput { $0.contains("sound stop") }, "El Mac siguió mandando el sonido")
         XCTAssertTrue(off.waitForNonExistence(timeout: 5))
-        // With nothing to listen to, nobody is looking at the screen: the Mac stops sharing it.
-        XCTAssertTrue(try waitForInput { $0.contains { $0.hasPrefix("screen stop") } }, "El Mac siguió compartiendo la pantalla")
     }
 
     /// Speaker and microphone at once: the app must stay responsive (it used to rebuild the
@@ -192,6 +188,7 @@ extension MacRemoteUITests {
         let log = try inputLog()
         XCTAssertFalse(log.contains("sound stop"), "Al salir de la pantalla se apagó el sonido")
         XCTAssertEqual(log.filter { $0 == "microphone stop" }.count, 1, "Al salir de la pantalla se apagó el micrófono")
+        XCTAssertTrue(log.contains { $0.hasPrefix("screen stop") }, "Al cerrar la pantalla el Mac siguió compartiéndola")
 
         app.buttons["audio.talkOff"].tap()
         XCTAssertTrue(try waitForInput { $0.filter { $0 == "microphone stop" }.count == 2 }, "El panel no apagó el micrófono")
@@ -244,6 +241,24 @@ extension MacRemoteUITests {
         XCTAssertTrue(spanish.waitForExistence(timeout: 5))
         spanish.tap()
         XCTAssertTrue(app.staticTexts["Conecta tu Mac"].waitForExistence(timeout: 5))
+    }
+
+    /// Leaving the app from the screen view keeps the video for Picture in Picture (iOS may float
+    /// it); coming back shows the screen view again.
+    func testComingBackReturnsToTheScreen() throws {
+        try? FileManager.default.removeItem(at: try home.appendingPathComponent("input.log"))
+        try launchPaired()
+        app.buttons["screen.open"].tap()
+        XCTAssertTrue(try waitForInput { $0.contains("screen start 1") }, "No empezó la pantalla")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        app.activate()
+        XCTAssertTrue(app.buttons["screen.close"].waitForExistence(timeout: 20), "Al volver no se ve la pantalla:\n\(app.debugDescription)")
+        let video = app.descendants(matching: .any)["screen.video"]
+        XCTAssertTrue(video.waitForExistence(timeout: 15))
+        XCTAssertTrue(waitForValue(video, "ready", timeout: 30), "Al volver no llegó la imagen del Mac")
+        app.buttons["screen.close"].tap()
+        XCTAssertTrue(app.buttons["screen.open"].waitForExistence(timeout: 5))
     }
 
     func testSurvivesGoingToBackground() throws {

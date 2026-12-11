@@ -70,9 +70,17 @@ final class AppModel {
     func lock() {
         isUnlocked = false
         autoUnlockAllowed = true
-        // While listening to the Mac or talking through it (a call), the connection stays up with the iPhone
-        // locked; the app itself does lock and asks for Face ID on return.
-        if session?.connection.isUsingAudio != true { session?.connection.stop() }
+        session?.audio.send(.appActive(false))
+        // While listening to the Mac or talking through it (a call), or with its screen floating, the
+        // connection stays up with the iPhone locked; the app itself does lock and asks for Face ID on return.
+        let keepsConnection = session?.connection.isUsingAudio == true || session?.audio.state.needsConnection == true
+        if !keepsConnection { session?.connection.stop() }
+    }
+
+    /// Back in front: the floating screen closes and the screen view comes back (`AudioFeature`).
+    func becameActive() async {
+        session?.audio.send(.appActive(true))
+        await autoUnlock()
     }
 
     // MARK: - Connection

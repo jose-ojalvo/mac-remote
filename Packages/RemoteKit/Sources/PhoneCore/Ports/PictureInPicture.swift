@@ -1,13 +1,12 @@
 import Foundation
 
-/// The Mac's screen in iOS's floating window (Picture in Picture), so sound and microphone can
-/// keep going while the user is in another app without losing sight of the Mac.
+/// The Mac's screen in iOS's floating window (Picture in Picture), so leaving the app from the
+/// screen view doesn't mean losing sight of the Mac.
 @MainActor
 public protocol PictureInPicture: AnyObject {
-    /// Lets iOS float the screen on its own when the app goes to the background from the screen view.
+    /// Lets iOS float the screen on its own when the app leaves (home, another app, the lock).
     func setAutomatic(_ on: Bool)
-    /// Floats the screen now (the screen view is closing).
-    func start()
+    /// Closes the floating window (even if iOS doesn't think it's open).
     func stop()
     /// What happens to the floating window.
     func events() -> AsyncStream<PictureInPictureEvent>
@@ -15,7 +14,7 @@ public protocol PictureInPicture: AnyObject {
 
 public enum PictureInPictureEvent: Equatable, Sendable {
     case started
-    /// iOS didn't let it start (in the background, or without video yet).
+    /// iOS didn't let it start (without video yet, for example).
     case failed
     /// The user tapped the button to go back to the app: the screen view opens again.
     case restore

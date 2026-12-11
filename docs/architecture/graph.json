@@ -1370,8 +1370,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Audio/AudioFeature+PictureInPicture.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 83,
-   "codeLines": 61,
+   "lines": 80,
+   "codeLines": 62,
    "declares": [],
    "extends": [
     "AudioFeature"
@@ -1387,8 +1387,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Audio/AudioFeature.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 131,
-   "codeLines": 104,
+   "lines": 137,
+   "codeLines": 105,
    "declares": [
     {
      "kind": "struct",
@@ -1627,8 +1627,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Ports/PictureInPicture.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 24,
-   "codeLines": 14,
+   "lines": 23,
+   "codeLines": 13,
    "declares": [
     {
      "kind": "protocol",
@@ -2369,8 +2369,8 @@
    "path": "iOSApp/Sources/App/AppModel.swift",
    "module": "iOSApp",
    "layer": "App",
-   "lines": 118,
-   "codeLines": 89,
+   "lines": 126,
+   "codeLines": 95,
    "declares": [
     {
      "kind": "class",
@@ -2669,8 +2669,8 @@
    "path": "iOSApp/Sources/Features/Audio/AudioControls.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 148,
-   "codeLines": 129,
+   "lines": 134,
+   "codeLines": 117,
    "declares": [
     {
      "kind": "struct",
@@ -2976,8 +2976,8 @@
    "path": "iOSApp/Sources/Shared/WindowBackdrop.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 43,
-   "codeLines": 30,
+   "lines": 47,
+   "codeLines": 33,
    "declares": [
     {
      "kind": "struct",
@@ -3176,8 +3176,8 @@
    "path": "iOSApp/Sources/Adapters/PictureInPicture/ScreenPictureInPicture.swift",
    "module": "iOSApp",
    "layer": "Adapters",
-   "lines": 224,
-   "codeLines": 177,
+   "lines": 215,
+   "codeLines": 168,
    "declares": [
     {
      "kind": "class",

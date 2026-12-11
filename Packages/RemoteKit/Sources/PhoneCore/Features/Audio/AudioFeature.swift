@@ -3,10 +3,10 @@ import RemoteKit
 
 /// Hearing the Mac and talking through it. Owned by the session (not by a view), so it survives
 /// the dashboard, the screen view or the app going to the background. It also decides what
-/// happens to the Mac's screen when its view closes: with sound or microphone on it keeps
-/// floating in Picture in Picture; otherwise the Mac stops sharing it.
+/// happens to the Mac's screen when its view closes or the app leaves the screen: see
+/// `AudioFeature+PictureInPicture.swift`.
 public struct AudioState: Equatable {
-    public enum PictureInPicturePhase: String, Equatable, Sendable { case off, starting, on }
+    public enum PictureInPicturePhase: String, Equatable, Sendable { case off, on }
 
     public var hearing = false
     public var talking = false
@@ -21,14 +21,20 @@ public struct AudioState: Equatable {
     /// The Mac is sending its screen (for the view or for the floating window).
     public var screenStreaming = false
     public var pictureInPicture = PictureInPicturePhase.off
-    /// The floating window was asked for since the screen view last opened (shown to UI tests).
-    public var askedForPictureInPicture = false
-    /// The floating window asked to go back to the screen view: the dashboard opens it.
+    /// The app is in front (not in the background or locked).
+    public var appActive = true
+    /// The app left while the screen view was open: it comes back to it.
+    public var returnToScreen = false
+    /// The screen view has to open again (back to the app, or the floating window's button):
+    /// the dashboard opens it.
     public var reopenScreen = false
 
     public init() {}
 
     public var isActive: Bool { hearing || talking }
+
+    /// Locking the app must keep the connection: audio is on or the screen is (or may be) floating.
+    public var needsConnection: Bool { isActive || screenStreaming || pictureInPicture != .off }
 
     /// The dashboard's one-line summary while something is on.
     public var summary: String {
@@ -51,6 +57,8 @@ public enum AudioIntent: Equatable {
     /// The screen view opened or closed (by the user, or because the app locked).
     case screenOpened
     case screenClosed
+    /// The app went to the background (or locked) or came back to the front.
+    case appActive(Bool)
     case pictureInPicture(PictureInPictureEvent)
 }
 
@@ -74,7 +82,6 @@ public struct AudioFeature {
         case .update(.macSoundStopped(let reason)):
             state.hearing = false
             state.problem = reason
-            return followAudio(state)
         case .update(.phase(.connected)):
             return resumeFloatingScreen(state)
         case .update:
@@ -85,10 +92,10 @@ public struct AudioFeature {
             return toggle(&state, on: !state.talking, set: audio.setTalking, done: AudioIntent.talkingChanged)
         case .hearingChanged(let on, let problem, let route):
             state.hearing = on
-            return finish(&state, problem: problem, route: route)
+            finish(&state, problem: problem, route: route)
         case .talkingChanged(let on, let problem, let route):
             state.talking = on
-            return finish(&state, problem: problem, route: route)
+            finish(&state, problem: problem, route: route)
         default:
             return reducePictureInPicture(&state, intent)
         }
@@ -113,11 +120,10 @@ public struct AudioFeature {
         }
     }
 
-    private func finish(_ state: inout AudioState, problem: String?, route: String) -> Effect<AudioIntent> {
+    private func finish(_ state: inout AudioState, problem: String?, route: String) {
         state.busy = false
         state.problem = problem
         state.route = route
-        return followAudio(state)
     }
 
     private func listen() -> Effect<AudioIntent> {

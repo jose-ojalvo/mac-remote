@@ -49,19 +49,10 @@ final class ScreenPictureInPicture: NSObject, PictureInPicture {
         updateFeeding()
     }
 
-    func start() {
-        guard let controller, controller.isPictureInPicturePossible else {
-            pipLog.notice("Imagen en imagen no disponible ahora")
-            emit(.failed)
-            return
-        }
-        guard !controller.isPictureInPictureActive else { return }
-        feeder.isFeeding = true
-        controller.startPictureInPicture()
-    }
-
     func stop() {
-        guard let controller, controller.isPictureInPictureActive else { return }
+        guard let controller else { return }
+        // Always, not only when iOS says it's active: back in the app it must go.
+        pipLog.notice("Cerrando imagen en imagen (activa: \(controller.isPictureInPictureActive))")
         controller.stopPictureInPicture()
     }
 
