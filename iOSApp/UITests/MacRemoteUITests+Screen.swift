@@ -19,6 +19,18 @@ extension MacRemoteUITests {
         return false
     }
 
+    /// What was copied on the Mac is kept in the clipboard history; tapping it pastes it on the Mac.
+    func checkClipboardHistory() throws {
+        app.buttons["screen.clipboardHistory"].tap()
+        let item = app.descendants(matching: .any)["clipboard.item"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "El historial no guardó lo copiado en el Mac")
+        XCTAssertTrue(app.staticTexts["copiado en el Mac"].exists)
+        item.tap()
+        XCTAssertTrue(try waitForInput { $0.contains("clipboard from phone") }, "No pegó en el Mac desde el historial")
+        XCTAssertTrue(try waitForInput { $0.contains("key v command") }, "No pulsó ⌘V: \((try? inputLog()) ?? [])")
+        XCTAssertTrue(item.waitForNonExistence(timeout: 5), "El historial siguió abierto tras pegar")
+    }
+
     func testSeeAndControlTheMacScreen() throws {
         try? FileManager.default.removeItem(at: try home.appendingPathComponent("input.log"))
         try launchPaired()
@@ -72,6 +84,8 @@ extension MacRemoteUITests {
         try "copiado en el Mac".write(to: try home.appendingPathComponent("clipboard.txt"), atomically: true, encoding: .utf8)
         XCTAssertTrue(app.descendants(matching: .any)["screen.copied"].waitForExistence(timeout: 5), "No avisó de lo copiado en el Mac")
         XCTAssertTrue(app.descendants(matching: .any)["screen.paste"].exists, "Falta el botón de pegar")
+
+        try checkClipboardHistory()
 
         // With two displays you can choose which one to view.
         let displays = app.buttons["screen.displays"]

@@ -32,11 +32,13 @@
 "Alta" = "Alta";
 "Apagar el micrófono" = "Desactivar el micròfon";
 "Apagar la pantalla" = "Apagar la pantalla";
+"Aquí aparecerá lo que copies en el Mac y lo que pegues desde el iPhone." = "Aquí apareixerà el que copiïs al Mac i el que enganxis des de l’iPhone.";
 "Archivos en caché: %@" = "Fitxers a la memòria cau: %@";
 "Arranque" = "Arrencada";
 "Automático" = "Automàtic";
 "Batería" = "Bateria";
 "Bloquear pantalla" = "Bloquejar la pantalla";
+"Borrar" = "Esborra";
 "Buscando el servidor…" = "Buscant el servidor…";
 "CPU" = "CPU";
 "Caduca en %lld:%@" = "Caduca d'aquí a %lld:%@";
@@ -75,6 +77,7 @@
 "Consumo del Mac: %@" = "Consum del Mac: %@";
 "Controlar ratón y teclado" = "Controlar el ratolí i el teclat";
 "Copiado del Mac: %@" = "Copiat del Mac: %@";
+"Copiar en el iPhone" = "Copia a l’iPhone";
 "Copiar enlace" = "Copiar l'enllaç";
 "Copiar salida" = "Copiar la sortida";
 "Correcto" = "Correcte";
@@ -88,6 +91,8 @@
 "Código de emparejamiento incorrecto." = "Codi d'aparellament incorrecte.";
 "De apps: %@" = "D'apps: %@";
 "Dejar de oír el Mac" = "Deixar d'escoltar el Mac";
+"Del Mac" = "Del Mac";
+"Del iPhone" = "De l’iPhone";
 "Del sistema: %@" = "Del sistema: %@";
 "Desactivado" = "Desactivat";
 "Desactivado. El iPhone no puede usarlo." = "Desactivat. L'iPhone no el pot fer servir.";
@@ -114,11 +119,13 @@
 "El Mac rechazó el emparejamiento: %@" = "El Mac ha rebutjat l'aparellament: %@";
 "El Mac ya está confirmando otro emparejamiento. Si no es el tuyo, recházalo en el Mac y genera un código nuevo." = "El Mac ja està confirmant un altre aparellament. Si no és el teu, rebutja'l al Mac i genera un codi nou.";
 "El código QR no es una invitación válida de Mac Remote." = "El codi QR no és una invitació vàlida de Mac Remote.";
+"El historial está vacío" = "L’historial és buit";
 "El iPhone no tiene micrófono disponible ahora mismo." = "L'iPhone no té cap micròfon disponible ara mateix.";
 "El mensaje es demasiado antiguo. Revisa la hora de los dispositivos." = "El missatge és massa antic. Revisa l'hora dels dispositius.";
 "El mensaje no iba dirigido a este dispositivo." = "El missatge no anava adreçat a aquest dispositiu.";
 "El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental." = "El mode tapa tancada no està activat en aquest Mac. Activa'l davant del Mac a Configuració de Mac Remote → Experimental.";
 "Elegir pantalla" = "Triar la pantalla";
+"Eliminar" = "Elimina";
 "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo." = "Aparellament rebutjat. Genera un codi nou si vols tornar-ho a provar.";
 "Emparejando…" = "Aparellant…";
 "Emparejar" = "Aparellar";
@@ -168,6 +175,8 @@
 "Falta" = "Falta";
 "Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos." = "Falta el permís de Gravació de pantalla al Mac. Concedeix-lo davant del Mac a Configuració de Mac Remote → Permisos.";
 "Falta instalar el micrófono virtual en el Mac: Ajustes de Mac Remote → Micrófono del iPhone → Instalar. Es una vez." = "Falta instal·lar el micròfon virtual al Mac: Configuració de Mac Remote → Micròfon de l'iPhone → Instal·lar. Només cal fer-ho un cop.";
+"Fijados" = "Fixats";
+"Fijar" = "Fixa";
 "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán." = "El FileVault està activat: després de reiniciar, el Mac es quedarà demanant la contrasenya i no t'hi podràs tornar a connectar fins que algú l'escrigui davant seu. Les apps obertes es tancaran.";
 "Formato: %@" = "Format: %@";
 "Generar otro" = "Generar-ne un altre";
@@ -178,6 +187,7 @@
 "Hasta cargarse: %@" = "Fins a carregar-se: %@";
 "Hecho" = "Fet";
 "Herramienta no disponible." = "Eina no disponible.";
+"Historial del portapapeles" = "Historial del porta-retalls";
 "Id" = "Id";
 "Idioma" = "Idioma";
 "Idioma de Mac Remote" = "Idioma de Mac Remote";
@@ -203,9 +213,12 @@
 "Liberarás %@ en %@. Lo que hay en esa papelera se borra para siempre." = "Alliberaràs %@ a %@. El que hi ha en aquesta paperera s'elimina per sempre.";
 "Libre: %@" = "Lliure: %@";
 "Listo" = "Fet";
+"Lo copia en el iPhone" = "El copia a l’iPhone";
+"Lo pega en el Mac" = "L’enganxa al Mac";
 "Lo que más CPU usa" = "El que fa servir més CPU";
 "Lo que más memoria usa" = "El que fa servir més memòria";
 "Los iPhones ya emparejados usan la dirección que llevaba su QR. Si la cambias, vuelve a emparejarlos." = "Els iPhones ja aparellats fan servir l'adreça que duia el seu QR. Si la canvies, torna'ls a aparellar.";
+"Los textos fijados se mantienen." = "Els textos fixats es mantenen.";
 "Mac Remote" = "Mac Remote";
 "Mac Remote está bloqueado" = "Mac Remote està bloquejat";
 "Mac Remote no tiene permiso para usar el micrófono. Actívalo en Ajustes → Mac Remote." = "Mac Remote no té permís per fer servir el micròfon. Activa'l a Configuració → Mac Remote.";
@@ -233,6 +246,7 @@
 "Ninguno todavía. Empareja tu iPhone con el código QR." = "Encara cap. Aparella el teu iPhone amb el codi QR.";
 "No" = "No";
 "No disponible" = "No disponible";
+"No fijar" = "No fixis";
 "No hay conexión con el Mac." = "No hi ha connexió amb el Mac.";
 "No se confirmó en el Mac a tiempo." = "No s'ha confirmat al Mac a temps.";
 "No se encontró el comando" = "No s'ha trobat l'ordre";
@@ -270,6 +284,7 @@
 "Papelera: %@" = "Paperera: %@";
 "Papelera: Vacía" = "Paperera: Buida";
 "Para hablar en una llamada del Mac (Teams, Zoom, FaceTime…) con el micrófono del iPhone o de tus AirPods. En la app de la llamada, elige «Mac Remote (iPhone)» como micrófono." = "Per parlar en una trucada del Mac (Teams, Zoom, FaceTime…) amb el micròfon de l'iPhone o dels teus AirPods. A l'app de la trucada, tria «Mac Remote (iPhone)» com a micròfon.";
+"Pegar en el Mac" = "Enganxa al Mac";
 "Pegar enlace de emparejamiento" = "Enganxar l'enllaç d'aparellament";
 "Permiso de Accesibilidad. Activa «Mac Remote» en la lista (macOS pedirá tu contraseña o Touch ID). Si no aparece, pulsa + y elige Mac Remote en Aplicaciones." = "Permís d'Accessibilitat. Activa «Mac Remote» a la llista (el macOS et demanarà la contrasenya o el Touch ID). Si no hi surt, prem + i tria Mac Remote a Aplicacions.";
 "Permiso de Grabación de pantalla. Activa «Mac Remote» en la lista. Cuando macOS lo pida, elige «Salir y volver a abrir»." = "Permís de Gravació de pantalla. Activa «Mac Remote» a la llista. Quan el macOS t'ho demani, tria «Sortir i tornar a obrir».";
@@ -295,6 +310,7 @@
 "Quitar acceso a este iPhone" = "Treure l'accés a aquest iPhone";
 "Quitar zoom" = "Treure el zoom";
 "Rechazar" = "Rebutjar";
+"Recientes" = "Recents";
 "Reiniciando el Mac…" = "Reiniciant el Mac…";
 "Reiniciar" = "Reiniciar";
 "Reiniciar desde el iPhone" = "Reiniciar des de l'iPhone";
@@ -380,6 +396,7 @@
 "«Automático» usa el idioma del Mac, o inglés si no es uno de estos. Cada iPhone ve los datos del Mac en su propio idioma." = "«Automàtic» fa servir l'idioma del Mac, o l'anglès si no és un d'aquests. Cada iPhone veu les dades del Mac en el seu propi idioma.";
 "«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…)." = "«Lliure» inclou el que el macOS pot alliberar sol (memòries cau, còpies d'iCloud…).";
 "¿Activar el modo tapa cerrada?" = "Activar el mode tapa tancada?";
+"¿Borrar el historial?" = "Vols esborrar l’historial?";
 "¿Emparejar con «%@»?" = "Aparellar amb «%@»?";
 "¿Olvidar %@?" = "Oblidar %@?";
 "¿Permitir que «%@» controle este Mac?" = "Permetre que «%@» controli aquest Mac?";

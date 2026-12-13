@@ -79,11 +79,12 @@ Rules:
 Packages/RemoteKit/Sources/PhoneCore/   Domain + Application. Pure, unit-tested with fakes (PhoneCoreTests).
   Store/         Store<State, Intent> + Effect: the MVI loop (reduce now, effects in the background)
   Ports/         MacControlling, ScreenControlling, MacAudio, MacPairing, PairingStoring,
-                 PictureInPicture, Sleep
+                 PictureInPicture, ClipboardHistoryStoring, PhoneClipboard, Sleep
   Domain/        ConnectionPhase, MacUpdate (what the connection pushes), PairedMac
   Features/
     Dashboard/   DashboardState, DashboardIntent, DashboardFeature.reduce, status/result texts
     Audio/       Hearing the Mac, the microphone and Picture in Picture (owned by the session, not a view)
+    Clipboard/   Clipboard history: rules (newest first, no repeats, pinned, last 25), paste on the Mac
     Tools/       Status-card details (battery, CPU, memory, disk + per-volume trash)
     Screen/      Session, displays, zoom/pan, touch → Mac points, sticky keyboard modifiers
     Onboarding/  Paired Macs, pairing by QR / pasted link / external link
@@ -92,7 +93,7 @@ iOSApp/Sources/
   Features/      SwiftUI views per feature: render store.state, call store.send(...)
   Shared/        Reusable view components (Liquid Glass, action output, language picker, splash)
   Adapters/      MacConnection (WebRTC; implements the Mac ports), PhoneAudio, Keychain/defaults,
-                 PairingService, QR scanner, Face ID
+                 clipboard history file, PairingService, QR scanner, Face ID
   App/           MacRemoteApp, RootView, AppModel (lock, language, session) and MacSession,
                  the composition root of one connection
 ```

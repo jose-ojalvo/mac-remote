@@ -305,6 +305,14 @@
       "it": "Spegni lo schermo",
       "pt": "Desligar o ecrã"
     },
+    "Aquí aparecerá lo que copies en el Mac y lo que pegues desde el iPhone.": {
+      "ca": "Aquí apareixerà el que copiïs al Mac i el que enganxis des de l’iPhone.",
+      "de": "Was du auf dem Mac kopierst und vom iPhone einfügst, erscheint hier.",
+      "en": "What you copy on the Mac and paste from the iPhone will show up here.",
+      "fr": "Ce que vous copiez sur le Mac et collez depuis l’iPhone apparaîtra ici.",
+      "it": "Qui comparirà ciò che copi sul Mac e incolli dall’iPhone.",
+      "pt": "O que copiar no Mac e colar a partir do iPhone aparecerá aqui."
+    },
     "Archivos en caché: %@": {
       "ca": "Fitxers a la memòria cau: %@",
       "de": "Zwischengespeicherte Dateien: %@",
@@ -344,6 +352,14 @@
       "fr": "Verrouiller l'écran",
       "it": "Blocca schermo",
       "pt": "Bloquear ecrã"
+    },
+    "Borrar": {
+      "ca": "Esborra",
+      "de": "Löschen",
+      "en": "Clear",
+      "fr": "Effacer",
+      "it": "Cancella",
+      "pt": "Limpar"
     },
     "Buscando el servidor…": {
       "ca": "Buscant el servidor…",
@@ -649,6 +665,14 @@
       "it": "Copiato dal Mac: %@",
       "pt": "Copiado do Mac: %@"
     },
+    "Copiar en el iPhone": {
+      "ca": "Copia a l’iPhone",
+      "de": "Auf iPhone kopieren",
+      "en": "Copy to iPhone",
+      "fr": "Copier sur l’iPhone",
+      "it": "Copia sull’iPhone",
+      "pt": "Copiar para o iPhone"
+    },
     "Copiar enlace": {
       "ca": "Copiar l'enllaç",
       "de": "Link kopieren",
@@ -752,6 +776,22 @@
       "fr": "Ne plus écouter le Mac",
       "it": "Smetti di ascoltare il Mac",
       "pt": "Deixar de ouvir o Mac"
+    },
+    "Del Mac": {
+      "ca": "Del Mac",
+      "de": "Vom Mac",
+      "en": "From Mac",
+      "fr": "Du Mac",
+      "it": "Dal Mac",
+      "pt": "Do Mac"
+    },
+    "Del iPhone": {
+      "ca": "De l’iPhone",
+      "de": "Vom iPhone",
+      "en": "From iPhone",
+      "fr": "De l’iPhone",
+      "it": "Dall’iPhone",
+      "pt": "Do iPhone"
     },
     "Del sistema: %@": {
       "ca": "Del sistema: %@",
@@ -961,6 +1001,14 @@
       "it": "Il codice QR non è un invito valido di Mac Remote.",
       "pt": "O código QR não é um convite válido do Mac Remote."
     },
+    "El historial está vacío": {
+      "ca": "L’historial és buit",
+      "de": "Der Verlauf ist leer",
+      "en": "History is empty",
+      "fr": "L’historique est vide",
+      "it": "La cronologia è vuota",
+      "pt": "O histórico está vazio"
+    },
     "El iPhone no tiene micrófono disponible ahora mismo.": {
       "ca": "L'iPhone no té cap micròfon disponible ara mateix.",
       "de": "Auf dem iPhone ist gerade kein Mikrofon verfügbar.",
@@ -1000,6 +1048,14 @@
       "fr": "Choisir l'écran",
       "it": "Scegli schermo",
       "pt": "Escolher ecrã"
+    },
+    "Eliminar": {
+      "ca": "Elimina",
+      "de": "Entfernen",
+      "en": "Delete",
+      "fr": "Supprimer",
+      "it": "Elimina",
+      "pt": "Eliminar"
     },
     "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo.": {
       "ca": "Aparellament rebutjat. Genera un codi nou si vols tornar-ho a provar.",
@@ -1393,6 +1449,22 @@
       "it": "Devi installare il microfono virtuale sul Mac: Impostazioni di Mac Remote → Microfono dell'iPhone → Installa. Basta una volta.",
       "pt": "Falta instalar o microfone virtual no Mac: Definições do Mac Remote → Microfone do iPhone → Instalar. É só uma vez."
     },
+    "Fijados": {
+      "ca": "Fixats",
+      "de": "Angeheftet",
+      "en": "Pinned",
+      "fr": "Épinglés",
+      "it": "Fissati",
+      "pt": "Fixados"
+    },
+    "Fijar": {
+      "ca": "Fixa",
+      "de": "Anheften",
+      "en": "Pin",
+      "fr": "Épingler",
+      "it": "Fissa",
+      "pt": "Fixar"
+    },
     "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán.": {
       "ca": "El FileVault està activat: després de reiniciar, el Mac es quedarà demanant la contrasenya i no t'hi podràs tornar a connectar fins que algú l'escrigui davant seu. Les apps obertes es tancaran.",
       "de": "FileVault ist aktiviert: Nach dem Neustart wartet der Mac auf das Passwort, und du kannst dich erst wieder verbinden, wenn jemand es direkt am Mac eingibt. Geöffnete Apps werden beendet.",
@@ -1472,6 +1544,14 @@
       "fr": "Outil non disponible.",
       "it": "Strumento non disponibile.",
       "pt": "Ferramenta não disponível."
+    },
+    "Historial del portapapeles": {
+      "ca": "Historial del porta-retalls",
+      "de": "Zwischenablage-Verlauf",
+      "en": "Clipboard History",
+      "fr": "Historique du presse-papiers",
+      "it": "Cronologia appunti",
+      "pt": "Histórico da área de transferência"
     },
     "Id": {
       "ca": "Id",
@@ -1673,6 +1753,22 @@
       "it": "Pronto",
       "pt": "Pronto"
     },
+    "Lo copia en el iPhone": {
+      "ca": "El copia a l’iPhone",
+      "de": "Kopiert es auf das iPhone",
+      "en": "Copies it to the iPhone",
+      "fr": "Le copie sur l’iPhone",
+      "it": "Lo copia sull’iPhone",
+      "pt": "Copia-o para o iPhone"
+    },
+    "Lo pega en el Mac": {
+      "ca": "L’enganxa al Mac",
+      "de": "Fügt es auf dem Mac ein",
+      "en": "Pastes it on the Mac",
+      "fr": "Le colle sur le Mac",
+      "it": "Lo incolla sul Mac",
+      "pt": "Cola-o no Mac"
+    },
     "Lo que más CPU usa": {
       "ca": "El que fa servir més CPU",
       "de": "Höchste CPU-Nutzung",
@@ -1696,6 +1792,14 @@
       "fr": "Les iPhone déjà jumelés utilisent l'adresse de leur QR. Si tu la modifies, jumelle-les à nouveau.",
       "it": "Gli iPhone già abbinati usano l'indirizzo contenuto nel loro QR. Se lo cambi, abbinali di nuovo.",
       "pt": "Os iPhones já emparelhados usam o endereço que vinha no QR. Se o alterares, volta a emparelhá-los."
+    },
+    "Los textos fijados se mantienen.": {
+      "ca": "Els textos fixats es mantenen.",
+      "de": "Angeheftete Einträge bleiben erhalten.",
+      "en": "Pinned items are kept.",
+      "fr": "Les éléments épinglés sont conservés.",
+      "it": "Gli elementi fissati vengono mantenuti.",
+      "pt": "Os itens fixados são mantidos."
     },
     "Mac Remote": {
       "ca": "Mac Remote",
@@ -1912,6 +2016,14 @@
       "fr": "Non disponible",
       "it": "Non disponibile",
       "pt": "Não disponível"
+    },
+    "No fijar": {
+      "ca": "No fixis",
+      "de": "Lösen",
+      "en": "Unpin",
+      "fr": "Désépingler",
+      "it": "Non fissare",
+      "pt": "Desafixar"
     },
     "No hay conexión con el Mac.": {
       "ca": "No hi ha connexió amb el Mac.",
@@ -2209,6 +2321,14 @@
       "it": "Per parlare in una chiamata sul Mac (Teams, Zoom, FaceTime…) con il microfono dell'iPhone o dei tuoi AirPods. Nell'app della chiamata, scegli «Mac Remote (iPhone)» come microfono.",
       "pt": "Para falar numa chamada no Mac (Teams, Zoom, FaceTime…) com o microfone do iPhone ou dos teus AirPods. Na app da chamada, escolhe «Mac Remote (iPhone)» como microfone."
     },
+    "Pegar en el Mac": {
+      "ca": "Enganxa al Mac",
+      "de": "Auf dem Mac einfügen",
+      "en": "Paste on Mac",
+      "fr": "Coller sur le Mac",
+      "it": "Incolla sul Mac",
+      "pt": "Colar no Mac"
+    },
     "Pegar enlace de emparejamiento": {
       "ca": "Enganxar l'enllaç d'aparellament",
       "de": "Kopplungslink einsetzen",
@@ -2408,6 +2528,14 @@
       "fr": "Refuser",
       "it": "Rifiuta",
       "pt": "Rejeitar"
+    },
+    "Recientes": {
+      "ca": "Recents",
+      "de": "Zuletzt",
+      "en": "Recent",
+      "fr": "Récents",
+      "it": "Recenti",
+      "pt": "Recentes"
     },
     "Reiniciando el Mac…": {
       "ca": "Reiniciant el Mac…",
@@ -3088,6 +3216,14 @@
       "fr": "Activer le mode écran fermé ?",
       "it": "Attivare la modalità coperchio chiuso?",
       "pt": "Ativar o modo tampa fechada?"
+    },
+    "¿Borrar el historial?": {
+      "ca": "Vols esborrar l’historial?",
+      "de": "Verlauf löschen?",
+      "en": "Clear history?",
+      "fr": "Effacer l’historique ?",
+      "it": "Cancellare la cronologia?",
+      "pt": "Limpar o histórico?"
     },
     "¿Emparejar con «%@»?": {
       "ca": "Aparellar amb «%@»?",

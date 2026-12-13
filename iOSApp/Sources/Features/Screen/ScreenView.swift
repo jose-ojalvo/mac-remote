@@ -13,6 +13,8 @@ struct ScreenView: View {
     @State var store: Store<ScreenState, ScreenIntent>
     /// Sound and microphone: the session's, so they keep going when this view closes.
     let audio: Store<AudioState, AudioIntent>
+    /// The clipboard history: the session's, so it keeps what was copied between views.
+    let clipboard: Store<ClipboardState, ClipboardIntent>
     /// A new video view over the current connection (nil if it's closed).
     let makeVideo: () -> RemoteScreenView?
     let makePermissions: () -> Store<PermissionsState, PermissionsIntent>
@@ -32,7 +34,7 @@ struct ScreenView: View {
         .background(Color.black.ignoresSafeArea())
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
-                ScreenTopBar(store: store, audio: audio) { dismiss() }
+                ScreenTopBar(store: store, audio: audio, clipboard: clipboard) { dismiss() }
                 ScreenAudioProblem(store: audio)
                 if let notice = state.notice {
                     Label(notice, systemImage: "display.trianglebadge.exclamationmark")
@@ -60,6 +62,10 @@ struct ScreenView: View {
                 Task { await startSession() }
             }
             .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: Binding(get: { clipboard.state.showing }, set: { clipboard.send(.show($0)) })) {
+            ClipboardHistoryView(store: clipboard, canPaste: state.canControl)
+                .presentationDetents([.medium, .large])
         }
         .onAppear {
             screenLog.notice("Vista de pantalla abierta")

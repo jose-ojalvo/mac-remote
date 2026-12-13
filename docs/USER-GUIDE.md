@@ -108,6 +108,23 @@ While you're viewing the Mac's screen:
 Text only, up to 64 KB. Anything password managers mark as concealed or transient never leaves the
 Mac. Sharing stops when you close the screen view.
 
+### Clipboard history
+
+Like Windows' clipboard history (⊞V), the iPhone keeps what passes through the shared clipboard so
+you can paste it again later. Open it with the **Historial del portapapeles** (Clipboard History)
+button in the screen view's top bar, next to paste.
+
+- It records what you copy on the Mac and what you paste from the iPhone, newest first, with where
+  it came from and when. Copying the same text again moves it to the top instead of repeating it.
+- **Tap** a text to paste it at the Mac's cursor. If the Mac can't be controlled (Accessibility
+  missing), tapping copies it to the iPhone instead.
+- **Touch and hold** for more: **Pegar en el Mac** (Paste on Mac), **Copiar en el iPhone** (Copy to
+  iPhone), **Fijar** (Pin) and **Eliminar** (Delete). Swipe right to pin, left to delete.
+- It keeps the last 25 texts. **Pinned** texts don't count and stay until you unpin them.
+  **Borrar** (Clear) empties the history but keeps the pinned ones.
+- The history stays on the iPhone only: in a file that can only be read while the iPhone is
+  unlocked, left out of iCloud and computer backups, and behind the app's Face ID lock.
+
 ## Status cards
 
 The dashboard shows four cards. Each opens a detail view:

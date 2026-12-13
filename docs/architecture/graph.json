@@ -1543,6 +1543,85 @@
    ]
   },
   {
+   "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "module": "PhoneCore",
+   "layer": "Application",
+   "lines": 125,
+   "codeLines": 106,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ClipboardState"
+    },
+    {
+     "kind": "enum",
+     "name": "ClipboardIntent"
+    },
+    {
+     "kind": "struct",
+     "name": "ClipboardFeature"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ClipboardHistory",
+    "ClipboardHistoryStoring",
+    "ClipboardItem",
+    "Effect",
+    "MacControlling",
+    "MacUpdate",
+    "Origin",
+    "PhoneClipboard",
+    "ScreenControlling"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "module": "PhoneCore",
+   "layer": "Application",
+   "lines": 84,
+   "codeLines": 62,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ClipboardItem"
+    },
+    {
+     "kind": "enum",
+     "name": "Origin"
+    },
+    {
+     "kind": "struct",
+     "name": "ClipboardHistory"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "Clipboard"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "module": "PhoneCore",
+   "layer": "Application",
+   "lines": 15,
+   "codeLines": 10,
+   "declares": [
+    {
+     "kind": "protocol",
+     "name": "ClipboardHistoryStoring"
+    },
+    {
+     "kind": "protocol",
+     "name": "PhoneClipboard"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ClipboardItem"
+   ]
+  },
+  {
    "path": "Packages/RemoteKit/Sources/PhoneCore/Ports/Clock.swift",
    "module": "PhoneCore",
    "layer": "Application",
@@ -2369,8 +2448,8 @@
    "path": "iOSApp/Sources/App/AppModel.swift",
    "module": "iOSApp",
    "layer": "App",
-   "lines": 126,
-   "codeLines": 95,
+   "lines": 127,
+   "codeLines": 96,
    "declares": [
     {
      "kind": "class",
@@ -2382,6 +2461,7 @@
    ],
    "uses": [
     "AppLanguage",
+    "ClipboardHistoryFile",
     "DeviceIdentity",
     "DeviceOwnerLock",
     "Localization",
@@ -2419,8 +2499,8 @@
    "path": "iOSApp/Sources/App/MacSession.swift",
    "module": "iOSApp",
    "layer": "App",
-   "lines": 61,
-   "codeLines": 47,
+   "lines": 70,
+   "codeLines": 55,
    "declares": [
     {
      "kind": "class",
@@ -2432,6 +2512,11 @@
     "AudioFeature",
     "AudioIntent",
     "AudioState",
+    "ClipboardFeature",
+    "ClipboardHistory",
+    "ClipboardHistoryFile",
+    "ClipboardIntent",
+    "ClipboardState",
     "DashboardFeature",
     "DashboardIntent",
     "DashboardState",
@@ -2447,6 +2532,7 @@
     "ScreenState",
     "SessionFeatures",
     "Store",
+    "SystemClipboard",
     "ToolSheet",
     "ToolsFeature",
     "ToolsIntent",
@@ -2595,8 +2681,8 @@
    "path": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 128,
-   "codeLines": 108,
+   "lines": 129,
+   "codeLines": 109,
    "declares": [
     {
      "kind": "protocol",
@@ -2617,6 +2703,8 @@
     "AudioIndicator",
     "AudioIntent",
     "AudioState",
+    "ClipboardIntent",
+    "ClipboardState",
     "ConnectionBanner",
     "DashboardIntent",
     "DashboardState",
@@ -2725,8 +2813,8 @@
    "path": "iOSApp/Sources/Features/Screen/ScreenControls.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 220,
-   "codeLines": 195,
+   "lines": 232,
+   "codeLines": 206,
    "declares": [
     {
      "kind": "struct",
@@ -2751,6 +2839,8 @@
    "uses": [
     "AudioIntent",
     "AudioState",
+    "ClipboardIntent",
+    "ClipboardState",
     "Modifier",
     "ScreenAudioButtons",
     "ScreenInfo",
@@ -2763,8 +2853,8 @@
    "path": "iOSApp/Sources/Features/Screen/ScreenView.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 171,
-   "codeLines": 148,
+   "lines": 177,
+   "codeLines": 153,
    "declares": [
     {
      "kind": "struct",
@@ -2775,6 +2865,9 @@
    "uses": [
     "AudioIntent",
     "AudioState",
+    "ClipboardHistoryView",
+    "ClipboardIntent",
+    "ClipboardState",
     "Handler",
     "KeyCatcher",
     "KeysBar",
@@ -2857,6 +2950,33 @@
     "OnboardingIntent",
     "OnboardingState",
     "QRScanner",
+    "Store"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "module": "iOSApp",
+   "layer": "Presentation",
+   "lines": 123,
+   "codeLines": 112,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ClipboardHistoryView"
+    },
+    {
+     "kind": "struct",
+     "name": "ClipboardRow"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ClipboardHistory",
+    "ClipboardIntent",
+    "ClipboardItem",
+    "ClipboardState",
+    "Section",
+    "State",
     "Store"
    ]
   },
@@ -2990,6 +3110,29 @@
    ],
    "extends": [],
    "uses": []
+  },
+  {
+   "path": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "module": "iOSApp",
+   "layer": "Adapters",
+   "lines": 42,
+   "codeLines": 32,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ClipboardHistoryFile"
+    },
+    {
+     "kind": "class",
+     "name": "SystemClipboard"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "ClipboardHistoryStoring",
+    "ClipboardItem",
+    "PhoneClipboard"
+   ]
   },
   {
    "path": "iOSApp/Sources/Adapters/DeviceOwnerLock.swift",
@@ -4297,6 +4440,62 @@
    "layer": "Application"
   },
   {
+   "name": "ClipboardState",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "ClipboardIntent",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "ClipboardFeature",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "ClipboardItem",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "Origin",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "ClipboardHistory",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "ClipboardHistoryStoring",
+   "kind": "protocol",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
+   "name": "PhoneClipboard",
+   "kind": "protocol",
+   "file": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "module": "PhoneCore",
+   "layer": "Application"
+  },
+  {
    "name": "Clock",
    "kind": "enum",
    "file": "Packages/RemoteKit/Sources/PhoneCore/Ports/Clock.swift",
@@ -4969,6 +5168,20 @@
    "layer": "Presentation"
   },
   {
+   "name": "ClipboardHistoryView",
+   "kind": "struct",
+   "file": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "module": "iOSApp",
+   "layer": "Presentation"
+  },
+  {
+   "name": "ClipboardRow",
+   "kind": "struct",
+   "file": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "module": "iOSApp",
+   "layer": "Presentation"
+  },
+  {
    "name": "FormattedOutput",
    "kind": "struct",
    "file": "iOSApp/Sources/Shared/ActionOutputViews.swift",
@@ -5079,6 +5292,20 @@
    "file": "iOSApp/Sources/Shared/WindowBackdrop.swift",
    "module": "iOSApp",
    "layer": "Presentation"
+  },
+  {
+   "name": "ClipboardHistoryFile",
+   "kind": "class",
+   "file": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "module": "iOSApp",
+   "layer": "Adapters"
+  },
+  {
+   "name": "SystemClipboard",
+   "kind": "class",
+   "file": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "module": "iOSApp",
+   "layer": "Adapters"
   },
   {
    "name": "DeviceOwnerLock",
@@ -7107,6 +7334,105 @@
    "toLayer": "Application"
   },
   {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardHistory",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "type": "ClipboardHistoryStoring",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardItem",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Store/Effect.swift",
+   "type": "Effect",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/MacControlling.swift",
+   "type": "MacControlling",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Domain/MacUpdate.swift",
+   "type": "MacUpdate",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "Origin",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "type": "PhoneClipboard",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/ScreenControlling.swift",
+   "type": "ScreenControlling",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
+   "type": "Clipboard",
+   "fromModule": "PhoneCore",
+   "toModule": "RemoteKit",
+   "fromLayer": "Application",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardItem",
+   "fromModule": "PhoneCore",
+   "toModule": "PhoneCore",
+   "fromLayer": "Application",
+   "toLayer": "Application"
+  },
+  {
    "from": "Packages/RemoteKit/Sources/PhoneCore/Ports/MacControlling.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
    "type": "ActionResult",
@@ -8926,6 +9252,15 @@
   },
   {
    "from": "iOSApp/Sources/App/AppModel.swift",
+   "to": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "type": "ClipboardHistoryFile",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "App",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/App/AppModel.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
    "type": "DeviceIdentity",
    "fromModule": "iOSApp",
@@ -9088,6 +9423,51 @@
   },
   {
    "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardFeature",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "App",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardHistory",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "App",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "type": "ClipboardHistoryFile",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "App",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardIntent",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "App",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardState",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "App",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
    "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Dashboard/DashboardFeature.swift",
    "type": "DashboardFeature",
    "fromModule": "iOSApp",
@@ -9220,6 +9600,15 @@
    "toModule": "PhoneCore",
    "fromLayer": "App",
    "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/App/MacSession.swift",
+   "to": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "type": "SystemClipboard",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "App",
+   "toLayer": "Adapters"
   },
   {
    "from": "iOSApp/Sources/App/MacSession.swift",
@@ -9601,6 +9990,24 @@
   },
   {
    "from": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardIntent",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardState",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
    "to": "iOSApp/Sources/Features/Dashboard/StatusGrid.swift",
    "type": "ConnectionBanner",
    "fromModule": "iOSApp",
@@ -9853,6 +10260,24 @@
   },
   {
    "from": "iOSApp/Sources/Features/Screen/ScreenControls.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardIntent",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Screen/ScreenControls.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardState",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Screen/ScreenControls.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/Screen.swift",
    "type": "Modifier",
    "fromModule": "iOSApp",
@@ -9918,6 +10343,33 @@
    "from": "iOSApp/Sources/Features/Screen/ScreenView.swift",
    "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Audio/AudioFeature.swift",
    "type": "AudioState",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Screen/ScreenView.swift",
+   "to": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "type": "ClipboardHistoryView",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Presentation",
+   "toLayer": "Presentation"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Screen/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardIntent",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Screen/ScreenView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardState",
    "fromModule": "iOSApp",
    "toModule": "PhoneCore",
    "fromLayer": "Presentation",
@@ -10140,6 +10592,69 @@
    "toLayer": "Application"
   },
   {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardHistory",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardIntent",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardItem",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
+   "type": "ClipboardState",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
+   "type": "Section",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Presentation",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Presentation",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Clipboard/ClipboardHistoryView.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Store/Store.swift",
+   "type": "Store",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Presentation",
+   "toLayer": "Application"
+  },
+  {
    "from": "iOSApp/Sources/Shared/ActionOutputViews.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/ActionOutput.swift",
    "type": "ActionOutput",
@@ -10192,6 +10707,33 @@
    "toModule": "RemoteKitRTC",
    "fromLayer": "Presentation",
    "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "type": "ClipboardHistoryStoring",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Adapters",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardHistory.swift",
+   "type": "ClipboardItem",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Adapters",
+   "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/ClipboardHistoryFile.swift",
+   "to": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
+   "type": "PhoneClipboard",
+   "fromModule": "iOSApp",
+   "toModule": "PhoneCore",
+   "fromLayer": "Adapters",
+   "toLayer": "Application"
   },
   {
    "from": "iOSApp/Sources/Adapters/MacConnection+Requests.swift",

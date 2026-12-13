@@ -9,6 +9,7 @@ import SwiftUI
 protocol SessionFeatures: AnyObject {
     var dashboard: Store<DashboardState, DashboardIntent> { get }
     var audio: Store<AudioState, AudioIntent> { get }
+    var clipboard: Store<ClipboardState, ClipboardIntent> { get }
     func makeScreen() -> Store<ScreenState, ScreenIntent>
     func makeTools(_ kind: ToolSheet) -> Store<ToolsState, ToolsIntent>
     func makePermissions() -> Store<PermissionsState, PermissionsIntent>
@@ -76,7 +77,7 @@ struct DashboardView: View {
             .toolbar { moreMenu }
             .fullScreenCover(isPresented: Binding(get: { state.showingScreen }, set: { store.send(.showScreen($0)) })) {
                 ScreenView(
-                    store: session.makeScreen(), audio: session.audio,
+                    store: session.makeScreen(), audio: session.audio, clipboard: session.clipboard,
                     makeVideo: session.makeScreenVideo, makePermissions: session.makePermissions
                 )
             }

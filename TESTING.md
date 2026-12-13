@@ -45,6 +45,12 @@ What the automated tests can't cover. About 20 minutes.
 23. [ ] Tap the floating window's button to return to the app: the floating window closes and the screen view is back.
 24. [ ] Float it again, then close the floating window: on the Mac, the eye icon goes away (sharing stopped). Sound, if on, keeps playing.
 
+## Clipboard history
+
+25. [ ] With the screen open, copy three different texts on the Mac. Open the history button (next to paste): the three are there, newest first, marked «Del Mac».
+26. [ ] Put the cursor in Notes on the Mac and tap an older text: it's pasted and moves to the top.
+27. [ ] Pin one, tap **Borrar** (Clear): only the pinned one remains. Close and reopen the app: it's still there.
+
 ## If something goes wrong
 
 - Agent log: Console.app, filtering by "Mac Remote".

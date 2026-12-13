@@ -33,7 +33,7 @@ graph LR
 | `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 207 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `iOSApp/Sources/Features/Screen/TouchSurface.swift` | Presentation | 207 | TouchSurface, Handler, Coordinator, TwoFingers |
 | `iOSApp/Sources/Adapters/PhoneAudio.swift` | Adapters | 207 | PhoneAudio, LaneBox |
-| `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 195 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
+| `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 206 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
 | `Packages/RemoteKit/Sources/RemoteKit/Screen.swift` | Domain | 191 | ScreenPermissions, DisplayInfo, ScreenInfo, InputEvent, MouseButton, Modifier |
 | `MacAgent/Sources/UI/PermissionsAssistant.swift` | Presentation | 190 | PermissionsAssistant, PermissionsAssistantGuide, PermissionsAssistantView, StepCard |
 
@@ -191,64 +191,74 @@ graph LR
     f12["ScreenIntent.swift"]
     f13["ScreenState.swift"]
     f14["OnboardingFeature.swift"]
-    f15["Clock.swift"]
-    f16["MacAudio.swift"]
-    f17["MacControlling.swift"]
-    f18["Pairing.swift"]
-    f19["PictureInPicture.swift"]
-    f20["ScreenControlling.swift"]
-    f24["Effect.swift"]
-    f25["Store.swift"]
+    f15["ClipboardFeature.swift"]
+    f16["ClipboardHistory.swift"]
+    f17["ClipboardHistoryStoring.swift"]
+    f18["Clock.swift"]
+    f19["MacAudio.swift"]
+    f20["MacControlling.swift"]
+    f21["Pairing.swift"]
+    f22["PictureInPicture.swift"]
+    f23["ScreenControlling.swift"]
+    f27["Effect.swift"]
+    f28["Store.swift"]
   end
   subgraph Domain
-    f21["ConnectionPhase.swift"]
-    f22["MacUpdate.swift"]
-    f23["PairedMac.swift"]
+    f24["ConnectionPhase.swift"]
+    f25["MacUpdate.swift"]
+    f26["PairedMac.swift"]
   end
-  f1 --> f24
-  f1 --> f17
+  f1 --> f27
+  f1 --> f20
   f1 --> f0
-  f3 --> f15
-  f3 --> f24
-  f3 --> f17
+  f3 --> f18
+  f3 --> f27
   f3 --> f20
-  f5 --> f15
-  f5 --> f21
-  f5 --> f6
+  f3 --> f23
+  f5 --> f18
   f5 --> f24
-  f5 --> f17
-  f5 --> f22
-  f5 --> f23
+  f5 --> f6
+  f5 --> f27
+  f5 --> f20
+  f5 --> f25
+  f5 --> f26
   f5 --> f0
   f8 --> f9
-  f8 --> f24
-  f9 --> f24
-  f9 --> f16
-  f9 --> f17
-  f9 --> f22
+  f8 --> f27
+  f9 --> f27
   f9 --> f19
   f9 --> f20
-  f10 --> f24
+  f9 --> f25
+  f9 --> f22
+  f9 --> f23
+  f10 --> f27
   f10 --> f11
   f10 --> f12
   f10 --> f13
-  f11 --> f15
-  f11 --> f24
-  f11 --> f17
-  f11 --> f22
+  f11 --> f18
+  f11 --> f27
   f11 --> f20
+  f11 --> f25
+  f11 --> f23
   f11 --> f12
   f11 --> f13
-  f12 --> f22
-  f13 --> f21
-  f14 --> f24
-  f14 --> f18
-  f14 --> f23
-  f17 --> f21
-  f17 --> f22
-  f18 --> f23
-  f22 --> f21
+  f12 --> f25
+  f13 --> f24
+  f14 --> f27
+  f14 --> f21
+  f14 --> f26
+  f15 --> f16
+  f15 --> f17
+  f15 --> f27
+  f15 --> f20
+  f15 --> f25
+  f15 --> f23
+  f17 --> f16
+  f20 --> f24
+  f20 --> f25
+  f21 --> f26
   f25 --> f24
+  f28 --> f27
 ```
 
 ## MacAgent
@@ -364,55 +374,60 @@ graph LR
     f14["TouchSurface.swift"]
     f15["LockedView.swift"]
     f16["OnboardingView.swift"]
-    f17["ActionOutputViews.swift"]
-    f18["LanguagePicker.swift"]
-    f19["LiquidGlass.swift"]
-    f20["SplashView.swift"]
-    f21["WindowBackdrop.swift"]
+    f17["ClipboardHistoryView.swift"]
+    f18["ActionOutputViews.swift"]
+    f19["LanguagePicker.swift"]
+    f20["LiquidGlass.swift"]
+    f21["SplashView.swift"]
+    f22["WindowBackdrop.swift"]
   end
   subgraph Adapters
-    f22["DeviceOwnerLock.swift"]
-    f23["MacConnection+Requests.swift"]
-    f24["MacConnection.swift"]
-    f25["PairingService.swift"]
-    f26["PhoneAudio.swift"]
-    f27["QRScanner.swift"]
-    f28["Storage.swift"]
-    f29["ScreenPictureInPicture.swift"]
+    f23["ClipboardHistoryFile.swift"]
+    f24["DeviceOwnerLock.swift"]
+    f25["MacConnection+Requests.swift"]
+    f26["MacConnection.swift"]
+    f27["PairingService.swift"]
+    f28["PhoneAudio.swift"]
+    f29["QRScanner.swift"]
+    f30["Storage.swift"]
+    f31["ScreenPictureInPicture.swift"]
   end
-  f0 --> f22
+  f0 --> f23
+  f0 --> f24
   f0 --> f2
-  f0 --> f28
-  f0 --> f25
+  f0 --> f30
+  f0 --> f27
   f1 --> f0
   f1 --> f3
-  f1 --> f20
-  f2 --> f24
+  f1 --> f21
+  f2 --> f23
+  f2 --> f26
   f2 --> f8
   f3 --> f0
   f3 --> f8
   f3 --> f15
   f3 --> f16
-  f3 --> f21
-  f4 --> f17
-  f6 --> f17
+  f3 --> f22
+  f4 --> f18
+  f6 --> f18
   f8 --> f6
   f8 --> f10
   f8 --> f9
-  f8 --> f18
+  f8 --> f19
   f8 --> f4
   f8 --> f7
   f8 --> f13
   f12 --> f10
+  f13 --> f17
   f13 --> f14
   f13 --> f11
   f13 --> f12
   f13 --> f5
   f13 --> f10
-  f16 --> f18
-  f16 --> f27
-  f23 --> f24
-  f24 --> f26
-  f24 --> f29
-  f25 --> f28
+  f16 --> f19
+  f16 --> f29
+  f25 --> f26
+  f26 --> f28
+  f26 --> f31
+  f27 --> f30
 ```

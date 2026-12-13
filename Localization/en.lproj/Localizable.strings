@@ -32,11 +32,13 @@
 "Alta" = "High";
 "Apagar el micrófono" = "Turn Off Microphone";
 "Apagar la pantalla" = "Turn Off Display";
+"Aquí aparecerá lo que copies en el Mac y lo que pegues desde el iPhone." = "What you copy on the Mac and paste from the iPhone will show up here.";
 "Archivos en caché: %@" = "Cached files: %@";
 "Arranque" = "Startup";
 "Automático" = "Automatic";
 "Batería" = "Battery";
 "Bloquear pantalla" = "Lock Screen";
+"Borrar" = "Clear";
 "Buscando el servidor…" = "Looking for the server…";
 "CPU" = "CPU";
 "Caduca en %lld:%@" = "Expires in %lld:%@";
@@ -75,6 +77,7 @@
 "Consumo del Mac: %@" = "Mac power draw: %@";
 "Controlar ratón y teclado" = "Control Mouse and Keyboard";
 "Copiado del Mac: %@" = "Copied from Mac: %@";
+"Copiar en el iPhone" = "Copy to iPhone";
 "Copiar enlace" = "Copy Link";
 "Copiar salida" = "Copy Output";
 "Correcto" = "Good";
@@ -88,6 +91,8 @@
 "Código de emparejamiento incorrecto." = "Incorrect pairing code.";
 "De apps: %@" = "Apps: %@";
 "Dejar de oír el Mac" = "Stop Hearing the Mac";
+"Del Mac" = "From Mac";
+"Del iPhone" = "From iPhone";
 "Del sistema: %@" = "System: %@";
 "Desactivado" = "Off";
 "Desactivado. El iPhone no puede usarlo." = "Off. The iPhone can’t use it.";
@@ -114,11 +119,13 @@
 "El Mac rechazó el emparejamiento: %@" = "The Mac declined pairing: %@";
 "El Mac ya está confirmando otro emparejamiento. Si no es el tuyo, recházalo en el Mac y genera un código nuevo." = "The Mac is already confirming another pairing. If it’s not yours, decline it on the Mac and generate a new code.";
 "El código QR no es una invitación válida de Mac Remote." = "The QR code isn’t a valid Mac Remote invitation.";
+"El historial está vacío" = "History is empty";
 "El iPhone no tiene micrófono disponible ahora mismo." = "The iPhone has no microphone available right now.";
 "El mensaje es demasiado antiguo. Revisa la hora de los dispositivos." = "The message is too old. Check the time on your devices.";
 "El mensaje no iba dirigido a este dispositivo." = "The message wasn’t meant for this device.";
 "El modo tapa cerrada no está activado en este Mac. Actívalo delante del Mac en Ajustes de Mac Remote → Experimental." = "Closed-lid mode isn’t turned on on this Mac. Turn it on at the Mac in Mac Remote Settings → Experimental.";
 "Elegir pantalla" = "Choose Display";
+"Eliminar" = "Delete";
 "Emparejamiento rechazado. Genera un código nuevo si quieres volver a intentarlo." = "Pairing declined. Generate a new code if you want to try again.";
 "Emparejando…" = "Pairing…";
 "Emparejar" = "Pair";
@@ -168,6 +175,8 @@
 "Falta" = "Missing";
 "Falta el permiso de Grabación de pantalla en el Mac. Concédelo delante del Mac en Ajustes de Mac Remote → Permisos." = "Screen Recording permission is missing on the Mac. Grant it at the Mac in Mac Remote Settings → Permissions.";
 "Falta instalar el micrófono virtual en el Mac: Ajustes de Mac Remote → Micrófono del iPhone → Instalar. Es una vez." = "The virtual microphone isn’t installed on the Mac: Mac Remote Settings → iPhone Microphone → Install. You only need to do this once.";
+"Fijados" = "Pinned";
+"Fijar" = "Pin";
 "FileVault está activado: tras reiniciar, el Mac se quedará pidiendo la contraseña y no podrás volver a conectarte hasta que alguien la escriba delante de él. Las apps abiertas se cerrarán." = "FileVault is on: after restarting, the Mac will wait for the password and you won’t be able to reconnect until someone types it in at the Mac. Open apps will quit.";
 "Formato: %@" = "Format: %@";
 "Generar otro" = "Generate Another";
@@ -178,6 +187,7 @@
 "Hasta cargarse: %@" = "Until charged: %@";
 "Hecho" = "Done";
 "Herramienta no disponible." = "Tool not available.";
+"Historial del portapapeles" = "Clipboard History";
 "Id" = "ID";
 "Idioma" = "Language";
 "Idioma de Mac Remote" = "Mac Remote Language";
@@ -203,9 +213,12 @@
 "Liberarás %@ en %@. Lo que hay en esa papelera se borra para siempre." = "You’ll free up %@ on %@. Everything in that Trash will be permanently deleted.";
 "Libre: %@" = "Free: %@";
 "Listo" = "Ready";
+"Lo copia en el iPhone" = "Copies it to the iPhone";
+"Lo pega en el Mac" = "Pastes it on the Mac";
 "Lo que más CPU usa" = "Top CPU Usage";
 "Lo que más memoria usa" = "Top Memory Usage";
 "Los iPhones ya emparejados usan la dirección que llevaba su QR. Si la cambias, vuelve a emparejarlos." = "iPhones already paired use the address from their QR code. If you change it, pair them again.";
+"Los textos fijados se mantienen." = "Pinned items are kept.";
 "Mac Remote" = "Mac Remote";
 "Mac Remote está bloqueado" = "Mac Remote Is Locked";
 "Mac Remote no tiene permiso para usar el micrófono. Actívalo en Ajustes → Mac Remote." = "Mac Remote doesn’t have permission to use the microphone. Turn it on in Settings → Mac Remote.";
@@ -233,6 +246,7 @@
 "Ninguno todavía. Empareja tu iPhone con el código QR." = "None yet. Pair your iPhone with the QR code.";
 "No" = "No";
 "No disponible" = "Not Available";
+"No fijar" = "Unpin";
 "No hay conexión con el Mac." = "No connection to the Mac.";
 "No se confirmó en el Mac a tiempo." = "It wasn’t confirmed on the Mac in time.";
 "No se encontró el comando" = "Command not found";
@@ -270,6 +284,7 @@
 "Papelera: %@" = "Trash: %@";
 "Papelera: Vacía" = "Trash: Empty";
 "Para hablar en una llamada del Mac (Teams, Zoom, FaceTime…) con el micrófono del iPhone o de tus AirPods. En la app de la llamada, elige «Mac Remote (iPhone)» como micrófono." = "To talk on a Mac call (Teams, Zoom, FaceTime…) using the microphone on your iPhone or AirPods. In the calling app, choose “Mac Remote (iPhone)” as the microphone.";
+"Pegar en el Mac" = "Paste on Mac";
 "Pegar enlace de emparejamiento" = "Paste Pairing Link";
 "Permiso de Accesibilidad. Activa «Mac Remote» en la lista (macOS pedirá tu contraseña o Touch ID). Si no aparece, pulsa + y elige Mac Remote en Aplicaciones." = "Accessibility permission. Turn on “Mac Remote” in the list (macOS will ask for your password or Touch ID). If it’s not listed, click + and choose Mac Remote in Applications.";
 "Permiso de Grabación de pantalla. Activa «Mac Remote» en la lista. Cuando macOS lo pida, elige «Salir y volver a abrir»." = "Screen Recording permission. Turn on “Mac Remote” in the list. When macOS asks, choose “Quit & Reopen”.";
@@ -295,6 +310,7 @@
 "Quitar acceso a este iPhone" = "Remove Access for This iPhone";
 "Quitar zoom" = "Reset Zoom";
 "Rechazar" = "Decline";
+"Recientes" = "Recent";
 "Reiniciando el Mac…" = "Restarting the Mac…";
 "Reiniciar" = "Restart";
 "Reiniciar desde el iPhone" = "Restart from iPhone";
@@ -380,6 +396,7 @@
 "«Automático» usa el idioma del Mac, o inglés si no es uno de estos. Cada iPhone ve los datos del Mac en su propio idioma." = "“Automatic” uses the Mac’s language, or English if it isn’t one of these. Each iPhone sees the Mac’s data in its own language.";
 "«Libre» incluye lo que macOS puede liberar solo (cachés, copias de iCloud…)." = "“Free” includes what macOS can free up on its own (caches, iCloud copies…).";
 "¿Activar el modo tapa cerrada?" = "Turn On Closed-Lid Mode?";
+"¿Borrar el historial?" = "Clear history?";
 "¿Emparejar con «%@»?" = "Pair with “%@”?";
 "¿Olvidar %@?" = "Forget %@?";
 "¿Permitir que «%@» controle este Mac?" = "Allow “%@” to control this Mac?";

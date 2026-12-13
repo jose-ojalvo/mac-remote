@@ -119,6 +119,7 @@ final class AppModel {
             session?.end()
             session = nil
             pairing.send(.reset)
+            ClipboardHistoryFile.erase()
             language = .system
         }
     }

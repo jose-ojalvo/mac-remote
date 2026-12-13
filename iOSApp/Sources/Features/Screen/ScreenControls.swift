@@ -2,11 +2,12 @@ import PhoneCore
 import RemoteKit
 import SwiftUI
 
-/// Close, display choice, zoom, permissions, sound and microphone, paste and keyboard, floating
-/// over the Mac's screen.
+/// Close, display choice, zoom, permissions, sound and microphone, paste, clipboard history and
+/// keyboard, floating over the Mac's screen.
 struct ScreenTopBar: View {
     let store: Store<ScreenState, ScreenIntent>
     let audio: Store<AudioState, AudioIntent>
+    let clipboard: Store<ClipboardState, ClipboardIntent>
     let close: () -> Void
 
     private var state: ScreenState { store.state }
@@ -53,13 +54,24 @@ struct ScreenTopBar: View {
 
             // The system paste button: reads the iPhone's clipboard without the iOS prompt.
             PasteButton(payloadType: String.self) { strings in
-                Task { @MainActor in store.send(.paste(strings)) }
+                Task { @MainActor in
+                    store.send(.paste(strings))
+                    clipboard.send(.pastedFromPhone(strings))
+                }
             }
             .labelStyle(.iconOnly)
             .buttonBorderShape(.circle)
             .tint(.white.opacity(0.25))
             .disabled(!state.canControl)
             .accessibilityIdentifier("screen.paste")
+
+            Button {
+                clipboard.send(.show(true))
+            } label: {
+                Image(systemName: "list.clipboard")
+            }
+            .accessibilityLabel("Historial del portapapeles")
+            .accessibilityIdentifier("screen.clipboardHistory")
 
             Button {
                 store.send(.toggleKeyboard)

@@ -5,7 +5,7 @@ import RemoteKitRTC
 import UIKit
 
 /// Composition root of one connection: the adapter and the features that live as long as it does
-/// (dashboard, audio), plus factories for the ones that live as long as their view.
+/// (dashboard, audio, clipboard history), plus factories for the ones that live as long as their view.
 @MainActor
 final class MacSession: SessionFeatures {
     let mac: PairedMac
@@ -14,6 +14,8 @@ final class MacSession: SessionFeatures {
     /// Owned here, not by a view: sound and microphone keep going wherever the user goes, and
     /// the Mac's screen floats (Picture in Picture) while they do.
     let audio: Store<AudioState, AudioIntent>
+    /// Owned here so it keeps recording while the screen view comes and goes.
+    let clipboard: Store<ClipboardState, ClipboardIntent>
 
     init(mac: PairedMac, identity: DeviceIdentity) {
         self.mac = mac
@@ -26,8 +28,14 @@ final class MacSession: SessionFeatures {
                 mac: connection, audio: connection, screen: connection, pictureInPicture: connection.pictureInPicture
             ).reduce
         )
+        let history = ClipboardHistoryFile()
+        clipboard = Store(
+            ClipboardState(history: ClipboardHistory(history.load())),
+            reduce: ClipboardFeature(mac: connection, screen: connection, storage: history, phone: SystemClipboard()).reduce
+        )
         dashboard.send(.start)
         audio.send(.start)
+        clipboard.send(.start)
     }
 
     func makeScreen() -> Store<ScreenState, ScreenIntent> {
@@ -56,5 +64,6 @@ final class MacSession: SessionFeatures {
         connection.stop()
         dashboard.cancelAll()
         audio.cancelAll()
+        clipboard.cancelAll()
     }
 }

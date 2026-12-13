@@ -16,9 +16,9 @@ subscriptions, and the server never sees your screen, audio or commands.
 | Area | What you get |
 |---|---|
 | **Screen** | View the Mac's screen and control it with gestures and a keyboard with ⌘ ⌥ ⌃ ⇧, esc, ⇥ and arrow keys. Works with multiple displays and follows you to an external monitor when the lid closes. |
-| **Screen controls** | A floating Liquid Glass bar (iOS 26+; plain translucent bar on earlier iOS) with display picker, zoom reset, **hear the Mac**, **microphone**, paste and keyboard. |
+| **Screen controls** | A floating Liquid Glass bar (iOS 26+; plain translucent bar on earlier iOS) with display picker, zoom reset, **hear the Mac**, **microphone**, paste, clipboard history and keyboard. |
 | **Picture in Picture** | Leave the app while viewing the screen and it keeps floating. Tap back and the full view returns. |
-| **Clipboard** | Text you copy on the Mac lands on the iPhone; the paste button sends the iPhone's clipboard to the Mac. Text only, up to 64 KB; password-manager items never leave the Mac. |
+| **Clipboard** | Text you copy on the Mac lands on the iPhone; the paste button sends the iPhone's clipboard to the Mac. A **clipboard history** (like Windows' ⊞V) keeps the last 25 texts plus pinned ones, to paste any of them again. Text only, up to 64 KB; password-manager items never leave the Mac. |
 | **Status cards** | Battery, CPU, memory and disk, each with a detail view (health, temperatures, memory pressure, per-volume trash…). |
 | **Quick actions** | Your own shell commands, defined on the Mac, run from the iPhone. Output is shown as a message, data card or table. |
 | **Power** | Lock, turn the display off, keep awake, restart (with a FileVault warning) and an experimental closed-lid mode. |
