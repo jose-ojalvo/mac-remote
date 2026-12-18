@@ -51,6 +51,14 @@ What the automated tests can't cover. About 20 minutes.
 29. [ ] Turn the iPhone to landscape in an app that rotates (Photos): the window turns too. Go to another app: it keeps going.
 30. [ ] Mac menu → «Pantalla del iPhone» → **Cortar**: the broadcast ends on the iPhone with «Se dejó de mostrar desde el Mac». Start it again and stop it from the iPhone's status bar: the window closes.
 
+31. [ ] Scroll a long list fast (Settings, Mail): text stays readable while it moves, with no visible lag behind the iPhone. The agent's `video` log shows the frame rate that arrives (about 60 fps on home Wi-Fi).
+
+To measure quality, delay and the frame rate that really arrives on the Mac without the iPhone (a detailed screen scrolling at 60 fps, iPhone → Mac over a local WebRTC link; prints QP, bitrate, delay percentiles and fps shown; `MACREMOTE_BENCH_FPS` and `MACREMOTE_BENCH_KBPS` change the rate and cap the bandwidth):
+
+```bash
+cd Packages/RemoteKit && MACREMOTE_BENCH=1 swift test --filter PhoneScreenBenchmark 2>&1 | grep BENCH
+```
+
 ## Clipboard history
 
 25. [ ] With the screen open, copy three different texts on the Mac. Open the history button (next to paste): the three are there, newest first, marked «Del Mac».

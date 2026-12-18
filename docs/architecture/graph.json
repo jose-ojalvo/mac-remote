@@ -393,8 +393,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 326,
-   "codeLines": 257,
+   "lines": 354,
+   "codeLines": 277,
    "declares": [
     {
      "kind": "class",
@@ -420,6 +420,7 @@
     "AudioLane",
     "RemoteError",
     "ScreenFrameSink",
+    "ScreenVideoTuning",
     "SignalMessage"
    ]
   },
@@ -451,8 +452,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 191,
-   "codeLines": 151,
+   "lines": 225,
+   "codeLines": 174,
    "declares": [
     {
      "kind": "class",
@@ -472,9 +473,11 @@
     "DeviceIdentity",
     "EnvelopeVerifier",
     "Inbound",
+    "Outbound",
     "PeerLink",
     "ScreenFrameSink",
-    "SignalingClient"
+    "SignalingClient",
+    "VideoStats"
    ]
   },
   {
@@ -512,6 +515,24 @@
     "PeerLink"
    ],
    "uses": [
+    "PeerLink"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenVideoTuning.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters",
+   "lines": 31,
+   "codeLines": 21,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "ScreenVideoTuning"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "Media",
     "PeerLink"
    ]
   },
@@ -584,6 +605,33 @@
     "RoomConfig",
     "SignalingClient",
     "SignedEnvelope"
+   ]
+  },
+  {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters",
+   "lines": 96,
+   "codeLines": 84,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "VideoStats"
+    },
+    {
+     "kind": "struct",
+     "name": "Outbound"
+    },
+    {
+     "kind": "struct",
+     "name": "Inbound"
+    }
+   ],
+   "extends": [
+    "PeerLink"
+   ],
+   "uses": [
+    "PeerLink"
    ]
   },
   {
@@ -1606,8 +1654,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Features/Clipboard/ClipboardFeature.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 125,
-   "codeLines": 106,
+   "lines": 124,
+   "codeLines": 105,
    "declares": [
     {
      "kind": "struct",
@@ -1664,8 +1712,8 @@
    "path": "Packages/RemoteKit/Sources/PhoneCore/Ports/ClipboardHistoryStoring.swift",
    "module": "PhoneCore",
    "layer": "Application",
-   "lines": 15,
-   "codeLines": 10,
+   "lines": 14,
+   "codeLines": 9,
    "declares": [
     {
      "kind": "protocol",
@@ -2445,8 +2493,8 @@
    "path": "MacAgent/Sources/Adapters/Signaling/PhoneLinks.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 211,
-   "codeLines": 159,
+   "lines": 233,
+   "codeLines": 174,
    "declares": [
     {
      "kind": "class",
@@ -3262,8 +3310,8 @@
    "path": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
    "module": "iOSApp",
    "layer": "Adapters",
-   "lines": 27,
-   "codeLines": 21,
+   "lines": 34,
+   "codeLines": 26,
    "declares": [],
    "extends": [
     "MacConnection"
@@ -3310,8 +3358,8 @@
    "path": "iOSApp/Sources/Adapters/MacConnection.swift",
    "module": "iOSApp",
    "layer": "Adapters",
-   "lines": 289,
-   "codeLines": 232,
+   "lines": 290,
+   "codeLines": 233,
    "declares": [
     {
      "kind": "class",
@@ -3947,6 +3995,13 @@
    "layer": "Adapters"
   },
   {
+   "name": "ScreenVideoTuning",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenVideoTuning.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
    "name": "SignalingClient",
    "kind": "class",
    "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
@@ -4006,6 +4061,27 @@
    "name": "CodingKeys",
    "kind": "enum",
    "file": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "VideoStats",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "Outbound",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "Inbound",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters"
   },
@@ -5799,6 +5875,15 @@
   },
   {
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenVideoTuning.swift",
+   "type": "ScreenVideoTuning",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
    "type": "SignalMessage",
    "fromModule": "RemoteKitRTC",
@@ -5844,6 +5929,15 @@
   },
   {
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingWire.swift",
+   "type": "Outbound",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "type": "PeerLink",
    "fromModule": "RemoteKitRTC",
@@ -5870,7 +5964,34 @@
    "toLayer": "Adapters"
   },
   {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
+   "type": "VideoStats",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameTap.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenVideoTuning.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "Media",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenVideoTuning.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "type": "PeerLink",
    "fromModule": "RemoteKitRTC",
@@ -5976,6 +6097,15 @@
    "toModule": "RemoteKit",
    "fromLayer": "Adapters",
    "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/VideoStats.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
   },
   {
    "from": "Packages/RemoteKit/Sources/AgentCore/Pairing/Pairing.swift",

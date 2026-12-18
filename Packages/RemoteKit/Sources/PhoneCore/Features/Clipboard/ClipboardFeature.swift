@@ -1,5 +1,4 @@
 import Foundation
-import RemoteKit
 
 /// The clipboard history. Owned by the session, so it keeps recording what's copied on the Mac
 /// while the screen is open, and is there again the next time it opens.

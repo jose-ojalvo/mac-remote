@@ -24,10 +24,10 @@ graph LR
 | File | Layer | Code lines | Types |
 |---|---|---:|---|
 | `MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift` | Adapters | 309 | ScreenStreamer, Capture, FrameFanout, StreamDelegate |
-| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 257 | PeerLink, Role, Media, State |
+| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 277 | PeerLink, Role, Media, State |
 | `Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift` | Domain | 248 | AudioStream, AudioPacket, AudioFormats, OpusEncoder, OpusDecoder, AudioPlayback |
 | `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 239 | AgentStore, Parts |
-| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 232 | MacConnection |
+| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 233 | MacConnection |
 | `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 229 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift` | Adapters | 224 | SignalingClient, Role, State, Inbound, RoomConfig |
 | `MacAgent/Sources/UI/SettingsView.swift` | Presentation | 212 | SettingsView, PermissionRow |
@@ -75,18 +75,25 @@ graph LR
     f4["ScreenCaster.swift"]
     f5["ScreenFrameSink.swift"]
     f6["ScreenFrameTap.swift"]
-    f7["SignalingClient.swift"]
-    f8["SignalingWire.swift"]
+    f7["ScreenVideoTuning.swift"]
+    f8["SignalingClient.swift"]
+    f9["SignalingWire.swift"]
+    f10["VideoStats.swift"]
   end
   f2 --> f0
   f2 --> f5
+  f2 --> f7
   f3 --> f2
-  f4 --> f7
+  f4 --> f8
+  f4 --> f9
   f4 --> f2
   f4 --> f5
+  f4 --> f10
   f6 --> f2
-  f7 --> f8
-  f8 --> f7
+  f7 --> f2
+  f8 --> f9
+  f9 --> f8
+  f10 --> f2
 ```
 
 ## AgentCore

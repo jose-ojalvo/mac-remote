@@ -23,4 +23,11 @@ extension MacConnection {
             log.notice("Emisión de pantalla no disponible: \(error.localizedDescription, privacy: .public)")
         }
     }
+
+    /// Forgetting the Mac also removes the broadcast's key for it (the Mac revokes it too).
+    func forgetScreenBroadcast() {
+        guard let group = CasterKeychain.accessGroup,
+              CasterKeychain.load(accessGroup: group)?.macKey == mac.publicKey else { return }
+        CasterKeychain.delete(accessGroup: group)
+    }
 }

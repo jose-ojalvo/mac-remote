@@ -1,6 +1,9 @@
 import CoreVideo
 import Foundation
+import os
 import RemoteKit
+
+private let videoLog = Logger(subsystem: "com.joseojalvo.macremote.ios.broadcast", category: "video")
 
 /// Sends the iPhone's screen to its Mac: what the ReplayKit broadcast extension runs.
 ///
@@ -22,8 +25,9 @@ public final class ScreenCaster {
     }
 
     /// The broadcast's frames are scaled down to this (long side) before encoding.
-    public static let maxLongSide: Int32 = 1280
-    public static let maxFramerate: Int32 = 30
+    public nonisolated static let maxLongSide: Int32 = 1280
+    /// ReplayKit sends up to the display's rate; WebRTC lowers it when the network can't keep up.
+    public nonisolated static let maxFramerate: Int32 = 60
 
     public var onState: ((State) -> Void)?
     public private(set) var state = State.connecting {
@@ -121,7 +125,9 @@ public final class ScreenCaster {
         link.onState = { [weak self, weak link] state in
             guard let self, let link, self.link === link else { return }
             switch state {
-            case .connected: self.state = .live
+            case .connected:
+                self.state = .live
+                Self.report(link)
             case .failed, .closed: linkFailed()
             default: break
             }
@@ -136,6 +142,34 @@ public final class ScreenCaster {
                 self.linkFailed()
             }
         }
+    }
+
+    /// Every 5 s while live, what the iPhone sends (Console → the iPhone → subsystem
+    /// com.joseojalvo.macremote.ios.broadcast): rate, quality (QP) and what holds it back.
+    private static func report(_ link: PeerLink) {
+        Task { [weak link] in
+            var last: VideoStats.Outbound?
+            while let current = link, current.state == .connected {
+                if let sent = await current.videoStats()?.outbound {
+                    videoLog.info("\(Self.summary(sent, since: last), privacy: .public)")
+                    last = sent
+                }
+                try? await Task.sleep(for: .seconds(5))
+            }
+        }
+    }
+
+    nonisolated static func summary(_ sent: VideoStats.Outbound, since last: VideoStats.Outbound?) -> String {
+        let frames = sent.framesEncoded - (last?.framesEncoded ?? 0)
+        let qp = (sent.qpSum - (last?.qpSum ?? 0)) / Double(max(1, frames))
+        let encode = String(format: "%.1f", sent.averageEncodeMs)
+        let pacer = String(format: "%.0f", sent.averagePacerMs)
+        return """
+        iPhone → Mac: \(Int(sent.framesPerSecond.rounded())) fps, \(sent.width)x\(sent.height), \
+        QP \(String(format: "%.1f", qp)), target \(Int(sent.targetBitrate / 1000)) kbps, \
+        limited by \(sent.qualityLimitation), \(sent.encoder) \(encode) ms, pacer \(pacer) ms, \
+        keyframes \(sent.keyFrames), huge \(sent.hugeFrames)
+        """
     }
 
     private func linkFailed() {

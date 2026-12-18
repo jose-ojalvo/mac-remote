@@ -264,8 +264,15 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
         #expect(ScreenFrameSink.rotation(270) == ._270)
         #expect(ScreenFrameSink.rotation(180) == ._180)
         #expect(ScreenFrameSink.rotation(45) == ._0)
+        // Both ends report the video: what PhoneScreenBenchmark measures quality and delay with.
+        let sent = try #require(await loop.phone.videoStats()?.outbound)
+        let received = try #require(await loop.mac.videoStats()?.inbound)
+        #expect(sent.framesEncoded > 0 && sent.bytesSent > 0 && sent.qpSum > 0)
+        #expect(received.framesDecoded > 0)
+        #expect(ScreenVideoTuning(.phoneScreen).startBitrate > ScreenVideoTuning(.macScreen).startBitrate)
         loop.phone.close()
         loop.mac.close()
+        #expect(await loop.phone.videoStats() == nil)
     }
 
     @Test func onlyThePhoneReceivesAndOnlyTheMacSends() async throws {

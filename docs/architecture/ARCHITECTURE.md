@@ -132,6 +132,29 @@ let store = Store(DashboardState(mac: mac), reduce: DashboardFeature(mac: connec
 - **Clean code**: small functions (≤ 50 lines), low cyclomatic complexity (≤ 12), names in the
   domain language, no force unwraps outside tests, every user-facing text through `L("…")`.
 
+## Screen video tuning
+
+Both screens travel as WebRTC H.264, hardware-encoded by VideoToolbox. A screen isn't a camera: it's
+still most of the time and then moves all at once, and people read text on it. The defaults are
+tuned for calls, so `PeerLink` changes four things:
+
+| Setting | Why |
+|---------|-----|
+| Playout delay 0 (`WebRTC-ForcePlayoutDelay`) | Show each frame as soon as it's decoded, without a jitter buffer meant for calls. |
+| Encoder bitrate adjuster off (`WebRTC-VideoRateControl`) | It read a screen's bursts as overshoot and starved the encoder in some sessions (blocky text while scrolling). |
+| Bandwidth estimate starts high, with a floor (`ScreenVideoTuning`) | WebRTC starts at ~300 kbps and only climbs with traffic, so the first scroll after a still screen was blocky. |
+| Encoder limits set when the track is created (iPhone screen) | So the encoder starts with them instead of being reconfigured mid-stream. |
+
+Resolution stays at 1280 on the long side keeping the screen's shape (`maintainResolution`): when the
+network or the device can't keep up, WebRTC lowers the frame rate, never the sharpness. The iPhone's
+screen goes at up to 60 fps, the Mac's at up to 30. While an iPhone broadcasts, the agent logs what
+really arrives every 5 s (subsystem `com.joseojalvo.macremote.agent`, category `video`):
+
+```bash
+log stream --predicate 'subsystem == "com.joseojalvo.macremote.agent" && category == "video"' --level info
+```
+ Measure any change with `PhoneScreenBenchmark` (see [TESTING.md](../../TESTING.md)).
+
 ## Quality gates
 
 | Gate | Tool | Where |

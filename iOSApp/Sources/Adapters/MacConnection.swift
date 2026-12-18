@@ -100,6 +100,7 @@ final class MacConnection {
     /// Only arrives if the Mac is connected to the signaling server at that moment.
     func unpair() {
         try? signaling?.send(.unpair, to: mac.id)
+        forgetScreenBroadcast()
     }
 
     // MARK: - Signaling

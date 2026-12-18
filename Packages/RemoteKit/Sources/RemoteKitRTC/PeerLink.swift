@@ -32,6 +32,15 @@ public final class PeerLink: NSObject {
     }
 
     static let factory: RTCPeerConnectionFactory = {
+        // Tuned for a remote screen, measured with PhoneScreenBenchmark:
+        // - Each frame is shown as soon as it's decoded, not held in a jitter buffer meant for calls.
+        // - The encoder gets the whole bitrate WebRTC estimates. Its adjuster, meant for encoders that
+        //   overshoot, reads a screen's bursts (still, then a scroll) as overshoot and starved
+        //   VideoToolbox in one session out of three: QP ~47, blocky text while moving.
+        RTCInitFieldTrialDictionary([
+            "WebRTC-ForcePlayoutDelay": "min_ms:0,max_ms:0",
+            "WebRTC-VideoRateControl": "bitrate_adjuster:false"
+        ])
         RTCInitializeSSL()
         return RTCPeerConnectionFactory(
             encoderFactory: RTCDefaultVideoEncoderFactory(),
@@ -42,6 +51,7 @@ public final class PeerLink: NSObject {
     private let role: Role
     public let media: Media
     private var connection: RTCPeerConnection?
+    var peerConnection: RTCPeerConnection? { connection }
     private var channel: RTCDataChannel?
     private var pendingCandidates: [RTCIceCandidate] = []
     private var hasRemoteDescription = false
@@ -96,6 +106,17 @@ public final class PeerLink: NSObject {
     private func addPhoneScreenTrack(to connection: RTCPeerConnection) {
         let transceiverInit = RTCRtpTransceiverInit()
         transceiverInit.direction = .sendOnly
+        // Limits from the start, so the encoder is created with them instead of reconfigured later.
+        let tuning = ScreenVideoTuning(media)
+        let encoding = RTCRtpEncodingParameters()
+        encoding.maxBitrateBps = NSNumber(value: tuning.maxBitrate)
+        encoding.minBitrateBps = NSNumber(value: tuning.minBitrate)
+        encoding.maxFramerate = NSNumber(value: tuning.maxFramerate)
+        transceiverInit.sendEncodings = [encoding]
+        connection.setBweMinBitrateBps(
+            NSNumber(value: tuning.minBitrate), currentBitrateBps: NSNumber(value: tuning.startBitrate),
+            maxBitrateBps: NSNumber(value: tuning.maxBitrate)
+        )
         let source = Self.factory.videoSource(forScreenCast: true)
         let track = Self.factory.videoTrack(with: source, trackId: "phone-screen")
         let transceiver = connection.addTransceiver(with: track, init: transceiverInit)
@@ -111,7 +132,6 @@ public final class PeerLink: NSObject {
     }
 
     /// Screen video: sharpness over smoothness (text has to be readable).
-    public static let screenMaxBitrate = 6_000_000
     public static let screenMaxFramerate = 30
 
     /// Answerer: attaches its own video track to the one the iPhone offered.
@@ -134,13 +154,21 @@ public final class PeerLink: NSObject {
     /// Caps bitrate and fps and prefers dropping fps over losing resolution.
     private func tuneScreenSender() {
         guard let sender = screenSender else { return }
+        let tuning = ScreenVideoTuning(media)
         let parameters = sender.parameters
         for encoding in parameters.encodings {
-            encoding.maxBitrateBps = NSNumber(value: Self.screenMaxBitrate)
-            encoding.maxFramerate = NSNumber(value: Self.screenMaxFramerate)
+            encoding.maxBitrateBps = NSNumber(value: tuning.maxBitrate)
+            encoding.minBitrateBps = NSNumber(value: tuning.minBitrate)
+            encoding.maxFramerate = NSNumber(value: tuning.maxFramerate)
         }
         parameters.degradationPreference = NSNumber(value: RTCDegradationPreference.maintainResolution.rawValue)
         sender.parameters = parameters
+        // WebRTC's bandwidth estimate starts around 300 kbps and only climbs while there's traffic:
+        // a still screen sends little, so the first scroll arrived blocky. Start it high instead.
+        connection?.setBweMinBitrateBps(
+            NSNumber(value: tuning.minBitrate), currentBitrateBps: NSNumber(value: tuning.startBitrate),
+            maxBitrateBps: NSNumber(value: tuning.maxBitrate)
+        )
     }
 
     /// Offerer only: creates the offer and emits it through `onSignal`.

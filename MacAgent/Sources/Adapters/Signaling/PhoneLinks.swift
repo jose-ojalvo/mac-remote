@@ -6,6 +6,7 @@ import RemoteKitRTC
 import WebRTC
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "agent")
+private let videoLog = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "video")
 
 /// The relay server and the WebRTC sessions with the iPhones: signed messages in and out, one
 /// session per iPhone. It doesn't decide anything: who may talk is decided by the core.
@@ -163,6 +164,7 @@ extension PhoneLinks {
             switch state {
             case .connected:
                 onCast?(owner, link.remoteVideoTrack)
+                Self.report(link)
             case .failed, .closed:
                 closeCast(casterID)
             default:
@@ -179,6 +181,26 @@ extension PhoneLinks {
         } catch {
             log.error("Error en la emisión del iPhone: \(error.localizedDescription, privacy: .public)")
             if casts[casterID]?.link === link { closeCast(casterID) }
+        }
+    }
+
+    /// Every 5 s while it lasts, what really arrives (Console → subsystem
+    /// com.joseojalvo.macremote.agent, category «video»): the end-to-end frame rate and smoothness.
+    private static func report(_ link: PeerLink) {
+        Task { [weak link] in
+            while let current = link, current.state == .connected {
+                if let video = await current.videoStats()?.inbound, video.framesDecoded > 0 {
+                    let fps = Int(video.framesPerSecond.rounded())
+                    let jitter = Int(video.averageJitterBufferMs.rounded())
+                    let decode = String(format: "%.1f", video.averageDecodeMs)
+                    videoLog.info("""
+                    iPhone → Mac: \(fps) fps, \(video.width)x\(video.height), decoded \(video.framesDecoded), \
+                    dropped \(video.framesDropped), freezes \(video.freezes), lost \(video.packetsLost), \
+                    jitter buffer \(jitter) ms, decode \(decode) ms
+                    """)
+                }
+                try? await Task.sleep(for: .seconds(5))
+            }
         }
     }
 
