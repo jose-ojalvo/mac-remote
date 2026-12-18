@@ -29,6 +29,7 @@ MODULES = {
     "Packages/RemoteKit/Sources/PhoneCore": "PhoneCore",
     "MacAgent/Sources": "MacAgent",
     "iOSApp/Sources": "iOSApp",
+    "iOSBroadcast/Sources": "iOSBroadcast",
 }
 # Allowed module dependencies (the compiler enforces these too, through Package.swift and project.yml).
 MODULE_DEPS = {
@@ -38,6 +39,7 @@ MODULE_DEPS = {
     "PhoneCore": ["RemoteKit"],
     "MacAgent": ["RemoteKit", "RemoteKitRTC", "AgentCore"],
     "iOSApp": ["RemoteKit", "RemoteKitRTC", "PhoneCore"],
+    "iOSBroadcast": ["RemoteKit", "RemoteKitRTC"],
 }
 
 # Layers inside each module, innermost first. A file may only depend on its own layer or

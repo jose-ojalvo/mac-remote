@@ -161,6 +161,22 @@
       "it": "Aperto sul Mac",
       "pt": "Aberto no Mac"
     },
+    "Abre Mac Remote y conéctate a tu Mac antes de mostrar la pantalla.": {
+      "ca": "Obre Mac Remote i connecta’t al Mac abans de mostrar la pantalla.",
+      "de": "Öffne Mac Remote und verbinde dich mit deinem Mac, bevor du den Bildschirm zeigst.",
+      "en": "Open Mac Remote and connect to your Mac before showing your screen.",
+      "fr": "Ouvrez Mac Remote et connectez-vous à votre Mac avant d’afficher l’écran.",
+      "it": "Apri Mac Remote e collegati al Mac prima di mostrare lo schermo.",
+      "pt": "Abra o Mac Remote e ligue-se ao Mac antes de mostrar o ecrã."
+    },
+    "Abre el menú de iOS para emitir la pantalla del iPhone a tu Mac": {
+      "ca": "Obre el menú d’iOS per emetre la pantalla de l’iPhone al Mac",
+      "de": "Öffnet das iOS-Menü, um den iPhone-Bildschirm an deinen Mac zu übertragen",
+      "en": "Opens the iOS menu to broadcast the iPhone’s screen to your Mac",
+      "fr": "Ouvre le menu d’iOS pour diffuser l’écran de l’iPhone sur votre Mac",
+      "it": "Apre il menu di iOS per trasmettere lo schermo dell’iPhone al Mac",
+      "pt": "Abre o menu do iOS para transmitir o ecrã do iPhone para o Mac"
+    },
     "Abre la pantalla del Mac para pegar en él.": {
       "ca": "Obre la pantalla del Mac per enganxar-hi.",
       "de": "Öffne den Mac-Bildschirm, um dort einzusetzen.",
@@ -928,6 +944,14 @@
       "fr": "Le Mac est prêt",
       "it": "Il Mac è pronto",
       "pt": "O Mac está pronto"
+    },
+    "El Mac no aceptó la emisión de pantalla de este iPhone.": {
+      "ca": "El Mac no ha acceptat l’emissió de pantalla d’aquest iPhone.",
+      "de": "Der Mac hat die Bildschirmübertragung dieses iPhone nicht angenommen.",
+      "en": "The Mac didn’t accept this iPhone’s screen broadcast.",
+      "fr": "Le Mac n’a pas accepté la diffusion d’écran de cet iPhone.",
+      "it": "Il Mac non ha accettato la trasmissione dello schermo di questo iPhone.",
+      "pt": "O Mac não aceitou a transmissão de ecrã deste iPhone."
     },
     "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante.": {
       "ca": "El Mac no ha confirmat l'ordre. Si és un reinici, potser el macOS està demanant el permís d'Automatització a la pantalla: concedeix-lo a la Configuració de Mac Remote la pròxima vegada que hi siguis davant.",
@@ -1969,6 +1993,22 @@
       "it": "Modalità coperchio chiuso dall'iPhone",
       "pt": "Modo tampa fechada a partir do iPhone"
     },
+    "Mostrar": {
+      "ca": "Mostra",
+      "de": "Zeigen",
+      "en": "Show",
+      "fr": "Afficher",
+      "it": "Mostra",
+      "pt": "Mostrar"
+    },
+    "Mostrar el iPhone en el Mac": {
+      "ca": "Mostra l’iPhone al Mac",
+      "de": "iPhone auf dem Mac zeigen",
+      "en": "Show iPhone on Mac",
+      "fr": "Afficher l’iPhone sur le Mac",
+      "it": "Mostra l’iPhone sul Mac",
+      "pt": "Mostrar o iPhone no Mac"
+    },
     "Mostrar en Finder": {
       "ca": "Mostrar al Finder",
       "de": "Im Finder zeigen",
@@ -2281,6 +2321,14 @@
       "it": "Schermo bloccato",
       "pt": "Ecrã bloqueado"
     },
+    "Pantalla de %@": {
+      "ca": "Pantalla de %@",
+      "de": "Bildschirm von %@",
+      "en": "%@’s Screen",
+      "fr": "Écran de %@",
+      "it": "Schermo di %@",
+      "pt": "Ecrã de %@"
+    },
     "Pantalla del Mac": {
       "ca": "Pantalla del Mac",
       "de": "Mac-Bildschirm",
@@ -2288,6 +2336,14 @@
       "fr": "Écran du Mac",
       "it": "Schermo del Mac",
       "pt": "Ecrã do Mac"
+    },
+    "Pantalla del iPhone": {
+      "ca": "Pantalla de l’iPhone",
+      "de": "iPhone-Bildschirm",
+      "en": "iPhone Screen",
+      "fr": "Écran de l’iPhone",
+      "it": "Schermo dell’iPhone",
+      "pt": "Ecrã do iPhone"
     },
     "Pantalla integrada": {
       "ca": "Pantalla integrada",
@@ -2673,6 +2729,14 @@
       "it": "La condivisione dello schermo è stata interrotta dal Mac.",
       "pt": "O ecrã deixou de ser partilhado a partir do Mac."
     },
+    "Se dejó de mostrar desde el Mac.": {
+      "ca": "S’ha aturat des del Mac.",
+      "de": "Vom Mac aus beendet.",
+      "en": "Stopped from the Mac.",
+      "fr": "Arrêté depuis le Mac.",
+      "it": "Interrotto dal Mac.",
+      "pt": "Parado a partir do Mac."
+    },
     "Se ejecutará en el Mac.": {
       "ca": "S'executarà al Mac.",
       "de": "Wird auf dem Mac ausgeführt.",
@@ -2920,6 +2984,14 @@
       "fr": "Tout est prêt",
       "it": "Tutto pronto",
       "pt": "Tudo pronto"
+    },
+    "Tu Mac no acepta esta emisión. Abre Mac Remote conectado al Mac y vuelve a intentarlo.": {
+      "ca": "El Mac no accepta aquesta emissió. Obre Mac Remote connectat al Mac i torna-ho a provar.",
+      "de": "Dein Mac nimmt diese Übertragung nicht an. Öffne Mac Remote mit dem Mac verbunden und versuche es erneut.",
+      "en": "Your Mac doesn’t accept this broadcast. Open Mac Remote connected to the Mac and try again.",
+      "fr": "Votre Mac n’accepte pas cette diffusion. Ouvrez Mac Remote connecté au Mac et réessayez.",
+      "it": "Il Mac non accetta questa trasmissione. Apri Mac Remote collegato al Mac e riprova.",
+      "pt": "O Mac não aceita esta transmissão. Abra o Mac Remote ligado ao Mac e tente de novo."
     },
     "URL": {
       "ca": "URL",

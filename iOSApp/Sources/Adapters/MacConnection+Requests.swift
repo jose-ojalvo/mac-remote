@@ -137,7 +137,7 @@ extension MacConnection: MacAudio {
         if talkingToMac { try? await requestOK(.setPhoneMicrophone(true)) }
     }
 
-    private func requestOK(_ request: ControlRequest) async throws {
+    func requestOK(_ request: ControlRequest) async throws {
         guard let control else { throw RemoteError.notConnected }
         let response = try await control.request(request, timeout: .seconds(10))
         if case .failure(let message) = response { throw RemoteError.remote(message) }

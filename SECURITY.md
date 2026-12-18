@@ -43,6 +43,8 @@ In scope:
 - The Mac agent (`MacAgent/`, `AgentCore`): authorization of control requests, quick actions,
   clipboard, the closed-lid sudo rule, the virtual microphone installer.
 - The iPhone app (`iOSApp/`, `PhoneCore`): key storage, the Face ID lock, link handling.
+- The screen broadcast (`iOSBroadcast/`, `ScreenCaster`, `registerScreenCaster`): its key is shared
+  with the app through a keychain group and may only send video to the Mac that registered it.
 - The virtual microphone driver (`MicDriver/`).
 - Build and CI scripts and workflows (`scripts/`, `.github/workflows/`).
 

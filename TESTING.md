@@ -45,6 +45,12 @@ What the automated tests can't cover. About 20 minutes.
 23. [ ] Tap the floating window's button to return to the app: the floating window closes and the screen view is back.
 24. [ ] Float it again, then close the floating window: on the Mac, the eye icon goes away (sharing stopped). Sound, if on, keeps playing.
 
+## iPhone screen on the Mac
+
+28. [ ] Open the app connected to the Mac, tap **Mostrar el iPhone en el Mac** → **Iniciar emisión**. A window with the iPhone's screen opens on the Mac within a few seconds.
+29. [ ] Turn the iPhone to landscape in an app that rotates (Photos): the window turns too. Go to another app: it keeps going.
+30. [ ] Mac menu → «Pantalla del iPhone» → **Cortar**: the broadcast ends on the iPhone with «Se dejó de mostrar desde el Mac». Start it again and stop it from the iPhone's status bar: the window closes.
+
 ## Clipboard history
 
 25. [ ] With the screen open, copy three different texts on the Mac. Open the history button (next to paste): the three are there, newest first, marked «Del Mac».

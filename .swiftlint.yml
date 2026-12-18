@@ -2,6 +2,7 @@
 included:
   - MacAgent/Sources
   - iOSApp/Sources
+  - iOSBroadcast/Sources
   - Packages/RemoteKit/Sources
   - Packages/RemoteKit/Tests
   - iOSApp/UITests

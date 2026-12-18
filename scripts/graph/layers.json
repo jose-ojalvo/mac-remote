@@ -30,5 +30,8 @@
     "Features/": "Presentation",
     "Shared/": "Presentation",
     "App/": "App"
+  },
+  "iOSBroadcast": {
+    "*": "Adapters"
   }
 }

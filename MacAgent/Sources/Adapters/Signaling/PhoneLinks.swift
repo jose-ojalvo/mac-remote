@@ -3,6 +3,7 @@ import Foundation
 import os
 import RemoteKit
 import RemoteKitRTC
+import WebRTC
 
 private let log = Logger(subsystem: "com.joseojalvo.macremote.agent", category: "agent")
 
@@ -29,9 +30,14 @@ final class PhoneLinks: SessionDirectory {
     /// (replaced, revoked, gone from the server) rather than the connection failing or closing.
     var onSessionEnded: ((_ phoneID: String, _ closedHere: Bool) -> Void)?
 
+    /// An iPhone's screen broadcast is live (its track) or over (nil), by the iPhone's id.
+    var onCast: ((_ owner: String, _ track: RTCVideoTrack?) -> Void)?
+
     private var signaling: SignalingClient?
     private var verifier: EnvelopeVerifier?
     private var sessions: [String: PeerLink] = [:]
+    /// Screen broadcasts from the iPhones, by the broadcast's id, with the iPhone they belong to.
+    private(set) var casts: [String: (link: PeerLink, owner: String)] = [:]
 
     func session(for phoneID: String) -> PeerSession? {
         sessions[phoneID]
@@ -80,7 +86,7 @@ final class PhoneLinks: SessionDirectory {
         case .presence(let peer, let online):
             // If the iPhone loses the signaling server but the direct connection is still alive
             // (network change, flaky 4G), we don't cut it: WebRTC reports it if it really drops.
-            if let peer, !online, !connectedPhones.contains(peer) { closeSession(with: peer) }
+            if let peer, !online, !connectedPhones.contains(peer), casts[peer]?.link.state != .connected { closeSession(with: peer) }
         case .error(let code, let peer):
             log.info("Servidor: \(code, privacy: .public) \(peer ?? "", privacy: .public)")
         }
@@ -107,6 +113,10 @@ final class PhoneLinks: SessionDirectory {
     }
 
     func closeSession(with phoneID: String) {
+        if casts[phoneID] != nil {
+            closeCast(phoneID)
+            return
+        }
         onSessionEnded?(phoneID, true)
         sessions.removeValue(forKey: phoneID)?.close()
         connectedPhones.remove(phoneID)
@@ -137,6 +147,46 @@ final class PhoneLinks: SessionDirectory {
             }
         }
         return link
+    }
+}
+
+// MARK: - Screen broadcasts (iPhone → Mac)
+
+extension PhoneLinks {
+    /// A paired iPhone's broadcast offers its screen: it only carries video to the Mac.
+    func openCast(_ casterID: String, owner: String) {
+        closeCast(casterID)
+        let link = PeerLink(role: .answerer, media: .phoneScreen)
+        link.onSignal = { [weak self] message in self?.reply(message, to: casterID) }
+        link.onState = { [weak self, weak link] state in
+            guard let self, let link, casts[casterID]?.link === link else { return }
+            switch state {
+            case .connected:
+                onCast?(owner, link.remoteVideoTrack)
+            case .failed, .closed:
+                closeCast(casterID)
+            default:
+                break
+            }
+        }
+        casts[casterID] = (link, owner)
+    }
+
+    func negotiateCast(_ message: SignalMessage, from casterID: String) async {
+        guard let link = casts[casterID]?.link else { return }
+        do {
+            try await link.handle(message)
+        } catch {
+            log.error("Error en la emisión del iPhone: \(error.localizedDescription, privacy: .public)")
+            if casts[casterID]?.link === link { closeCast(casterID) }
+        }
+    }
+
+    func closeCast(_ casterID: String) {
+        guard let cast = casts.removeValue(forKey: casterID) else { return }
+        cast.link.onState = nil
+        cast.link.close()
+        onCast?(cast.owner, nil)
     }
 }
 

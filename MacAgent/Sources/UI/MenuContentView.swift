@@ -21,6 +21,10 @@ struct MenuContentView: View {
                 screenSharing
             }
 
+            ForEach(store.broadcastingPhones.sorted(), id: \.self) { phoneID in
+                phoneBroadcast(phoneID)
+            }
+
             devices
 
             Toggle(isOn: Binding(get: { store.keepAwake }, set: { store.setKeepAwake($0) })) {
@@ -113,6 +117,27 @@ struct MenuContentView: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 8).fill(.red.opacity(0.12)))
+    }
+
+    /// An iPhone showing its screen here: bring its window back, or stop it.
+    private func phoneBroadcast(_ phoneID: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "iphone")
+                .foregroundStyle(.white)
+                .padding(6)
+                .background(Circle().fill(.blue))
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Pantalla del iPhone").font(.callout.weight(.semibold))
+                Text(store.deviceName(phoneID)).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Mostrar") { store.showPhoneScreen(phoneID) }
+                .controlSize(.small)
+            Button("Cortar") { store.stopPhoneScreen(phoneID) }
+                .controlSize(.small)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.blue.opacity(0.12)))
     }
 
     private var devices: some View {

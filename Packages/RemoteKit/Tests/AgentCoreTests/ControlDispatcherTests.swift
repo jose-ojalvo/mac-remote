@@ -203,6 +203,20 @@ struct ControlDispatcherTests {
         #expect(agent.dispatcher.phones.activity.languages.isEmpty)
     }
 
+    @Test func screenCasterRegistrationGoesToPairing() async {
+        let key = DeviceIdentity().publicKey
+        var registered: [String] = []
+        #expect(await agent.perform(.registerScreenCaster(publicKey: key), from: "ana")
+            == .failure("El Mac no aceptó la emisión de pantalla de este iPhone."))
+        agent.dispatcher.registerCaster = { candidate, phoneID in
+            registered.append(phoneID)
+            return candidate == key
+        }
+        #expect(await agent.perform(.registerScreenCaster(publicKey: key), from: "ana") == .ok)
+        #expect(await agent.perform(.registerScreenCaster(publicKey: Data([1])), from: "bea") != .ok)
+        #expect(registered == ["ana", "bea"])
+    }
+
     // MARK: - Status and power
 
     @Test func statusAndPower() async {

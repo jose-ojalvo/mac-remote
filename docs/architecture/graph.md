@@ -15,6 +15,8 @@ graph LR
   iOSApp --> RemoteKit
   iOSApp --> RemoteKitRTC
   iOSApp --> PhoneCore
+  iOSBroadcast --> RemoteKit
+  iOSBroadcast --> RemoteKitRTC
 ```
 
 ## Largest files
@@ -22,15 +24,15 @@ graph LR
 | File | Layer | Code lines | Types |
 |---|---|---:|---|
 | `MacAgent/Sources/Adapters/Screen/ScreenStreamer.swift` | Adapters | 309 | ScreenStreamer, Capture, FrameFanout, StreamDelegate |
+| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 257 | PeerLink, Role, Media, State |
 | `Packages/RemoteKit/Sources/RemoteKit/AudioCodec.swift` | Domain | 248 | AudioStream, AudioPacket, AudioFormats, OpusEncoder, OpusDecoder, AudioPlayback |
-| `Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift` | Adapters | 235 | PeerLink, Role, State |
-| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 231 | MacConnection |
+| `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 239 | AgentStore, Parts |
+| `iOSApp/Sources/Adapters/MacConnection.swift` | Adapters | 232 | MacConnection |
+| `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 229 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift` | Adapters | 224 | SignalingClient, Role, State, Inbound, RoomConfig |
 | `MacAgent/Sources/UI/SettingsView.swift` | Presentation | 212 | SettingsView, PermissionRow |
-| `MacAgent/Sources/UI/AgentStore.swift` | Presentation | 209 | AgentStore, Parts |
 | `MacAgent/Sources/Adapters/Power/PowerControl.swift` | Adapters | 209 | PowerControl |
 | `Packages/RemoteKit/Sources/PhoneCore/Features/Dashboard/DashboardFeature.swift` | Application | 208 | DashboardState, Confirmation, ConfirmedAction, DashboardIntent, DashboardFeature |
-| `MacAgent/Sources/UI/MenuContentView.swift` | Presentation | 207 | MenuContentView, MenuButton, MenuRowStyle, Row, RemoveButton |
 | `iOSApp/Sources/Features/Screen/TouchSurface.swift` | Presentation | 207 | TouchSurface, Handler, Coordinator, TwoFingers |
 | `iOSApp/Sources/Adapters/PhoneAudio.swift` | Adapters | 207 | PhoneAudio, LaneBox |
 | `iOSApp/Sources/Features/Screen/ScreenControls.swift` | Presentation | 206 | ScreenTopBar, KeysBar, ScreenOverlay, KeyButton |
@@ -67,19 +69,24 @@ graph LR
 graph LR
   subgraph Adapters
     f0["AudioLane.swift"]
-    f1["PeerLink.swift"]
-    f2["RemoteScreenView.swift"]
-    f3["ScreenFrameSink.swift"]
-    f4["ScreenFrameTap.swift"]
-    f5["SignalingClient.swift"]
-    f6["SignalingWire.swift"]
+    f1["CasterCredentials.swift"]
+    f2["PeerLink.swift"]
+    f3["RemoteScreenView.swift"]
+    f4["ScreenCaster.swift"]
+    f5["ScreenFrameSink.swift"]
+    f6["ScreenFrameTap.swift"]
+    f7["SignalingClient.swift"]
+    f8["SignalingWire.swift"]
   end
-  f1 --> f0
-  f1 --> f3
-  f2 --> f1
-  f4 --> f1
-  f5 --> f6
-  f6 --> f5
+  f2 --> f0
+  f2 --> f5
+  f3 --> f2
+  f4 --> f7
+  f4 --> f2
+  f4 --> f5
+  f6 --> f2
+  f7 --> f8
+  f8 --> f7
 ```
 
 ## AgentCore
@@ -271,83 +278,86 @@ graph LR
     f2["MenuContentView.swift"]
     f3["PairingView.swift"]
     f4["PermissionsAssistant.swift"]
-    f5["SettingsView.swift"]
+    f5["PhoneScreenWindows.swift"]
+    f6["SettingsView.swift"]
   end
   subgraph App
-    f6["CompositionRoot.swift"]
-    f7["MacRemoteAgentApp.swift"]
+    f7["CompositionRoot.swift"]
+    f8["MacRemoteAgentApp.swift"]
   end
   subgraph Adapters
-    f8["PowerControl.swift"]
-    f9["MicrophoneBridge.swift"]
-    f10["InputInjector.swift"]
-    f11["TrashBin.swift"]
-    f12["Storage.swift"]
-    f13["SystemMonitor.swift"]
-    f14["SystemReader.swift"]
-    f15["Thermals.swift"]
-    f16["ScreenStreamer.swift"]
-    f17["ActionRunner.swift"]
-    f18["PhoneLinks.swift"]
-    f19["SoundStreamer.swift"]
-    f20["ClipboardBridge.swift"]
+    f9["PowerControl.swift"]
+    f10["MicrophoneBridge.swift"]
+    f11["InputInjector.swift"]
+    f12["TrashBin.swift"]
+    f13["Storage.swift"]
+    f14["SystemMonitor.swift"]
+    f15["SystemReader.swift"]
+    f16["Thermals.swift"]
+    f17["ScreenStreamer.swift"]
+    f18["ActionRunner.swift"]
+    f19["PhoneLinks.swift"]
+    f20["SoundStreamer.swift"]
+    f21["ClipboardBridge.swift"]
   end
-  f0 --> f12
+  f0 --> f13
   f0 --> f1
-  f1 --> f12
+  f1 --> f13
   f1 --> f4
-  f1 --> f18
-  f1 --> f8
-  f2 --> f12
+  f1 --> f19
+  f1 --> f5
+  f1 --> f9
+  f2 --> f13
   f2 --> f1
   f2 --> f4
   f3 --> f1
-  f4 --> f10
-  f4 --> f16
-  f4 --> f12
-  f5 --> f12
-  f5 --> f1
-  f5 --> f10
-  f5 --> f9
-  f5 --> f4
-  f5 --> f8
-  f5 --> f16
-  f6 --> f17
-  f6 --> f12
-  f6 --> f1
-  f6 --> f20
-  f6 --> f10
-  f6 --> f9
-  f6 --> f4
-  f6 --> f18
-  f6 --> f8
-  f6 --> f16
-  f6 --> f19
+  f4 --> f11
+  f4 --> f17
+  f4 --> f13
+  f5 --> f11
   f6 --> f13
-  f6 --> f14
+  f6 --> f1
   f6 --> f11
+  f6 --> f10
+  f6 --> f4
+  f6 --> f9
+  f6 --> f17
+  f7 --> f18
+  f7 --> f13
   f7 --> f1
-  f7 --> f6
-  f7 --> f2
-  f7 --> f3
-  f7 --> f5
+  f7 --> f21
+  f7 --> f11
+  f7 --> f10
+  f7 --> f4
+  f7 --> f19
+  f7 --> f9
+  f7 --> f17
+  f7 --> f20
+  f7 --> f14
+  f7 --> f15
   f7 --> f12
-  f8 --> f12
-  f9 --> f10
-  f9 --> f12
-  f10 --> f12
-  f11 --> f12
-  f13 --> f14
+  f8 --> f1
+  f8 --> f7
+  f8 --> f2
+  f8 --> f3
+  f8 --> f6
+  f8 --> f13
+  f9 --> f13
+  f10 --> f11
+  f10 --> f13
+  f11 --> f13
+  f12 --> f13
   f14 --> f15
-  f14 --> f11
-  f16 --> f12
-  f16 --> f10
-  f17 --> f12
-  f19 --> f10
-  f19 --> f16
-  f19 --> f12
-  f20 --> f10
-  f20 --> f12
+  f15 --> f16
+  f15 --> f12
+  f17 --> f13
+  f17 --> f11
+  f18 --> f13
+  f20 --> f11
+  f20 --> f17
+  f20 --> f13
+  f21 --> f11
+  f21 --> f13
 ```
 
 ## iOSApp
@@ -372,62 +382,75 @@ graph LR
     f12["ScreenControls.swift"]
     f13["ScreenView.swift"]
     f14["TouchSurface.swift"]
-    f15["LockedView.swift"]
-    f16["OnboardingView.swift"]
-    f17["ClipboardHistoryView.swift"]
-    f18["ActionOutputViews.swift"]
-    f19["LanguagePicker.swift"]
-    f20["LiquidGlass.swift"]
-    f21["SplashView.swift"]
-    f22["WindowBackdrop.swift"]
+    f15["PhoneScreenButton.swift"]
+    f16["LockedView.swift"]
+    f17["OnboardingView.swift"]
+    f18["ClipboardHistoryView.swift"]
+    f19["ActionOutputViews.swift"]
+    f20["LanguagePicker.swift"]
+    f21["LiquidGlass.swift"]
+    f22["SplashView.swift"]
+    f23["WindowBackdrop.swift"]
   end
   subgraph Adapters
-    f23["ClipboardHistoryFile.swift"]
-    f24["DeviceOwnerLock.swift"]
-    f25["MacConnection+Requests.swift"]
-    f26["MacConnection.swift"]
-    f27["PairingService.swift"]
-    f28["PhoneAudio.swift"]
-    f29["QRScanner.swift"]
-    f30["Storage.swift"]
-    f31["ScreenPictureInPicture.swift"]
+    f24["ClipboardHistoryFile.swift"]
+    f25["DeviceOwnerLock.swift"]
+    f26["MacConnection+Broadcast.swift"]
+    f27["MacConnection+Requests.swift"]
+    f28["MacConnection.swift"]
+    f29["PairingService.swift"]
+    f30["PhoneAudio.swift"]
+    f31["QRScanner.swift"]
+    f32["Storage.swift"]
+    f33["ScreenPictureInPicture.swift"]
   end
-  f0 --> f23
   f0 --> f24
+  f0 --> f25
   f0 --> f2
-  f0 --> f30
-  f0 --> f27
+  f0 --> f32
+  f0 --> f29
   f1 --> f0
   f1 --> f3
-  f1 --> f21
-  f2 --> f23
-  f2 --> f26
+  f1 --> f22
+  f2 --> f24
+  f2 --> f28
   f2 --> f8
   f3 --> f0
   f3 --> f8
-  f3 --> f15
   f3 --> f16
-  f3 --> f22
-  f4 --> f18
-  f6 --> f18
+  f3 --> f17
+  f3 --> f23
+  f4 --> f19
+  f6 --> f19
   f8 --> f6
   f8 --> f10
   f8 --> f9
-  f8 --> f19
+  f8 --> f20
   f8 --> f4
+  f8 --> f15
   f8 --> f7
   f8 --> f13
   f12 --> f10
-  f13 --> f17
+  f13 --> f18
   f13 --> f14
   f13 --> f11
   f13 --> f12
   f13 --> f5
   f13 --> f10
-  f16 --> f19
-  f16 --> f29
-  f25 --> f26
+  f17 --> f20
+  f17 --> f31
   f26 --> f28
-  f26 --> f31
-  f27 --> f30
+  f27 --> f28
+  f28 --> f30
+  f28 --> f33
+  f29 --> f32
+```
+
+## iOSBroadcast
+
+```mermaid
+graph LR
+  subgraph Adapters
+    f0["SampleHandler.swift"]
+  end
 ```

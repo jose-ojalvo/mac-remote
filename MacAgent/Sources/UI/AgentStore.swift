@@ -44,6 +44,8 @@ final class AgentStore {
     /// Whoever is currently viewing, listening or talking through this Mac.
     var sharingPhones: Set<String> { activity.sharingPhones }
     var sharingSummary: String { activity.sharingSummary }
+    /// iPhones showing their screen on this Mac (shown in the menu).
+    private(set) var broadcastingPhones: Set<String> = []
 
     let identity: DeviceIdentity?
     @ObservationIgnored let links: PhoneLinks
@@ -55,6 +57,7 @@ final class AgentStore {
     @ObservationIgnored var confirmationTimer: Task<Void, Never>?
     @ObservationIgnored var testDecisionWatcher: Task<Void, Never>?
     @ObservationIgnored private var batteryGuard: Task<Void, Never>?
+    @ObservationIgnored private let phoneScreens = PhoneScreenWindows()
 
     init(_ parts: Parts) {
         identity = parts.identity
@@ -87,6 +90,21 @@ final class AgentStore {
             guard let self else { return }
             dispatcher.stopMedia(for: phoneID)
             if closedHere { dispatcher.phones.forgetLanguage(of: phoneID) }
+        }
+        links.onCast = { [weak self] owner, track in
+            guard let self else { return }
+            if let track {
+                log.info("El iPhone \(owner, privacy: .public) emite su pantalla")
+                phoneScreens.show(track, from: owner, name: deviceName(owner))
+            } else {
+                phoneScreens.close(owner)
+            }
+            broadcastingPhones = phoneScreens.broadcasting
+        }
+        dispatcher.registerCaster = { [weak self] key, phoneID in
+            guard let self, let effects = machine.registerCaster(key, for: phoneID) else { return false }
+            apply(effects)
+            return true
         }
         dispatcher.phones.onChange = { [weak self] activity in self?.activity = activity }
         dispatcher.status.onChange = { [weak self] in
@@ -163,6 +181,11 @@ final class AgentStore {
             await links.negotiate(body.message, from: phoneID)
         case .session:
             await links.negotiate(body.message, from: phoneID)
+        case .newCast(let owner):
+            links.openCast(phoneID, owner: owner)
+            await links.negotiateCast(body.message, from: phoneID)
+        case .cast:
+            await links.negotiateCast(body.message, from: phoneID)
         }
     }
 
@@ -170,6 +193,18 @@ final class AgentStore {
 
     func revoke(_ device: TrustedDevice) {
         apply(machine.revoke(device.id))
+    }
+
+    /// From the Mac's menu: brings back the window of an iPhone's screen.
+    func showPhoneScreen(_ phoneID: String) {
+        phoneScreens.present(phoneID)
+    }
+
+    /// From the Mac's menu: stops an iPhone's screen broadcast (the iPhone ends it too).
+    func stopPhoneScreen(_ phoneID: String) {
+        guard let casterID = machine.trusted.first(where: { $0.id == phoneID })?.casterID else { return }
+        links.reply(.bye, to: casterID)
+        links.closeCast(casterID)
     }
 
     /// From the Mac's menu: disconnects everyone viewing the screen, listening or talking.

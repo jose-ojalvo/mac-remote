@@ -8,13 +8,19 @@ public struct TrustedDevice: Codable, Identifiable, Equatable, Sendable {
     public var name: String
     public var pairedAt: Date
     public var lastSeen: Date?
+    /// The key of this iPhone's screen broadcast (registered by the app over its session).
+    public var casterKey: Data?
 
-    public init(publicKey: Data, name: String, pairedAt: Date, lastSeen: Date? = nil) {
+    public init(publicKey: Data, name: String, pairedAt: Date, lastSeen: Date? = nil, casterKey: Data? = nil) {
         self.publicKey = publicKey
         self.name = name
         self.pairedAt = pairedAt
         self.lastSeen = lastSeen
+        self.casterKey = casterKey
     }
+
+    /// The broadcast's id in the room (nil until the iPhone registers one).
+    public var casterID: String? { casterKey.map(DeviceIdentity.deviceID(for:)) }
 }
 
 /// An iPhone has presented the correct token and is waiting for someone at the Mac to accept it.
@@ -85,4 +91,8 @@ public enum SignalRoute: Equatable, Sendable {
     case newSession
     /// Goes to the iPhone's current session, if any.
     case session
+    /// A paired iPhone's screen broadcast offers its screen (`owner` is that iPhone's id).
+    case newCast(owner: String)
+    /// Goes to the broadcast's current session, if any.
+    case cast
 }

@@ -96,6 +96,9 @@ iOSApp/Sources/
                  clipboard history file, PairingService, QR scanner, Face ID
   App/           MacRemoteApp, RootView, AppModel (lock, language, session) and MacSession,
                  the composition root of one connection
+iOSBroadcast/Sources/   The ReplayKit broadcast extension (separate process): SampleHandler feeds
+                        RemoteKitRTC's ScreenCaster, which offers a send-only video track to the Mac
+                        with its own key (registered by the app; see `registerScreenCaster`).
 ```
 
 Folder → layer mapping is in `scripts/graph/layers.json`.

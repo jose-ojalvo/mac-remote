@@ -46,7 +46,8 @@ public struct Pairing {
 
     /// The server accepts up to 64: if there were more, the most recent ones.
     public var roomAccess: RoomAccess {
-        var access = RoomAccess(allowed: trusted.suffix(Self.maxRoomMembers).map(\.id))
+        let members = trusted.flatMap { device in [device.id] + (device.casterID.map { [$0] } ?? []) }
+        var access = RoomAccess(allowed: Array(members.suffix(Self.maxRoomMembers)))
         switch state {
         case .waiting(let invite, _), .confirming(let invite, _):
             access.pairingPass = invite.roomPass
@@ -59,6 +60,14 @@ public struct Pairing {
 
     /// What to do with a signed message from `phoneID`.
     public func route(_ message: SignalMessage, from phoneID: String) -> SignalRoute {
+        // A screen broadcast only sends its screen: it can't pair, forget or make requests.
+        if let owner = casterOwner(phoneID) {
+            switch message {
+            case .offer: return .newCast(owner: owner)
+            case .ice, .bye: return .cast
+            default: return .ignore(reply: nil)
+            }
+        }
         if case .pairRequest(let token, let phoneName) = message { return .pairRequest(token: token, phoneName: phoneName) }
         // From here on only paired iPhones talk.
         guard isTrusted(phoneID) else {
@@ -172,10 +181,29 @@ public struct Pairing {
 
     // MARK: - Trust
 
-    /// Forgets an iPhone: the server kicks it out of the room right then.
+    /// Forgets an iPhone (and its screen broadcast): the server kicks them out of the room right then.
     public mutating func revoke(_ phoneID: String) -> [PairingEffect] {
+        let caster = trusted.first { $0.id == phoneID }?.casterID
         trusted.removeAll { $0.id == phoneID }
-        return [.saveTrust(trusted), .syncRoom(roomAccess), .closeSession(phoneID)]
+        return [.saveTrust(trusted), .syncRoom(roomAccess), .closeSession(phoneID)] + (caster.map { [.closeSession($0)] } ?? [])
+    }
+
+    /// The paired iPhone whose screen broadcast has this id.
+    public func casterOwner(_ id: String) -> String? {
+        trusted.first { $0.casterID == id }?.id
+    }
+
+    /// A paired iPhone registers its screen broadcast's key over its (already authenticated)
+    /// session. Refused for keys that aren't Ed25519 public keys or that belong to a device.
+    public mutating func registerCaster(_ key: Data, for phoneID: String) -> [PairingEffect]? {
+        guard key.count == 32, let index = trusted.firstIndex(where: { $0.id == phoneID }) else { return nil }
+        let id = DeviceIdentity.deviceID(for: key)
+        guard key != environment.macKey, !trusted.contains(where: { $0.id == id }),
+              casterOwner(id) ?? phoneID == phoneID else { return nil }
+        guard trusted[index].casterKey != key else { return [] }
+        let old = trusted[index].casterID
+        trusted[index].casterKey = key
+        return [.saveTrust(trusted), .syncRoom(roomAccess)] + (old.map { [.closeSession($0)] } ?? [])
     }
 
     public mutating func markSeen(_ phoneID: String) -> [PairingEffect] {

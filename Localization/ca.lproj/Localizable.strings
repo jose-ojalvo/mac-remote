@@ -14,6 +14,8 @@
 "3. Si ya estaba activado y no funciona (pasa al reinstalar), quítalo con − y vuelve a añadirlo." = "3. Si ja estava activat i no funciona (passa en reinstal·lar), treu-lo amb − i torna'l a afegir.";
 "4. Tras Grabación de pantalla, macOS pide salir y volver a abrir Mac Remote: acepta." = "4. Després de Gravació de pantalla, el macOS demana sortir i tornar a obrir Mac Remote: accepta.";
 "Abierto en el Mac" = "Obert al Mac";
+"Abre Mac Remote y conéctate a tu Mac antes de mostrar la pantalla." = "Obre Mac Remote i connecta’t al Mac abans de mostrar la pantalla.";
+"Abre el menú de iOS para emitir la pantalla del iPhone a tu Mac" = "Obre el menú d’iOS per emetre la pantalla de l’iPhone al Mac";
 "Abre la pantalla del Mac para pegar en él." = "Obre la pantalla del Mac per enganxar-hi.";
 "Abrir Mac Remote al iniciar sesión" = "Obrir Mac Remote en iniciar la sessió";
 "Abrir asistente…" = "Obrir l'assistent…";
@@ -110,6 +112,7 @@
 "Ejecutar" = "Executar";
 "El Mac dejó de compartir la pantalla: %@" = "El Mac ha deixat de compartir la pantalla: %@";
 "El Mac está listo" = "El Mac està a punt";
+"El Mac no aceptó la emisión de pantalla de este iPhone." = "El Mac no ha acceptat l’emissió de pantalla d’aquest iPhone.";
 "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante." = "El Mac no ha confirmat l'ordre. Si és un reinici, potser el macOS està demanant el permís d'Automatització a la pantalla: concedeix-lo a la Configuració de Mac Remote la pròxima vegada que hi siguis davant.";
 "El Mac no está conectado al servidor." = "El Mac no està connectat al servidor.";
 "El Mac no está esperando un emparejamiento." = "El Mac no està esperant cap aparellament.";
@@ -240,6 +243,8 @@
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Mode tapa tancada activat: no dormirà ni amb la tapa tancada.";
 "Modo tapa cerrada desactivado" = "Mode tapa tancada desactivat";
 "Modo tapa cerrada desde el iPhone" = "Mode tapa tancada des de l'iPhone";
+"Mostrar" = "Mostra";
+"Mostrar el iPhone en el Mac" = "Mostra l’iPhone al Mac";
 "Mostrar en Finder" = "Mostrar al Finder";
 "Más opciones" = "Més opcions";
 "Más tarde" = "Més tard";
@@ -279,7 +284,9 @@
 "Pantalla %lld" = "Pantalla %lld";
 "Pantalla apagada" = "Pantalla apagada";
 "Pantalla bloqueada" = "Pantalla bloquejada";
+"Pantalla de %@" = "Pantalla de %@";
 "Pantalla del Mac" = "Pantalla del Mac";
+"Pantalla del iPhone" = "Pantalla de l’iPhone";
 "Pantalla integrada" = "Pantalla integrada";
 "Papelera: %@" = "Paperera: %@";
 "Papelera: Vacía" = "Paperera: Buida";
@@ -328,6 +335,7 @@
 "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro)." = "Es tancaran les apps obertes. Potser no t'hi podràs tornar a connectar fins que algú iniciï la sessió davant del Mac (amb el FileVault, segur).";
 "Se dejó de compartir el sonido desde el Mac." = "S'ha deixat de compartir el so des del Mac.";
 "Se dejó de compartir la pantalla desde el Mac." = "S'ha deixat de compartir la pantalla des del Mac.";
+"Se dejó de mostrar desde el Mac." = "S’ha aturat des del Mac.";
 "Se ejecutará en el Mac." = "S'executarà al Mac.";
 "Se instala como un controlador de audio del Mac (igual que los de Zoom o Loopback) y macOS pide tu contraseña una vez. Al instalarlo o quitarlo, el sonido del Mac se corta un segundo." = "S'instal·la com un controlador d'àudio del Mac (igual que els de Zoom o Loopback) i el macOS et demana la contrasenya un cop. En instal·lar-lo o treure'l, el so del Mac es talla un segon.";
 "Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar." = "S'ha instal·lat, però el macOS no ha carregat el micròfon. Reinicia el Mac i torna-ho a provar.";
@@ -359,6 +367,7 @@
 "Tipo: %@" = "Tipus: %@";
 "Toca: clic · Mantén: clic derecho · Mantén y mueve: arrastrar · Dos dedos: desplazar · Pellizca: zoom" = "Toca: clic · Mantén: clic dret · Mantén i mou: arrossegar · Dos dits: desplaçar · Pessiga: zoom";
 "Todo listo" = "Tot a punt";
+"Tu Mac no acepta esta emisión. Abre Mac Remote conectado al Mac y vuelve a intentarlo." = "El Mac no accepta aquesta emissió. Obre Mac Remote connectat al Mac i torna-ho a provar.";
 "URL" = "URL";
 "Usada: %@ de %@" = "Utilitzada: %@ de %@";
 "Usado: %@" = "Utilitzat: %@";

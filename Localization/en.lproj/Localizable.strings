@@ -14,6 +14,8 @@
 "3. Si ya estaba activado y no funciona (pasa al reinstalar), quítalo con − y vuelve a añadirlo." = "3. If it was already on and doesn’t work (this happens after reinstalling), remove it with − and add it again.";
 "4. Tras Grabación de pantalla, macOS pide salir y volver a abrir Mac Remote: acepta." = "4. After Screen Recording, macOS asks to quit and reopen Mac Remote: accept.";
 "Abierto en el Mac" = "Open on the Mac";
+"Abre Mac Remote y conéctate a tu Mac antes de mostrar la pantalla." = "Open Mac Remote and connect to your Mac before showing your screen.";
+"Abre el menú de iOS para emitir la pantalla del iPhone a tu Mac" = "Opens the iOS menu to broadcast the iPhone’s screen to your Mac";
 "Abre la pantalla del Mac para pegar en él." = "Open the Mac screen to paste into it.";
 "Abrir Mac Remote al iniciar sesión" = "Open Mac Remote at Login";
 "Abrir asistente…" = "Open Assistant…";
@@ -110,6 +112,7 @@
 "Ejecutar" = "Run";
 "El Mac dejó de compartir la pantalla: %@" = "The Mac stopped sharing the screen: %@";
 "El Mac está listo" = "The Mac is ready";
+"El Mac no aceptó la emisión de pantalla de este iPhone." = "The Mac didn’t accept this iPhone’s screen broadcast.";
 "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante." = "The Mac didn’t confirm the command. If it’s a restart, macOS may be asking for Automation permission on screen: grant it in Mac Remote Settings next time you’re at the Mac.";
 "El Mac no está conectado al servidor." = "The Mac isn’t connected to the server.";
 "El Mac no está esperando un emparejamiento." = "The Mac isn’t waiting to pair.";
@@ -240,6 +243,8 @@
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Closed-lid mode on: it won’t sleep even with the lid closed.";
 "Modo tapa cerrada desactivado" = "Closed-lid mode off";
 "Modo tapa cerrada desde el iPhone" = "Closed-Lid Mode from iPhone";
+"Mostrar" = "Show";
+"Mostrar el iPhone en el Mac" = "Show iPhone on Mac";
 "Mostrar en Finder" = "Show in Finder";
 "Más opciones" = "More Options";
 "Más tarde" = "Later";
@@ -279,7 +284,9 @@
 "Pantalla %lld" = "Display %lld";
 "Pantalla apagada" = "Display Off";
 "Pantalla bloqueada" = "Screen Locked";
+"Pantalla de %@" = "%@’s Screen";
 "Pantalla del Mac" = "Mac Screen";
+"Pantalla del iPhone" = "iPhone Screen";
 "Pantalla integrada" = "Built-in Display";
 "Papelera: %@" = "Trash: %@";
 "Papelera: Vacía" = "Trash: Empty";
@@ -328,6 +335,7 @@
 "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro)." = "Open apps will quit. You may not be able to reconnect until someone logs in at the Mac (with FileVault, you definitely won’t).";
 "Se dejó de compartir el sonido desde el Mac." = "Sound sharing was stopped from the Mac.";
 "Se dejó de compartir la pantalla desde el Mac." = "Screen sharing was stopped from the Mac.";
+"Se dejó de mostrar desde el Mac." = "Stopped from the Mac.";
 "Se ejecutará en el Mac." = "It will run on the Mac.";
 "Se instala como un controlador de audio del Mac (igual que los de Zoom o Loopback) y macOS pide tu contraseña una vez. Al instalarlo o quitarlo, el sonido del Mac se corta un segundo." = "It installs as a Mac audio driver (like the ones from Zoom or Loopback), and macOS asks for your password once. When you install or remove it, the Mac’s sound cuts out for a second.";
 "Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar." = "It was installed, but macOS hasn’t loaded the microphone. Restart the Mac and try again.";
@@ -359,6 +367,7 @@
 "Tipo: %@" = "Type: %@";
 "Toca: clic · Mantén: clic derecho · Mantén y mueve: arrastrar · Dos dedos: desplazar · Pellizca: zoom" = "Tap: click · Hold: right-click · Hold and move: drag · Two fingers: scroll · Pinch: zoom";
 "Todo listo" = "All Set";
+"Tu Mac no acepta esta emisión. Abre Mac Remote conectado al Mac y vuelve a intentarlo." = "Your Mac doesn’t accept this broadcast. Open Mac Remote connected to the Mac and try again.";
 "URL" = "URL";
 "Usada: %@ de %@" = "Used: %@ of %@";
 "Usado: %@" = "Used: %@";

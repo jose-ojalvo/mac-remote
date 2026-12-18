@@ -18,6 +18,7 @@ subscriptions, and the server never sees your screen, audio or commands.
 | **Screen** | View the Mac's screen and control it with gestures and a keyboard with ⌘ ⌥ ⌃ ⇧, esc, ⇥ and arrow keys. Works with multiple displays and follows you to an external monitor when the lid closes. |
 | **Screen controls** | A floating Liquid Glass bar (iOS 26+; plain translucent bar on earlier iOS) with display picker, zoom reset, **hear the Mac**, **microphone**, paste, clipboard history and keyboard. |
 | **Picture in Picture** | Leave the app while viewing the screen and it keeps floating. Tap back and the full view returns. |
+| **iPhone screen on the Mac** | The other way round: broadcast the iPhone's screen to a window on the Mac (ReplayKit), for demos or to share it in a call. Works where iPhone Mirroring isn't available, such as the EU. View only: iOS doesn't let anything control the iPhone from outside. |
 | **Clipboard** | Text you copy on the Mac lands on the iPhone; the paste button sends the iPhone's clipboard to the Mac. A **clipboard history** (like Windows' ⊞V) keeps the last 25 texts plus pinned ones, to paste any of them again. Text only, up to 64 KB; password-manager items never leave the Mac. |
 | **Status cards** | Battery, CPU, memory and disk, each with a detail view (health, temperatures, memory pressure, per-volume trash…). |
 | **Quick actions** | Your own shell commands, defined on the Mac, run from the iPhone. Output is shown as a message, data card or table. |

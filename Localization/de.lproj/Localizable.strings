@@ -14,6 +14,8 @@
 "3. Si ya estaba activado y no funciona (pasa al reinstalar), quítalo con − y vuelve a añadirlo." = "3. Wenn es schon aktiviert war und nicht funktioniert (passiert nach einer Neuinstallation), entferne es mit − und füge es erneut hinzu.";
 "4. Tras Grabación de pantalla, macOS pide salir y volver a abrir Mac Remote: acepta." = "4. Nach der Bildschirmaufnahme fordert macOS dich auf, Mac Remote zu beenden und erneut zu öffnen: Bestätige das.";
 "Abierto en el Mac" = "Auf dem Mac geöffnet";
+"Abre Mac Remote y conéctate a tu Mac antes de mostrar la pantalla." = "Öffne Mac Remote und verbinde dich mit deinem Mac, bevor du den Bildschirm zeigst.";
+"Abre el menú de iOS para emitir la pantalla del iPhone a tu Mac" = "Öffnet das iOS-Menü, um den iPhone-Bildschirm an deinen Mac zu übertragen";
 "Abre la pantalla del Mac para pegar en él." = "Öffne den Mac-Bildschirm, um dort einzusetzen.";
 "Abrir Mac Remote al iniciar sesión" = "Mac Remote beim Anmelden öffnen";
 "Abrir asistente…" = "Assistent öffnen …";
@@ -110,6 +112,7 @@
 "Ejecutar" = "Ausführen";
 "El Mac dejó de compartir la pantalla: %@" = "Der Mac teilt den Bildschirm nicht mehr: %@";
 "El Mac está listo" = "Der Mac ist bereit";
+"El Mac no aceptó la emisión de pantalla de este iPhone." = "Der Mac hat die Bildschirmübertragung dieses iPhone nicht angenommen.";
 "El Mac no confirmó la orden. Si es un reinicio, puede que macOS esté pidiendo el permiso de Automatización en pantalla: concédelo en Ajustes de Mac Remote la próxima vez que estés delante." = "Der Mac hat den Befehl nicht bestätigt. Bei einem Neustart fragt macOS eventuell auf dem Bildschirm nach der Automation-Berechtigung: Erteile sie in den Einstellungen von Mac Remote, wenn du das nächste Mal vor dem Mac sitzt.";
 "El Mac no está conectado al servidor." = "Der Mac ist nicht mit dem Server verbunden.";
 "El Mac no está esperando un emparejamiento." = "Der Mac wartet gerade auf keine Kopplung.";
@@ -240,6 +243,8 @@
 "Modo tapa cerrada activado: no se dormirá ni con la tapa cerrada." = "Deckel-zu-Modus aktiviert: Der Mac schläft auch bei geschlossenem Deckel nicht ein.";
 "Modo tapa cerrada desactivado" = "Deckel-zu-Modus deaktiviert";
 "Modo tapa cerrada desde el iPhone" = "Deckel-zu-Modus vom iPhone aus";
+"Mostrar" = "Zeigen";
+"Mostrar el iPhone en el Mac" = "iPhone auf dem Mac zeigen";
 "Mostrar en Finder" = "Im Finder zeigen";
 "Más opciones" = "Weitere Optionen";
 "Más tarde" = "Später";
@@ -279,7 +284,9 @@
 "Pantalla %lld" = "Bildschirm %lld";
 "Pantalla apagada" = "Bildschirm aus";
 "Pantalla bloqueada" = "Bildschirm gesperrt";
+"Pantalla de %@" = "Bildschirm von %@";
 "Pantalla del Mac" = "Mac-Bildschirm";
+"Pantalla del iPhone" = "iPhone-Bildschirm";
 "Pantalla integrada" = "Integrierter Bildschirm";
 "Papelera: %@" = "Papierkorb: %@";
 "Papelera: Vacía" = "Papierkorb: Leer";
@@ -328,6 +335,7 @@
 "Se cerrarán las apps abiertas. Puede que no puedas volver a conectarte hasta que alguien inicie sesión delante del Mac (con FileVault, seguro)." = "Geöffnete Apps werden beendet. Möglicherweise kannst du dich erst wieder verbinden, wenn sich jemand direkt am Mac anmeldet (mit FileVault auf jeden Fall).";
 "Se dejó de compartir el sonido desde el Mac." = "Die Tonfreigabe wurde am Mac beendet.";
 "Se dejó de compartir la pantalla desde el Mac." = "Die Bildschirmfreigabe wurde am Mac beendet.";
+"Se dejó de mostrar desde el Mac." = "Vom Mac aus beendet.";
 "Se ejecutará en el Mac." = "Wird auf dem Mac ausgeführt.";
 "Se instala como un controlador de audio del Mac (igual que los de Zoom o Loopback) y macOS pide tu contraseña una vez. Al instalarlo o quitarlo, el sonido del Mac se corta un segundo." = "Wird als Audiotreiber des Mac installiert (wie die von Zoom oder Loopback), und macOS fragt einmal nach deinem Passwort. Beim Installieren oder Entfernen setzt der Ton des Mac für eine Sekunde aus.";
 "Se instaló, pero macOS no ha cargado el micrófono. Reinicia el Mac y vuelve a probar." = "Installiert, aber macOS hat das Mikrofon nicht geladen. Starte den Mac neu und versuche es noch einmal.";
@@ -359,6 +367,7 @@
 "Tipo: %@" = "Typ: %@";
 "Toca: clic · Mantén: clic derecho · Mantén y mueve: arrastrar · Dos dedos: desplazar · Pellizca: zoom" = "Tippen: Klick · Halten: Rechtsklick · Halten und bewegen: Ziehen · Zwei Finger: Scrollen · Auf-/Zuziehen: Zoom";
 "Todo listo" = "Alles bereit";
+"Tu Mac no acepta esta emisión. Abre Mac Remote conectado al Mac y vuelve a intentarlo." = "Dein Mac nimmt diese Übertragung nicht an. Öffne Mac Remote mit dem Mac verbunden und versuche es erneut.";
 "URL" = "URL";
 "Usada: %@ de %@" = "Belegt: %@ von %@";
 "Usado: %@" = "Belegt: %@";

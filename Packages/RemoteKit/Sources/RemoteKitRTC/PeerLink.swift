@@ -13,6 +13,10 @@ import WebRTC
 public final class PeerLink: NSObject {
     public enum Role: Sendable { case offerer, answerer }
 
+    /// Whose screen travels on the video track: the Mac's (to the iPhone, the usual session) or
+    /// the iPhone's (to the Mac, from the screen broadcast). The iPhone is the offerer in both.
+    public enum Media: Sendable { case macScreen, phoneScreen }
+
     public enum State: Equatable, Sendable { case new, connecting, connected, disconnected, failed, closed }
 
     public var onSignal: ((SignalMessage) -> Void)?
@@ -36,21 +40,23 @@ public final class PeerLink: NSObject {
     }()
 
     private let role: Role
+    public let media: Media
     private var connection: RTCPeerConnection?
     private var channel: RTCDataChannel?
     private var pendingCandidates: [RTCIceCandidate] = []
     private var hasRemoteDescription = false
-    /// Offerer: the track the Mac's screen arrives on.
+    /// The track the other side's screen arrives on: the Mac's on the iPhone, the iPhone's on the Mac.
     public private(set) var remoteVideoTrack: RTCVideoTrack?
-    /// Answerer: the source where the Mac feeds its screen frames (nil if the
-    /// iPhone is running a version without video).
+    /// Where this side feeds its screen frames: the Mac's (answerer) or the iPhone's (offerer of a
+    /// `.phoneScreen` link). nil if the other side didn't offer video.
     public private(set) var screenSource: RTCVideoSource?
     private var screenSender: RTCRtpSender?
     /// Mac audio and iPhone microphone. Usable from any thread.
     public nonisolated let audio = AudioLane()
 
-    public init(role: Role, iceServers: [RTCIceServer] = PeerLink.defaultICEServers) {
+    public init(role: Role, media: Media = .macScreen, iceServers: [RTCIceServer] = PeerLink.defaultICEServers) {
         self.role = role
+        self.media = media
         super.init()
 
         let configuration = RTCConfiguration()
@@ -70,6 +76,10 @@ public final class PeerLink: NSObject {
             channel?.delegate = self
             self.channel = channel
 
+            if media == .phoneScreen {
+                addPhoneScreenTrack(to: connection)
+                return
+            }
             if let audioChannel = connection.dataChannel(forLabel: AudioLane.label, configuration: AudioLane.configuration()) {
                 audioChannel.delegate = self
                 audio.attach(audioChannel)
@@ -80,6 +90,24 @@ public final class PeerLink: NSObject {
             let transceiver = connection.addTransceiver(of: .video, init: transceiverInit)
             remoteVideoTrack = transceiver?.receiver.track as? RTCVideoTrack
         }
+    }
+
+    /// Offerer of the iPhone's screen: a send-only track fed by the broadcast.
+    private func addPhoneScreenTrack(to connection: RTCPeerConnection) {
+        let transceiverInit = RTCRtpTransceiverInit()
+        transceiverInit.direction = .sendOnly
+        let source = Self.factory.videoSource(forScreenCast: true)
+        let track = Self.factory.videoTrack(with: source, trackId: "phone-screen")
+        let transceiver = connection.addTransceiver(with: track, init: transceiverInit)
+        screenSource = source
+        screenSender = transceiver?.sender
+    }
+
+    /// Answerer of the iPhone's screen: receives it instead of sending the Mac's.
+    private func receivePhoneScreen() {
+        guard let transceiver = connection?.transceivers.first(where: { $0.mediaType == .video }) else { return }
+        transceiver.setDirection(.recvOnly, error: nil)
+        remoteVideoTrack = transceiver.receiver.track as? RTCVideoTrack
     }
 
     /// Screen video: sharpness over smoothness (text has to be readable).
@@ -98,12 +126,12 @@ public final class PeerLink: NSObject {
         screenSender = transceiver.sender
     }
 
-    /// Answerer: where to feed the screen frames (nil if the iPhone didn't offer video).
+    /// Where to feed this side's screen frames (nil if the other side didn't offer video).
     public func makeScreenSink() -> ScreenFrameSink? {
         screenSource.map(ScreenFrameSink.init(source:))
     }
 
-    /// Answerer: caps bitrate and fps and prefers dropping fps over losing resolution.
+    /// Caps bitrate and fps and prefers dropping fps over losing resolution.
     private func tuneScreenSender() {
         guard let sender = screenSender else { return }
         let parameters = sender.parameters
@@ -140,7 +168,7 @@ public final class PeerLink: NSObject {
         case .offer(let sdp) where role == .answerer:
             state = .connecting
             try await setRemote(RTCSessionDescription(type: .offer, sdp: sdp))
-            attachScreenTrack()
+            if media == .phoneScreen { receivePhoneScreen() } else { attachScreenTrack() }
             let constraints = RTCMediaConstraints(mandatoryConstraints: nil, optionalConstraints: nil)
             let answer = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<RTCSessionDescription, Error>) in
                 connection.answer(for: constraints) { description, error in
@@ -157,6 +185,7 @@ public final class PeerLink: NSObject {
 
         case .answer(let sdp) where role == .offerer:
             try await setRemote(RTCSessionDescription(type: .answer, sdp: sdp))
+            if media == .phoneScreen { tuneScreenSender() }
 
         case .ice(let sdp, let sdpMid, let sdpMLineIndex):
             let candidate = RTCIceCandidate(sdp: sdp, sdpMLineIndex: sdpMLineIndex, sdpMid: sdpMid)

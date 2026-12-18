@@ -239,6 +239,7 @@ final class MacConnection {
             Task {
                 await refresh()
                 await resumeAudio()
+                await prepareScreenBroadcast()
             }
         case .failed, .closed:
             // closed only arrives if the Mac closed it (when we close it we remove onState).

@@ -4,19 +4,19 @@ import RemoteKit
 import Testing
 
 /// A clock the test moves by hand.
-private final class TestTime: @unchecked Sendable {
+final class TestTime: @unchecked Sendable {
     var now = Date(timeIntervalSince1970: 2_000_000)
 }
 
 @Suite("Pairing state machine")
 struct PairingTests {
-    private let time = TestTime()
-    private let token = Data(repeating: 7, count: 16)
-    private let mac = DeviceIdentity()
-    private let phoneKey = DeviceIdentity().publicKey
-    private var phoneID: String { DeviceIdentity.deviceID(for: phoneKey) }
+    let time = TestTime()
+    let token = Data(repeating: 7, count: 16)
+    let mac = DeviceIdentity()
+    let phoneKey = DeviceIdentity().publicKey
+    var phoneID: String { DeviceIdentity.deviceID(for: phoneKey) }
 
-    private func makePairing(trusted: [TrustedDevice] = [], reopens: Bool = false) -> Pairing {
+    func makePairing(trusted: [TrustedDevice] = [], reopens: Bool = false) -> Pairing {
         let time = time
         let token = token
         var environment = PairingEnvironment(

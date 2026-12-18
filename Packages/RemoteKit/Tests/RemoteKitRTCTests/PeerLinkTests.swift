@@ -9,8 +9,8 @@ import WebRTC
 /// No STUN servers: local candidates are enough.
 @MainActor
 final class Loopback {
-    let phone = PeerLink(role: .offerer, iceServers: [])
-    let mac = PeerLink(role: .answerer, iceServers: [])
+    let phone: PeerLink
+    let mac: PeerLink
     var phoneStates: [PeerLink.State] = []
     var macStates: [PeerLink.State] = []
     var phoneReceived: [Data] = []
@@ -20,7 +20,9 @@ final class Loopback {
     private var heldOffer: SignalMessage?
     private var heldCandidates: [SignalMessage] = []
 
-    init(candidatesBeforeOffer: Bool = false) {
+    init(candidatesBeforeOffer: Bool = false, media: PeerLink.Media = .macScreen) {
+        phone = PeerLink(role: .offerer, media: media, iceServers: [])
+        mac = PeerLink(role: .answerer, media: media, iceServers: [])
         self.candidatesBeforeOffer = candidatesBeforeOffer
         phone.onState = { [weak self] in self?.phoneStates.append($0) }
         mac.onState = { [weak self] in self?.macStates.append($0) }
@@ -223,6 +225,45 @@ func waitUntil(timeout: Duration = .seconds(5), _ condition: () -> Bool) async t
         #expect(tapped.lastSize == CGSize(width: 640, height: 400))
         tap.stop()
         tap.stop()
+        loop.phone.close()
+        loop.mac.close()
+    }
+
+    @Test func theIPhoneScreenReachesTheMacTheOtherWay() async throws {
+        let loop = Loopback(media: .phoneScreen)
+        try await loop.connect()
+        #expect(loop.phone.remoteVideoTrack == nil)
+        #expect(loop.mac.screenSource == nil)
+        #expect(loop.mac.media == .phoneScreen)
+        let track = try #require(loop.mac.remoteVideoTrack)
+        let sink = try #require(loop.phone.makeScreenSink())
+        let limit = ScreenFrameSink.fitting(width: 640, height: 1280, longSide: 640)
+        sink.limit(width: Int32(limit.width), height: Int32(limit.height), fps: 30)
+        let counter = FrameCounter()
+        track.add(counter)
+        defer { track.remove(counter) }
+
+        let pusher = Task {
+            var frame: Int64 = 0
+            while !Task.isCancelled {
+                // A portrait iPhone screen, bigger than the limit: it arrives scaled down.
+                if let buffer = ScreenFrameSink.solidFrame(width: 640, height: 1280, luma: UInt8(frame % 200 + 20)) {
+                    sink.push(buffer, timestampNs: frame * 33_333_333, rotation: 90)
+                }
+                frame += 1
+                try? await Task.sleep(for: .milliseconds(33))
+            }
+        }
+        defer { pusher.cancel() }
+        try await waitUntil(timeout: .seconds(15)) { counter.count >= 5 }
+        // Scaled down, keeping the iPhone's shape (the rotation travels as metadata).
+        #expect(counter.lastSize.width * 2 == counter.lastSize.height || counter.lastSize.height * 2 == counter.lastSize.width)
+        #expect(max(counter.lastSize.width, counter.lastSize.height) <= 640)
+        #expect(ScreenFrameSink.fitting(width: 1284, height: 2778, longSide: 1280) == (592, 1280))
+        #expect(ScreenFrameSink.fitting(width: 640, height: 400, longSide: 1280) == (640, 400))
+        #expect(ScreenFrameSink.rotation(270) == ._270)
+        #expect(ScreenFrameSink.rotation(180) == ._180)
+        #expect(ScreenFrameSink.rotation(45) == ._0)
         loop.phone.close()
         loop.mac.close()
     }

@@ -19,6 +19,10 @@
    "RemoteKit",
    "RemoteKitRTC",
    "PhoneCore"
+  ],
+  "iOSBroadcast": [
+   "RemoteKit",
+   "RemoteKitRTC"
   ]
  },
  "layers": [
@@ -117,8 +121,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKit/ControlProtocol.swift",
    "module": "RemoteKit",
    "layer": "Domain",
-   "lines": 259,
-   "codeLines": 184,
+   "lines": 263,
+   "codeLines": 185,
    "declares": [
     {
      "kind": "enum",
@@ -365,11 +369,32 @@
    ]
   },
   {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters",
+   "lines": 72,
+   "codeLines": 57,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "CasterCredentials"
+    },
+    {
+     "kind": "enum",
+     "name": "CasterKeychain"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity"
+   ]
+  },
+  {
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 297,
-   "codeLines": 235,
+   "lines": 326,
+   "codeLines": 257,
    "declares": [
     {
      "kind": "class",
@@ -378,6 +403,10 @@
     {
      "kind": "enum",
      "name": "Role"
+    },
+    {
+     "kind": "enum",
+     "name": "Media"
     },
     {
      "kind": "enum",
@@ -419,11 +448,41 @@
    ]
   },
   {
+   "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters",
+   "lines": 191,
+   "codeLines": 151,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "ScreenCaster"
+    },
+    {
+     "kind": "enum",
+     "name": "State"
+    },
+    {
+     "kind": "class",
+     "name": "FrameGate"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "DeviceIdentity",
+    "EnvelopeVerifier",
+    "Inbound",
+    "PeerLink",
+    "ScreenFrameSink",
+    "SignalingClient"
+   ]
+  },
+  {
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 65,
-   "codeLines": 48,
+   "lines": 90,
+   "codeLines": 66,
    "declares": [
     {
      "kind": "class",
@@ -531,8 +590,8 @@
    "path": "Packages/RemoteKit/Sources/AgentCore/Pairing/Pairing.swift",
    "module": "AgentCore",
    "layer": "Domain",
-   "lines": 191,
-   "codeLines": 143,
+   "lines": 219,
+   "codeLines": 165,
    "declares": [
     {
      "kind": "struct",
@@ -545,6 +604,7 @@
    ],
    "extends": [],
    "uses": [
+    "DeviceIdentity",
     "PairingCode",
     "PairingEffect",
     "PairingInvite",
@@ -560,8 +620,8 @@
    "path": "Packages/RemoteKit/Sources/AgentCore/Pairing/TrustedDevice.swift",
    "module": "AgentCore",
    "layer": "Domain",
-   "lines": 89,
-   "codeLines": 62,
+   "lines": 99,
+   "codeLines": 67,
    "declares": [
     {
      "kind": "struct",
@@ -888,8 +948,8 @@
    "path": "Packages/RemoteKit/Sources/AgentCore/Control/ControlDispatcher.swift",
    "module": "AgentCore",
    "layer": "Application",
-   "lines": 135,
-   "codeLines": 118,
+   "lines": 142,
+   "codeLines": 123,
    "declares": [
     {
      "kind": "class",
@@ -1855,8 +1915,8 @@
    "path": "MacAgent/Sources/UI/AgentStore.swift",
    "module": "MacAgent",
    "layer": "Presentation",
-   "lines": 254,
-   "codeLines": 209,
+   "lines": 289,
+   "codeLines": 239,
    "declares": [
     {
      "kind": "class",
@@ -1882,6 +1942,7 @@
     "PermissionsAssistant",
     "PhoneActivity",
     "PhoneLinks",
+    "PhoneScreenWindows",
     "PowerControl",
     "RandomBytes",
     "SignalBody",
@@ -1896,8 +1957,8 @@
    "path": "MacAgent/Sources/UI/MenuContentView.swift",
    "module": "MacAgent",
    "layer": "Presentation",
-   "lines": 236,
-   "codeLines": 207,
+   "lines": 261,
+   "codeLines": 229,
    "declares": [
     {
      "kind": "struct",
@@ -1984,6 +2045,27 @@
     "ScreenStreamer",
     "State",
     "TestMode"
+   ]
+  },
+  {
+   "path": "MacAgent/Sources/UI/PhoneScreenWindows.swift",
+   "module": "MacAgent",
+   "layer": "Presentation",
+   "lines": 87,
+   "codeLines": 69,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "PhoneScreenWindows"
+    },
+    {
+     "kind": "class",
+     "name": "PhoneScreenWindow"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "InputInjector"
    ]
   },
   {
@@ -2363,8 +2445,8 @@
    "path": "MacAgent/Sources/Adapters/Signaling/PhoneLinks.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 161,
-   "codeLines": 118,
+   "lines": 211,
+   "codeLines": 159,
    "declares": [
     {
      "kind": "class",
@@ -2374,6 +2456,7 @@
    "extends": [
     "AudioLane",
     "PeerLink",
+    "PhoneLinks",
     "ScreenFrameSink"
    ],
    "uses": [
@@ -2681,8 +2764,8 @@
    "path": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
    "module": "iOSApp",
    "layer": "Presentation",
-   "lines": 129,
-   "codeLines": 109,
+   "lines": 130,
+   "codeLines": 110,
    "declares": [
     {
      "kind": "protocol",
@@ -2712,6 +2795,7 @@
     "MacToolSheet",
     "PermissionsIntent",
     "PermissionsState",
+    "PhoneScreenButton",
     "QuickActionsSection",
     "RemoteScreenView",
     "ScreenIntent",
@@ -2913,6 +2997,31 @@
    "extends": [],
    "uses": [
     "DragPhase",
+    "State"
+   ]
+  },
+  {
+   "path": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "module": "iOSApp",
+   "layer": "Presentation",
+   "lines": 48,
+   "codeLines": 36,
+   "declares": [
+    {
+     "kind": "struct",
+     "name": "PhoneScreenButton"
+    },
+    {
+     "kind": "class",
+     "name": "BroadcastPicker"
+    },
+    {
+     "kind": "struct",
+     "name": "BroadcastPickerHost"
+    }
+   ],
+   "extends": [],
+   "uses": [
     "State"
    ]
   },
@@ -3150,6 +3259,23 @@
    "uses": []
   },
   {
+   "path": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
+   "module": "iOSApp",
+   "layer": "Adapters",
+   "lines": 27,
+   "codeLines": 21,
+   "declares": [],
+   "extends": [
+    "MacConnection"
+   ],
+   "uses": [
+    "CasterCredentials",
+    "CasterKeychain",
+    "DeviceIdentity",
+    "MacConnection"
+   ]
+  },
+  {
    "path": "iOSApp/Sources/Adapters/MacConnection+Requests.swift",
    "module": "iOSApp",
    "layer": "Adapters",
@@ -3184,8 +3310,8 @@
    "path": "iOSApp/Sources/Adapters/MacConnection.swift",
    "module": "iOSApp",
    "layer": "Adapters",
-   "lines": 288,
-   "codeLines": 231,
+   "lines": 289,
+   "codeLines": 232,
    "declares": [
     {
      "kind": "class",
@@ -3343,6 +3469,24 @@
     "PictureInPicture",
     "PictureInPictureEvent",
     "ScreenFrameTap"
+   ]
+  },
+  {
+   "path": "iOSBroadcast/Sources/SampleHandler.swift",
+   "module": "iOSBroadcast",
+   "layer": "Adapters",
+   "lines": 64,
+   "codeLines": 54,
+   "declares": [
+    {
+     "kind": "class",
+     "name": "SampleHandler"
+    }
+   ],
+   "extends": [],
+   "uses": [
+    "CasterKeychain",
+    "ScreenCaster"
    ]
   }
  ],
@@ -3705,6 +3849,20 @@
    "layer": "Adapters"
   },
   {
+   "name": "CasterCredentials",
+   "kind": "struct",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "CasterKeychain",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
    "name": "PeerLink",
    "kind": "class",
    "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
@@ -3713,6 +3871,13 @@
   },
   {
    "name": "Role",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "Media",
    "kind": "enum",
    "file": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "module": "RemoteKitRTC",
@@ -3736,6 +3901,27 @@
    "name": "FirstFrameWatcher",
    "kind": "class",
    "file": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "ScreenCaster",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "State",
+   "kind": "enum",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "module": "RemoteKitRTC",
+   "layer": "Adapters"
+  },
+  {
+   "name": "FrameGate",
+   "kind": "class",
+   "file": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters"
   },
@@ -4699,6 +4885,20 @@
    "layer": "Presentation"
   },
   {
+   "name": "PhoneScreenWindows",
+   "kind": "class",
+   "file": "MacAgent/Sources/UI/PhoneScreenWindows.swift",
+   "module": "MacAgent",
+   "layer": "Presentation"
+  },
+  {
+   "name": "PhoneScreenWindow",
+   "kind": "class",
+   "file": "MacAgent/Sources/UI/PhoneScreenWindows.swift",
+   "module": "MacAgent",
+   "layer": "Presentation"
+  },
+  {
    "name": "SettingsView",
    "kind": "struct",
    "file": "MacAgent/Sources/UI/SettingsView.swift",
@@ -5154,6 +5354,27 @@
    "layer": "Presentation"
   },
   {
+   "name": "PhoneScreenButton",
+   "kind": "struct",
+   "file": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "module": "iOSApp",
+   "layer": "Presentation"
+  },
+  {
+   "name": "BroadcastPicker",
+   "kind": "class",
+   "file": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "module": "iOSApp",
+   "layer": "Presentation"
+  },
+  {
+   "name": "BroadcastPickerHost",
+   "kind": "struct",
+   "file": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "module": "iOSApp",
+   "layer": "Presentation"
+  },
+  {
    "name": "LockedView",
    "kind": "struct",
    "file": "iOSApp/Sources/Features/Onboarding/LockedView.swift",
@@ -5404,6 +5625,13 @@
    "file": "iOSApp/Sources/Adapters/PictureInPicture/ScreenPictureInPicture.swift",
    "module": "iOSApp",
    "layer": "Adapters"
+  },
+  {
+   "name": "SampleHandler",
+   "kind": "class",
+   "file": "iOSBroadcast/Sources/SampleHandler.swift",
+   "module": "iOSBroadcast",
+   "layer": "Adapters"
   }
  ],
  "edges": [
@@ -5534,6 +5762,15 @@
    "toLayer": "Domain"
   },
   {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/AudioLane.swift",
    "type": "AudioLane",
@@ -5573,6 +5810,60 @@
    "from": "Packages/RemoteKit/Sources/RemoteKitRTC/RemoteScreenView.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
    "type": "PeerLink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Signaling.swift",
+   "type": "EnvelopeVerifier",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "Inbound",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "PeerLink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameSink.swift",
+   "type": "ScreenFrameSink",
+   "fromModule": "RemoteKitRTC",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
+   "type": "SignalingClient",
    "fromModule": "RemoteKitRTC",
    "toModule": "RemoteKitRTC",
    "fromLayer": "Adapters",
@@ -5684,6 +5975,15 @@
    "fromModule": "RemoteKitRTC",
    "toModule": "RemoteKit",
    "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "Packages/RemoteKit/Sources/AgentCore/Pairing/Pairing.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "AgentCore",
+   "toModule": "RemoteKit",
+   "fromLayer": "Domain",
    "toLayer": "Domain"
   },
   {
@@ -7785,6 +8085,15 @@
   },
   {
    "from": "MacAgent/Sources/UI/AgentStore.swift",
+   "to": "MacAgent/Sources/UI/PhoneScreenWindows.swift",
+   "type": "PhoneScreenWindows",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Presentation",
+   "toLayer": "Presentation"
+  },
+  {
+   "from": "MacAgent/Sources/UI/AgentStore.swift",
    "to": "MacAgent/Sources/Adapters/Power/PowerControl.swift",
    "type": "PowerControl",
    "fromModule": "MacAgent",
@@ -7976,6 +8285,15 @@
    "from": "MacAgent/Sources/UI/PermissionsAssistant.swift",
    "to": "MacAgent/Sources/Adapters/Storage/Storage.swift",
    "type": "TestMode",
+   "fromModule": "MacAgent",
+   "toModule": "MacAgent",
+   "fromLayer": "Presentation",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "MacAgent/Sources/UI/PhoneScreenWindows.swift",
+   "to": "MacAgent/Sources/Adapters/Input/InputInjector.swift",
+   "type": "InputInjector",
    "fromModule": "MacAgent",
    "toModule": "MacAgent",
    "fromLayer": "Presentation",
@@ -10071,6 +10389,15 @@
   },
   {
    "from": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
+   "to": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "type": "PhoneScreenButton",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Presentation",
+   "toLayer": "Presentation"
+  },
+  {
+   "from": "iOSApp/Sources/Features/Dashboard/DashboardView.swift",
    "to": "iOSApp/Sources/Features/Dashboard/DashboardSections.swift",
    "type": "QuickActionsSection",
    "fromModule": "iOSApp",
@@ -10538,6 +10865,15 @@
    "toLayer": "Adapters"
   },
   {
+   "from": "iOSApp/Sources/Features/Broadcast/PhoneScreenButton.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/PeerLink.swift",
+   "type": "State",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Presentation",
+   "toLayer": "Adapters"
+  },
+  {
    "from": "iOSApp/Sources/Features/Onboarding/OnboardingView.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKit/Localization.swift",
    "type": "AppLanguage",
@@ -10734,6 +11070,42 @@
    "toModule": "PhoneCore",
    "fromLayer": "Adapters",
    "toLayer": "Application"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "type": "CasterCredentials",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "type": "CasterKeychain",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKit/Identity.swift",
+   "type": "DeviceIdentity",
+   "fromModule": "iOSApp",
+   "toModule": "RemoteKit",
+   "fromLayer": "Adapters",
+   "toLayer": "Domain"
+  },
+  {
+   "from": "iOSApp/Sources/Adapters/MacConnection+Broadcast.swift",
+   "to": "iOSApp/Sources/Adapters/MacConnection.swift",
+   "type": "MacConnection",
+   "fromModule": "iOSApp",
+   "toModule": "iOSApp",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
   },
   {
    "from": "iOSApp/Sources/Adapters/MacConnection+Requests.swift",
@@ -11235,6 +11607,24 @@
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenFrameTap.swift",
    "type": "ScreenFrameTap",
    "fromModule": "iOSApp",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSBroadcast/Sources/SampleHandler.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/CasterCredentials.swift",
+   "type": "CasterKeychain",
+   "fromModule": "iOSBroadcast",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "iOSBroadcast/Sources/SampleHandler.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "type": "ScreenCaster",
+   "fromModule": "iOSBroadcast",
    "toModule": "RemoteKitRTC",
    "fromLayer": "Adapters",
    "toLayer": "Adapters"

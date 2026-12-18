@@ -40,6 +40,10 @@ public enum ControlRequest: Codable, Equatable, Sendable {
     /// The language the iPhone shows (`AppLanguage` code), so the Mac answers in it:
     /// reports, errors and anything else it writes. Responds `.ok`.
     case setLanguage(String)
+    /// Registers the public key of this iPhone's screen broadcast (the ReplayKit extension, which
+    /// can't use the app's key or connection). The Mac then lets that key into its room, but only
+    /// to send the iPhone's screen: it can't make requests or pair. Responds `.ok`.
+    case registerScreenCaster(publicKey: Data)
 }
 
 public struct Trash: Codable, Equatable, Sendable, Identifiable {

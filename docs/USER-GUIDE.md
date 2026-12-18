@@ -9,6 +9,7 @@ To install it, see the [Quick start](../README.md#quick-start) or the [Runbook](
 - [Pairing](#pairing)
 - [Viewing and controlling the screen](#viewing-and-controlling-the-screen)
 - [Picture in Picture](#picture-in-picture)
+- [Showing the iPhone's screen on the Mac](#showing-the-iphones-screen-on-the-mac)
 - [Shared clipboard](#shared-clipboard)
 - [Status cards](#status-cards)
 - [Quick actions](#quick-actions)
@@ -95,6 +96,35 @@ Mac's screen in iOS's Picture in Picture window.
 
 iOS decides when Picture in Picture is allowed. It needs the video to have started, a device that
 supports it, and the system setting **Settings → General → Picture in Picture → Start Automatically**.
+
+## Showing the iPhone's screen on the Mac
+
+The other direction: the iPhone's screen in a window on the Mac, for a demo or to share it in a
+video call. It's what iPhone Mirroring does, which isn't available in the EU.
+
+1. Open Mac Remote on the iPhone, connected to the Mac (the first connection with this version
+   registers the broadcast on the Mac).
+2. Tap **Mostrar el iPhone en el Mac** (Show iPhone on Mac), under **Ver pantalla**. iOS shows its
+   broadcast sheet with Mac Remote chosen: tap **Iniciar emisión** (Start Broadcast).
+3. After the 3-second countdown, a window «Pantalla de *your iPhone*» opens on the Mac. It follows
+   the iPhone as it turns. Go to any app: everything on screen is sent, notifications included.
+
+To stop: the red indicator in the iPhone's status bar or Control Center, or **Cortar** (Stop) next to
+«Pantalla del iPhone» in the Mac's menu. Closing the window only hides it; **Mostrar** (Show) in
+the menu brings it back.
+
+What it can't do:
+
+- **Control the iPhone from the Mac.** iOS doesn't allow it for any app; only Apple's own iPhone
+  Mirroring can.
+- **Sound.** Only the image is sent.
+- **Apps that block recording** (video streaming, some banking apps) show black, as in any screen
+  recording.
+
+How it stays safe: iOS runs the broadcast in a separate extension that can't use the app's key or
+connection, so the app gives it its own key and registers it on the Mac over its encrypted session.
+The Mac lets that key into its room only to send video: it can't make requests or pair, and
+forgetting the iPhone on the Mac removes it too.
 
 ## Shared clipboard
 

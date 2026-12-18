@@ -61,6 +61,7 @@ struct DashboardView: View {
                         }
                         .prominentButtonStyle()
                         .accessibilityIdentifier("screen.open")
+                        PhoneScreenButton()
                         AudioIndicator(store: session.audio)
                         // Only if you've added your own actions on the Mac.
                         if !state.actions.isEmpty { QuickActionsSection(store: store) }

@@ -12,6 +12,9 @@ public final class ControlDispatcher {
     private let tools: ToolsUseCase
     private let trash: TrashUseCase
     private let actions: ActionsUseCase
+    /// Registers an iPhone's screen-broadcast key (the pairing lives outside the dispatcher).
+    /// Returns whether it was accepted.
+    public var registerCaster: ((_ key: Data, _ phoneID: String) -> Bool)?
 
     public struct UseCases {
         public var status: StatusUseCase
@@ -90,6 +93,10 @@ public final class ControlDispatcher {
             return await clipboard.set(text, paste: paste, from: phoneID)
         case .setLanguage(let code):
             phones.setLanguage(code, for: phoneID)
+        case .registerScreenCaster(let key):
+            guard registerCaster?(key, phoneID) == true else {
+                return .failure(L("El Mac no aceptó la emisión de pantalla de este iPhone."))
+            }
         default:
             return nil
         }
