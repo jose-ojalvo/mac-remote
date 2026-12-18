@@ -159,6 +159,12 @@ extension PhoneLinks {
         closeCast(casterID)
         let link = PeerLink(role: .answerer, media: .phoneScreen)
         link.onSignal = { [weak self] message in self?.reply(message, to: casterID) }
+        // The broadcast only reports how it's sending, for the log; nothing else is accepted.
+        link.onMessage = { data in
+            guard data.count <= 600, let text = String(bytes: data, encoding: .utf8),
+                  text.hasPrefix(ScreenCaster.statsPrefix) else { return }
+            videoLog.info("\(String(text.dropFirst(ScreenCaster.statsPrefix.count)), privacy: .public)")
+        }
         link.onState = { [weak self, weak link] state in
             guard let self, let link, casts[casterID]?.link === link else { return }
             switch state {
@@ -194,9 +200,9 @@ extension PhoneLinks {
                     let jitter = Int(video.averageJitterBufferMs.rounded())
                     let decode = String(format: "%.1f", video.averageDecodeMs)
                     videoLog.info("""
-                    iPhone → Mac: \(fps) fps, \(video.width)x\(video.height), decoded \(video.framesDecoded), \
+                    Mac receives: \(fps) fps, \(video.width)x\(video.height), decoded \(video.framesDecoded), \
                     dropped \(video.framesDropped), freezes \(video.freezes), lost \(video.packetsLost), \
-                    jitter buffer \(jitter) ms, decode \(decode) ms
+                    jitter buffer \(jitter) ms, decode \(decode, privacy: .public) ms
                     """)
                 }
                 try? await Task.sleep(for: .seconds(5))

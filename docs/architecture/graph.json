@@ -452,8 +452,8 @@
    "path": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
    "module": "RemoteKitRTC",
    "layer": "Adapters",
-   "lines": 225,
-   "codeLines": 174,
+   "lines": 241,
+   "codeLines": 184,
    "declares": [
     {
      "kind": "class",
@@ -2493,8 +2493,8 @@
    "path": "MacAgent/Sources/Adapters/Signaling/PhoneLinks.swift",
    "module": "MacAgent",
    "layer": "Adapters",
-   "lines": 233,
-   "codeLines": 174,
+   "lines": 239,
+   "codeLines": 179,
    "declares": [
     {
      "kind": "class",
@@ -2518,6 +2518,7 @@
     "PeerSession",
     "RoomAccess",
     "RoomConfig",
+    "ScreenCaster",
     "ScreenFrameSink",
     "ScreenSink",
     "SessionDirectory",
@@ -9513,6 +9514,15 @@
    "from": "MacAgent/Sources/Adapters/Signaling/PhoneLinks.swift",
    "to": "Packages/RemoteKit/Sources/RemoteKitRTC/SignalingClient.swift",
    "type": "RoomConfig",
+   "fromModule": "MacAgent",
+   "toModule": "RemoteKitRTC",
+   "fromLayer": "Adapters",
+   "toLayer": "Adapters"
+  },
+  {
+   "from": "MacAgent/Sources/Adapters/Signaling/PhoneLinks.swift",
+   "to": "Packages/RemoteKit/Sources/RemoteKitRTC/ScreenCaster.swift",
+   "type": "ScreenCaster",
    "fromModule": "MacAgent",
    "toModule": "RemoteKitRTC",
    "fromLayer": "Adapters",

@@ -97,8 +97,8 @@ import Testing
         now.height = 1280
         now.targetBitrate = 8_000_000
         now.qualityLimitation = "none"
-        let line = ScreenCaster.summary(now, since: before)
-        #expect(line.contains("60 fps, 592x1280, QP 19.0, target 8000 kbps, limited by none"))
+        let line = ScreenCaster.summary(now, since: before, input: 74.6)
+        #expect(line.contains("iOS 75 fps in, 60 fps encoded, 592x1280, QP 19.0, target 8000 kbps, limited by none"))
     }
 
     @Test func aBroadcastTheMacDoesNotKnowIsRefused() async throws {

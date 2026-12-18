@@ -127,7 +127,7 @@ public final class ScreenCaster {
             switch state {
             case .connected:
                 self.state = .live
-                Self.report(link)
+                report(link)
             case .failed, .closed: linkFailed()
             default: break
             }
@@ -145,27 +145,38 @@ public final class ScreenCaster {
     }
 
     /// Every 5 s while live, what the iPhone sends (Console → the iPhone → subsystem
-    /// com.joseojalvo.macremote.ios.broadcast): rate, quality (QP) and what holds it back.
-    private static func report(_ link: PeerLink) {
+    /// com.joseojalvo.macremote.ios.broadcast), also told to the Mac so its log shows both ends:
+    /// frames iOS handed over, frames encoded, quality (QP) and what holds it back.
+    private func report(_ link: PeerLink) {
+        let gate = gate
         Task { [weak link] in
             var last: VideoStats.Outbound?
+            var lastPushed = gate.pushed
+            var lastTime = Date()
             while let current = link, current.state == .connected {
-                if let sent = await current.videoStats()?.outbound {
-                    videoLog.info("\(Self.summary(sent, since: last), privacy: .public)")
-                    last = sent
-                }
                 try? await Task.sleep(for: .seconds(5))
+                guard let sent = await current.videoStats()?.outbound else { continue }
+                let pushed = gate.pushed
+                let input = Double(pushed - lastPushed) / max(0.1, Date().timeIntervalSince(lastTime))
+                let line = Self.summary(sent, since: last, input: input)
+                videoLog.info("\(line, privacy: .public)")
+                try? current.send(Data((Self.statsPrefix + line).utf8))
+                (last, lastPushed, lastTime) = (sent, pushed, Date())
             }
         }
     }
 
-    nonisolated static func summary(_ sent: VideoStats.Outbound, since last: VideoStats.Outbound?) -> String {
+    /// Marks the broadcast's report on its data channel (the Mac only logs it).
+    public nonisolated static let statsPrefix = "stats "
+
+    nonisolated static func summary(_ sent: VideoStats.Outbound, since last: VideoStats.Outbound?, input: Double) -> String {
         let frames = sent.framesEncoded - (last?.framesEncoded ?? 0)
         let qp = (sent.qpSum - (last?.qpSum ?? 0)) / Double(max(1, frames))
         let encode = String(format: "%.1f", sent.averageEncodeMs)
         let pacer = String(format: "%.0f", sent.averagePacerMs)
         return """
-        iPhone → Mac: \(Int(sent.framesPerSecond.rounded())) fps, \(sent.width)x\(sent.height), \
+        iPhone sends: iOS \(Int(input.rounded())) fps in, \(Int(sent.framesPerSecond.rounded())) fps encoded, \
+        \(sent.width)x\(sent.height), \
         QP \(String(format: "%.1f", qp)), target \(Int(sent.targetBitrate / 1000)) kbps, \
         limited by \(sent.qualityLimitation), \(sent.encoder) \(encode) ms, pacer \(pacer) ms, \
         keyframes \(sent.keyFrames), huge \(sent.hugeFrames)
@@ -199,6 +210,10 @@ private final class FrameGate: @unchecked Sendable {
     private let lock = NSLock()
     private var sink: ScreenFrameSink?
     private var limitedFor: (width: Int, height: Int)?
+    private var pushedFrames = 0
+
+    /// Frames ReplayKit has handed over so far.
+    var pushed: Int { lock.withLock { pushedFrames } }
 
     func set(_ sink: ScreenFrameSink?) {
         lock.withLock {
@@ -211,6 +226,7 @@ private final class FrameGate: @unchecked Sendable {
         let width = CVPixelBufferGetWidth(pixelBuffer)
         let height = CVPixelBufferGetHeight(pixelBuffer)
         let sink: ScreenFrameSink? = lock.withLock {
+            pushedFrames += 1
             guard let current = self.sink else { return nil }
             if limitedFor?.width != width || limitedFor?.height != height {
                 limitedFor = (width, height)

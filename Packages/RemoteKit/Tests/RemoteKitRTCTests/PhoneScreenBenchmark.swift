@@ -18,6 +18,9 @@ struct PhoneScreenBenchmark {
     static let scrollSeconds = 8
     /// Frames a second pushed, like a 60 Hz iPhone screen (MACREMOTE_BENCH_FPS to change it).
     nonisolated static let sendRate = Int(ProcessInfo.processInfo.environment["MACREMOTE_BENCH_FPS"] ?? "") ?? 60
+    /// Like a ProMotion iPhone (MACREMOTE_BENCH_PROMOTION=1): ReplayKit hands over frames on a 120 Hz
+    /// grid, whenever the screen changed, so the gaps vary (8, 17, 25 ms…), about 75 a second.
+    nonisolated static let proMotion = ProcessInfo.processInfo.environment["MACREMOTE_BENCH_PROMOTION"] != nil
     /// A slower network, capped at these kbps (MACREMOTE_BENCH_KBPS), to see what gives way.
     static let networkKbps = Int(ProcessInfo.processInfo.environment["MACREMOTE_BENCH_KBPS"] ?? "")
 
@@ -52,7 +55,8 @@ struct PhoneScreenBenchmark {
         let out = try #require(end?.outbound)
         let start = try #require(rampStart)
         Self.report(still: still, stillDelays: firstSecondsDelay, start: start, end: out, received: received, delays: delays)
-        print("BENCH fps: pushed \(Self.sendRate), shown on the Mac \(String(format: "%.1f", shownFPS)) (end to end)")
+        let pushed = Self.proMotion ? "~75 (ProMotion)" : String(Self.sendRate)
+        print("BENCH fps: pushed \(pushed), shown on the Mac \(String(format: "%.1f", shownFPS)) (end to end)")
         #expect(!delays.isEmpty)
         loop.phone.close()
         loop.mac.close()
@@ -64,16 +68,22 @@ struct PhoneScreenBenchmark {
         let started = Date()
         return Task.detached {
             var index = 0
+            var tick = 0
+            var seed: UInt32 = 7
             while !Task.isCancelled {
                 let elapsed = Date().timeIntervalSince(started)
                 let offset = elapsed < 2 ? 0 : scrollOffset(index)
-                if let buffer = frame(texture: texture, offset: offset, index: index) {
+                seed = seed &* 1_103_515_245 &+ 12345
+                let changed = !proMotion || (seed >> 16) % 100 < 62
+                let time = proMotion ? Double(tick) / 120 : elapsed
+                if changed, let buffer = frame(texture: texture, offset: offset, index: index) {
                     probe.sent(index)
-                    sink.push(buffer, timestampNs: Int64(elapsed * 1_000_000_000))
+                    sink.push(buffer, timestampNs: Int64(time * 1_000_000_000))
+                    index += 1
                 }
-                index += 1
+                tick += 1
                 // On schedule, as ReplayKit delivers them: the next frame's time, not "33 ms from now".
-                let next = started.addingTimeInterval(Double(index) / Double(sendRate))
+                let next = started.addingTimeInterval(Double(proMotion ? tick : index) / Double(proMotion ? 120 : sendRate))
                 try? await Task.sleep(for: .seconds(max(0, next.timeIntervalSinceNow)))
             }
         }
