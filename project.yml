@@ -100,6 +100,11 @@ targets:
       - target: MacRemoteBroadcast
     entitlements:
       path: iOSApp/MacRemote.entitlements
+      properties:
+        # The app's own group first (where its keys already are), then the one shared with the broadcast.
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.joseojalvo.macremote.ios
+          - $(AppIdentifierPrefix)com.joseojalvo.macremote.shared
     info:
       path: iOSApp/Info.plist
       properties:
@@ -140,6 +145,9 @@ targets:
         product: RemoteKitRTC
     entitlements:
       path: iOSBroadcast/Broadcast.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.joseojalvo.macremote.shared
     info:
       path: iOSBroadcast/Info.plist
       properties:
